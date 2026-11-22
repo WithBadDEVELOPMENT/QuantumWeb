@@ -1,0 +1,34 @@
+{
+    "name": "quantum-browser",
+    "productName": "QUANTUMweb",
+    "version": "1.0.0",
+    "main": "main.js",
+    "scripts": {
+        "start": "electron .",
+        "release": "electron-builder --win nsis --publish always"
+    },
+    "build": {
+        "appId": "com.quantum.browser",
+        "productName": "QUANTUMweb",
+        "files": [ "main.js", "index.html", "updater.html", "package.json" ],
+        "win": { "target": "nsis" },
+        "nsis": {
+            "oneClick": true,
+            "perMachine": false,
+            "createDesktopShortcut": true
+        },
+        "publish": [
+            {
+                "provider": "github",
+                "owner": "YOUR_GITHUB_USERNAME",
+                "repo": "YOUR_REPO_NAME",
+                "releaseType": "release"
+            }
+        ]
+    },
+    "dependencies": {
+        "cheerio": "^1.0.0-rc.12",
+        "express": "^4.18.2",
+        "electron-updater": "^6.0.0"
+    }
+}
