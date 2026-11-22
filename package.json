@@ -24,14 +24,12 @@
             "perMachine": false,
             "createDesktopShortcut": true
         },
-        "publish": [
-            {
-                "provider": "github",
-                "owner": "YOUR_GITHUB_USERNAME",
-                "repo": "YOUR_REPO_NAME",
-                "releaseType": "release"
-            }
-        ]
+        "publish": [{
+    "provider": "github",
+    "owner": "WithBadDEVELOPMENT",
+    "repo": "QuantumWeb",
+    "releaseType": "release"
+}]
     },
     "dependencies": {
         "cheerio": "^1.0.0-rc.12",
