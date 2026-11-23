@@ -1661,14 +1661,14 @@ async function render(t){if(!t||t.id!==active)return;const v=$('view'),st=$('sta
   if(m==='all'&&(!H.length||H[0].q!==q)){H.unshift({q,t:Date.now()});H=H.slice(0,200);sv('q_hist',H)}
   v.innerHTML=`<div class="wrap"><div class="rhead"><img class="hs" src="QUANTUMTextIcon.png" alt=""><form class="sb" onsubmit="event.preventDefault();var q=this.q.value.trim();q&&go(cur(),qurl(q,'${m}'))"><input name="q" value="${esc(q)}" aria-label="Search"><button class="go">Search</button></form></div>
   <div class="pills">${MODES.map(x=>`<button class="chip ${x[0]===m?'on':''}" data-q="${esc(q)}" data-mode="${x[0]}">${x[1]}</button>`).join('')}</div><div id="res"></div></div>`;search(t,q,m)}
- else{v.className='';v.innerHTML=window.quantumWindow?`<webview src="${esc(u)}"></webview>`:`<iframe src="${esc(u)}" sandbox="allow-scripts allow-forms allow-same-origin allow-popups" referrerpolicy="no-referrer"></iframe>`;t.title=u.replace(/^https?:\/\//,'');qlog('i','Navigate '+u)}
+ else{v.className='';v.innerHTML=window.quantumWindow?`<webview src="${esc(u)}" allowpopups></webview>`:`<iframe src="${esc(u)}" referrerpolicy="no-referrer"></iframe>`;t.title=u.replace(/^https?:\/\//,'');qlog('i','Navigate '+u)}
  drawTabs()}
 
 const card=(r,b,k=0)=>`<div class="card" style="--i:${Math.min(k,10)}" data-nav="${esc(r.url)}"><u>${esc(r.url)}</u><h3>${b?`<span class="tag">${b}</span>`:''}${esc(r.title)}</h3><p>${esc(r.snippet)}</p></div>`;
 async function search(t,q,m){const box=$('res'),n=t.url;prog(true);
  const steps=['Querying the index…','Ranking results…','Almost there…'];let i=0;
  box.innerHTML=`<div class="ld"><div class="orb"></div><span id="lt">${steps[0]}</span></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>`;
- const iv=setInterval(()=>{const e=$('lt');if(e)e.textContent=steps[++i%3]},700);const alive=()=>t.url===n&&$('res')===box;
+ const iv=setInterval(()=>{const e=$('lt');if(e)e.textContent=steps[++i%3]},700);const alive=()=>(t.url===n&&$('res')===box);
  try{
   if(m==='map'){clearInterval(iv);prog(false);const l=await getLoc();if(!S.loc)box.innerHTML=`<div class="note"><span>Maps use your approximate location from your IP address. It’s off by default.</span><button class="btn" data-act="locon">Turn on location</button></div>`;
    else if(!l)box.innerHTML=`<div class="note warn">Couldn’t work out your location. Check your connection and try again.</div>`;
@@ -1704,7 +1704,9 @@ $('view').addEventListener('change',e=>{const k=e.target.dataset.set;if(!k)retur
 function applyTheme(){document.body.classList.toggle('dark',S.dark)}
 function applyBg(d){$('bg').style.backgroundImage=d?`url(${d})`:''}
 function setBg(f){const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,1600/im.width);c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.8);try{localStorage.setItem('q_bg',d)}catch{qlog('w','Background too large to save')}applyBg(d);URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)}
-async function auth(kind){if(!ACCOUNTS_ENABLED)return qlog('w','Accounts are locked');try{const r=await fetch('/api/auth/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value,password:$('pw2').value})});qlog(r.ok?'ok':'e','auth '+kind+': '+r.status)}catch(e){qlog('e',e.message)}}
+async function auth(kind){if(!ACCOUNTS_ENABLED)return qlog('w','Accounts are locked');try{const r=await fetch('/api/auth/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value,password:$('pw2').value})});qlog(r.ok?'ok':'e','auth '+kind+': '+r.status)}catch(e){qlog('e',e.message)}
+
+
 
 function applyDock(){document.body.dataset.dock=innerWidth<720&&/left|right/.test(S.dock)?'top':S.dock}
 function setDock(d){S.dock=d;sv('q_set2',S);document.body.classList.add('dk');applyDock();setTimeout(()=>document.body.classList.remove('dk'),500)}

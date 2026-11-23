@@ -1,11 +1,12 @@
 {
     "name": "quantum-browser",
     "productName": "QUANTUMweb",
-    "version": "1.0.40",
+    "version": "1.0.45",
     "main": "main.js",
     "scripts": {
         "start": "electron .",
-        "release": "electron-builder --win nsis --publish always"
+        "release": "electron-builder --win nsis --publish always",
+        "dev": "npm start"
     },
     "build": {
         "appId": "com.quantum.browser",
@@ -27,7 +28,7 @@
             "oneClick": true,
             "perMachine": false,
             "createDesktopShortcut": true,
-            "artifactName": "QUANTUMweb-Setup.exe",
+            "artifactName": "QUANTUMweb-Installer.exe",
             "differentialPackage": false
         },
         "publish": [
