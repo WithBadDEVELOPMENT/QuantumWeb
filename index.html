@@ -1443,10 +1443,6 @@
             }
         }
 
-        .ib:hover {
-            transform: translateY(-1px)
-        }
-
         #lib {
             position: absolute;
             top: 0;
@@ -1922,7 +1918,17 @@ function togglePanel(force) {
             if (s === 0) b = `<div class="row"><div>Dark mode<small>Light is the default</small></div>${sw('dark', S.dark)}</div><div class="row"><div>Bar position<small>Top, bottom or a sidebar. Sidebars switch to top on small screens.</small></div><div class="seg">${['top', 'bottom', 'left', 'right'].map(d => `<button class="chip ${S.dock === d ? 'on' : ''}" data-act="dock" data-v="${d}">${d[0].toUpperCase() + d.slice(1)}</button>`).join('')}</div></div><div class="row"><div>Background image<small>Sharp on StartPage, blurred while searching</small></div><div style="display:flex;gap:8px"><button class="btn" data-act="bgpick">Choose</button><button class="btn ghost" data-act="bgrm">Remove</button></div></div><input type="file" id="bgf" accept="image/*" hidden>`;
             if (s === 1) b = `<div class="row"><div>SafeSearch<small>Hides explicit images and results</small></div>${sw('safe', S.safe)}</div><div class="row"><div>Location-based results<small>Uses your approximate IP location to find nearby results. Required for Map. Off by default.</small></div>${sw('loc', S.loc)}</div><div class="row"><div>Site data<small>Clears cookies and cache for all sites</small></div><button class="btn ghost" data-act="cleardata">Clear</button></div>`;
             if (s === 2) b = `<div class="row"><div>Search history<small>${H.length} saved on this device</small></div><button class="btn ghost" data-act="clr">Clear all</button></div>${H.slice(0, 50).map(x => `<div class="row"><button data-q="${esc(x.q)}" style="text-align:left;flex:1">${esc(x.q)}</button><small>${new Date(x.t).toLocaleString()}</small></div>`).join('') || '<div class="row"><small>No searches yet.</small></div>'}`;
-            if (s === 3) b = `<div class="row" style="display:block"><b>${ACCOUNTS_ENABLED ? 'Sign in' : 'Accounts are coming soon'}</b><small>Sync history and settings across devices. Locked for now.</small><input class="fld" id="em" type="email" placeholder="Email" ${ACCOUNTS_ENABLED ? '' : 'disabled'}><input class="fld" id="pw2" type="password" placeholder="Password" ${ACCOUNTS_ENABLED ? '' : 'disabled'}><button class="btn" data-act="login" ${ACCOUNTS_ENABLED ? '' : 'disabled'}>Sign in</button> <button class="btn ghost" data-act="signup" ${ACCOUNTS_ENABLED ? '' : 'disabled'}>Create account</button></div>`;
+            if (s === 3) {
+                b = `<div class="row" style="display:block">
+        <b>${ACCOUNTS_ENABLED ? 'Sign in or create an account' : 'Accounts are coming soon'}</b>
+        <small>Use your Supabase account to synchronize your profile and settings.</small>
+        <input class="fld" id="em" type="email" placeholder="Email" ${ACCOUNTS_ENABLED ? '' : 'disabled'}>
+        <input class="fld" id="pw2" type="password" placeholder="Password" ${ACCOUNTS_ENABLED ? '' : 'disabled'}>
+        <button class="btn" data-act="login" ${ACCOUNTS_ENABLED ? '' : 'disabled'}>Sign in</button>
+        <button class="btn ghost" data-act="signup" ${ACCOUNTS_ENABLED ? '' : 'disabled'}>Create account</button>
+        <div id="accountStatus" class="note" role="status" hidden></div>
+    </div>`;
+            }
             if (s === 4) b = `<div class="row"><div>DevTools console<small>Watch index requests live. Shortcut: F12</small></div>${sw('dev', S.dev)}</div>`;
             if (s === 5) b = `<div class="row"><div>Quantum<small>Powered by ${esc(POWERED_BY)}</small></div><img src="QUANTUMFavicon.png" width="36" alt=""></div>`;
             return b
@@ -1943,17 +1949,68 @@ function togglePanel(force) {
             const k = e.target.dataset.set; if (!k) return; S[k] = e.target.checked; sv('q_set2', S); applyTheme(); if (k === 'dev') toggleDev(S.dev); if (k === 'loc') S.loc ? getLoc() : (LOC = null);
             const t = cur(); if (k === 'safe' && t.url.startsWith('quantum://search')) render(t)
         });
-        function applyTheme() { document.body.classList.toggle('dark', S.dark) }
-        function applyBg(d) { bgi.style.backgroundImage = d ? `url(${d})` : '' }
-        function setBg(f) { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), s = Math.min(1, 1600 / im.width); c.width = im.width * s; c.height = im.height * s; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const d = c.toDataURL('image/jpeg', .8); try { localStorage.setItem('q_bg', d) } catch { qlog('w', 'Background too large to save') } applyBg(d); URL.revokeObjectURL(im.src) }; im.src = URL.createObjectURL(f) }
-        async function auth(kind) {
-            const email = document.querySelector('#em')?.value.trim();
-            const password = document.querySelector('#pw2')?.value;
+        function applyTheme() {
+            document.body.classList.toggle('dark', S.dark);
+        }
 
-            if (!email || !password) {
-                qlog('w', 'Email and password are required');
+        function applyBg(value) {
+            bgi.style.backgroundImage = value ? `url(${value})` : '';
+        }
+
+        function applyDock() {
+            const dock = innerWidth < 720 && /left|right/.test(S.dock)
+                ? 'top'
+                : S.dock;
+
+            document.body.dataset.dock = dock;
+        }
+
+        function setDock(dock) {
+            S.dock = dock;
+            sv('q_set2', S);
+            applyDock();
+        }
+
+        async function auth(kind) {
+            const emailInput = document.querySelector('#em');
+            const passwordInput = document.querySelector('#pw2');
+            const status = document.querySelector('#accountStatus');
+
+            const showMessage = (message, type = 'info') => {
+                if (status) {
+                    status.hidden = false;
+                    status.className = `note ${type === 'error' ? 'warn' : ''}`;
+                    status.textContent = message;
+                }
+
+                if (typeof toast === 'function') {
+                    toast(message);
+                }
+
+                qlog(type === 'error' ? 'e' : 'i', message);
+            };
+
+            const email = emailInput?.value.trim();
+            const password = passwordInput?.value || '';
+
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showMessage('Enter a valid email address.', 'error');
+                emailInput?.focus();
                 return;
             }
+
+            if (password.length < 6) {
+                showMessage('Your password must be at least 6 characters.', 'error');
+                passwordInput?.focus();
+                return;
+            }
+
+            if (!window.QUANTUM_SUPABASE?.url || !window.QUANTUM_SUPABASE?.key) {
+                showMessage('Supabase configuration is missing.', 'error');
+                return;
+            }
+
+            showMessage(kind === 'signup' ? 'Creating your account…' : 'Signing in…');
 
             const endpoint = kind === 'signup'
                 ? `${window.QUANTUM_SUPABASE.url}/auth/v1/signup`
@@ -1969,27 +2026,47 @@ function togglePanel(force) {
                     body: JSON.stringify({ email, password })
                 });
 
-                const data = await response.json();
+                const data = await response.json().catch(() => ({}));
 
                 if (!response.ok) {
-                    throw new Error(data.error_description || data.msg || data.message || 'Authentication failed');
+                    const errorText = `${data.error || ''} ${data.error_description || ''} ${data.msg || ''}`.toLowerCase();
+
+                    if (errorText.includes('invalid login credentials')) {
+                        throw new Error('The email or password is incorrect.');
+                    }
+
+                    if (errorText.includes('already registered') || errorText.includes('already exists')) {
+                        throw new Error('An account with this email already exists. Try signing in.');
+                    }
+
+                    if (errorText.includes('invalid email')) {
+                        throw new Error('That email address is invalid.');
+                    }
+
+                    if (errorText.includes('password')) {
+                        throw new Error(data.msg || data.error_description || 'The password is not valid.');
+                    }
+
+                    throw new Error(data.error_description || data.msg || data.error || 'Authentication failed.');
                 }
 
-                localStorage.setItem('q_auth', JSON.stringify({
-                    email,
-                    access_token: data.access_token,
-                    refresh_token: data.refresh_token
-                }));
+                if (data.access_token) {
+                    localStorage.setItem('q_auth', JSON.stringify({
+                        email,
+                        access_token: data.access_token,
+                        refresh_token: data.refresh_token || ''
+                    }));
 
-                qlog('ok', kind === 'signup' ? 'Account created' : 'Signed in');
-                closeAccountPrompt();
-                newTab();
+                    showMessage('Signed in successfully.', 'success');
+                    return;
+                }
+
+                showMessage('Account created. Check your email to confirm the account.', 'success');
             } catch (error) {
-                qlog('e', error.message);
+                showMessage(error.message || 'Unable to complete authentication.', 'error');
             }
         }
-
-        const bootStarted = performance.now();
+const bootStarted = performance.now();
 let bootClock;
 
 function bootStatus(text, progress) {
@@ -2006,10 +2083,11 @@ function bootStatus(text, progress) {
     }
 
     if (fill) {
+        fill.classList.remove('indeterminate');
+
         if (progress === null) {
             fill.classList.add('indeterminate');
         } else {
-            fill.classList.remove('indeterminate');
             fill.style.width = `${Math.max(0, Math.min(100, progress))}%`;
         }
     }
@@ -2027,7 +2105,7 @@ function hideBoot() {
     setTimeout(() => boot.remove(), 350);
 }
 
-async function startQuantum() {
+function startQuantum() {
     bootClock = setInterval(() => {
         const elapsed = $('bootElapsed');
 
@@ -2053,7 +2131,7 @@ async function startQuantum() {
         bootStatus('Restoring pinned tabs…', 55);
 
         ld('q_pins', []).forEach(item => {
-            if (item && item.url) {
+            if (item?.url) {
                 newTab(item.url);
             }
         });
@@ -2066,18 +2144,11 @@ async function startQuantum() {
 
         toggleDev(S.dev);
         qlog('i', 'Quantum started');
-
         bootStatus('Ready', 100);
+
         setTimeout(hideBoot, 350);
     } catch (error) {
         console.error('Quantum initialization failed:', error);
-        qlog('e', `Startup failed: ${error.message}`);
-
-        const boot = $('boot');
-        if (boot) {
-            boot.classList.add('failed');
-        }
-
         bootStatus(`Startup failed: ${error.message}`, 100);
     }
 }

@@ -1,7 +1,7 @@
 {
     "name": "quantum",
     "productName": "QUANTUMweb",
-    "version": "1.2.2",
+    "version": "1.2.5",
     "main": "main.js",
     "scripts": {
         "start": "electron .",
@@ -17,6 +17,7 @@
             "webview-preload.js",
             "index.html",
             "updater.html",
+            "supabase-config.js",
             "QUANTUMFavicon.png",
             "QUANTUMFavicon.ico",
             "QUANTUMTextIcon.png",
