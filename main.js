@@ -5,10 +5,11 @@ const path = require('path');
 const fs = require('fs');
 const cheerio = require('cheerio');
 
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 const enc = encodeURIComponent;
 const PREFERRED_PORT = 47321;
 const ALLOWED_FILES = new Set(['index.html', 'QUANTUMFavicon.png', 'QUANTUMTextIcon.png', 'QUANTUMwebFavicon.png']);
+const FALLBACK_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+let UA = FALLBACK_UA;
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.quit();
@@ -187,6 +188,20 @@ function closeSplash() {
     splash = null;
 }
 
+function setupSession() {
+    const ses = session.defaultSession;
+    UA = ses.getUserAgent()
+        .replace(/\sElectron\/[\d.]+/i, '')
+        .replace(/\squantum-browser\/[\d.]+/i, '')
+        .replace(/\sQUANTUMweb\/[\d.]+/i, '') || FALLBACK_UA;
+    ses.setUserAgent(UA);
+
+    ses.setPermissionRequestHandler((wc, permission, callback) => {
+        const allowed = ['media', 'fullscreen', 'clipboard-sanitized-write', 'notifications', 'geolocation'];
+        callback(allowed.includes(permission));
+    });
+}
+
 function openMain() {
     if (win) return;
     win = new BrowserWindow({
@@ -196,33 +211,29 @@ function openMain() {
         minHeight: 480,
         frame: false,
         show: false,
+        backgroundColor: '#050507',
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
             contextIsolation: true,
             nodeIntegration: false,
             webviewTag: true,
-            sandbox: false // Fixes webview rendering and communication bugs
+            sandbox: false
         }
-    });
-
-    // Handle permissions requests inside webviews (fixes media/fullscreen/cookies blocking)
-    win.webContents.session.setPermissionRequestHandler((webContents, permission, callback) => {
-        const url = webContents.getURL();
-        if (url.includes('youtube.com') || permission === 'media' || permission === 'fullscreen') {
-            return callback(true);
-        }
-        callback(false);
     });
 
     win.setMenuBarVisibility(false);
-    
+
     win.webContents.on('will-attach-webview', (e, webPreferences, params) => {
+        delete webPreferences.preload;
         webPreferences.nodeIntegration = false;
         webPreferences.contextIsolation = true;
         webPreferences.sandbox = false;
-        webPreferences.javascript = true;
-        // Ensure proper user agent override for webviews
-        webPreferences.userAgent = UA;
+        params.useragent = UA;
+        params.allowpopups = 'true';
+    });
+
+    win.webContents.on('preload-error', (e, preloadPath, error) => {
+        log(`Preload error in ${preloadPath}: ${error && error.stack}`);
     });
 
     win.on('maximize', () => win && win.webContents.send('win:state', true));
@@ -263,14 +274,6 @@ function openSplash() {
         setStatus('Checking for updates...', -1);
     });
     splash.loadFile(path.join(__dirname, 'updater.html'));
-
-    // Close the splash screen if the app is re-launched
-    app.on('second-instance', () => {
-        if (splash && !splash.isDestroyed()) {
-            splash.close();
-            splash = null;
-        }
-    });
 }
 
 function startUpdater() {
@@ -351,10 +354,21 @@ ipcMain.on('win:maximize', e => {
 });
 ipcMain.on('win:close', e => BrowserWindow.fromWebContents(e.sender)?.close());
 
+app.on('web-contents-created', (_, contents) => {
+    if (contents.getType() !== 'webview') return;
+    contents.setWindowOpenHandler(({ url }) => {
+        if (win && /^https?:\/\//i.test(url)) {
+            win.webContents.executeJavaScript(`go(cur(),${JSON.stringify(url)})`).catch(() => { });
+        }
+        return { action: 'deny' };
+    });
+});
+
 app.on('second-instance', () => {
-    if (!win) return;
-    if (win.isMinimized()) win.restore();
-    win.focus();
+    const w = win || splash;
+    if (!w || w.isDestroyed()) return;
+    if (w.isMinimized()) w.restore();
+    w.focus();
 });
 
 function listen(p) {
@@ -376,7 +390,10 @@ if (gotLock) {
     startServer().then(s => {
         server = s;
         port = s.address().port;
-        app.whenReady().then(startUpdater);
+        app.whenReady().then(() => {
+            setupSession();
+            startUpdater();
+        });
     });
 }
 
