@@ -1,7 +1,7 @@
 {
     "name": "quantum-browser",
     "productName": "QUANTUMweb",
-    "version": "1.0.15",
+    "version": "1.0.37",
     "main": "main.js",
     "scripts": {
         "start": "electron .",
@@ -12,8 +12,12 @@
         "productName": "QUANTUMweb",
         "files": [
             "main.js",
+            "preload.js",
             "index.html",
             "updater.html",
+            "QUANTUMFavicon.png",
+            "QUANTUMTextIcon.png",
+            "QUANTUMwebFavicon.png",
             "package.json"
         ],
         "win": {
@@ -22,7 +26,9 @@
         "nsis": {
             "oneClick": true,
             "perMachine": false,
-            "createDesktopShortcut": true
+            "createDesktopShortcut": true,
+            "artifactName": "QUANTUMweb-Setup.exe",
+            "differentialPackage": false
         },
         "publish": [
             {

@@ -1,11 +1,24 @@
-const { app, BrowserWindow, Notification, net } = require('electron');
+const { app, BrowserWindow, Notification, net, ipcMain, session } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
 const cheerio = require('cheerio');
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 const enc = encodeURIComponent;
+const PREFERRED_PORT = 47321;
+const ALLOWED_FILES = new Set(['index.html', 'QUANTUMFavicon.png', 'QUANTUMTextIcon.png', 'QUANTUMwebFavicon.png']);
+
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) app.quit();
+
+function log(msg) {
+    const text = typeof msg === 'string' ? msg : JSON.stringify(msg);
+    try {
+        fs.appendFileSync(path.join(app.getPath('userData'), 'update.log'), `[${new Date().toISOString()}] ${text}\n`);
+    } catch { }
+}
 
 async function get(url, extra = {}, init = {}) {
     const r = await net.fetch(url, {
@@ -14,6 +27,10 @@ async function get(url, extra = {}, init = {}) {
     });
     if (!r.ok) throw new Error(`${new URL(url).hostname} returned ${r.status}`);
     return r.text();
+}
+
+function localize(q, near) {
+    return near ? q.replace(/\bnear me\b/i, `near ${near}`) : q;
 }
 
 function unwrapBing(href) {
@@ -96,9 +113,10 @@ async function bingImages(q, safe) {
 }
 
 const srv = express();
+let quoteCache = { day: '', data: null };
 
 srv.get('/api/search', async (req, res) => {
-    const q = String(req.query.q || '');
+    const q = localize(String(req.query.q || ''), String(req.query.near || ''));
     const safe = req.query.safe === '1';
     const errors = [];
     let reached = false;
@@ -117,20 +135,41 @@ srv.get('/api/search', async (req, res) => {
 
 srv.get('/api/images', async (req, res) => {
     try {
-        res.json({ results: await bingImages(String(req.query.q || ''), req.query.safe === '1') });
+        const q = localize(String(req.query.q || ''), String(req.query.near || ''));
+        res.json({ results: await bingImages(q, req.query.safe === '1') });
     } catch (e) {
         res.status(502).json({ results: [], error: e.message });
     }
 });
 
-srv.use(express.static(__dirname));
+srv.get('/api/quote', async (req, res) => {
+    const day = new Date().toISOString().slice(0, 10);
+    if (quoteCache.day === day && quoteCache.data) return res.json(quoteCache.data);
+    try {
+        const r = await net.fetch('https://zenquotes.io/api/today', { headers: { 'User-Agent': UA } });
+        if (!r.ok) throw new Error(`zenquotes.io returned ${r.status}`);
+        const [d] = await r.json();
+        quoteCache = { day, data: { q: d.q, a: d.a } };
+        res.json(quoteCache.data);
+    } catch (e) {
+        res.status(502).json({ error: e.message });
+    }
+});
+
+srv.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+srv.get('/:file', (req, res, next) => {
+    if (ALLOWED_FILES.has(req.params.file)) return res.sendFile(path.join(__dirname, req.params.file));
+    next();
+});
 
 app.setAppUserModelId('com.quantum.browser');
 
 let win = null;
 let splash = null;
+let server = null;
 let startup = true;
 let checkTimer = null;
+let stallTimer = null;
 let port = 0;
 
 function notify(title, body) {
@@ -139,8 +178,13 @@ function notify(title, body) {
 
 function setStatus(text, pct) {
     if (splash && !splash.isDestroyed()) {
-        splash.webContents.executeJavaScript(`setStatus(${JSON.stringify(text)}, ${pct})`).catch(() => { });
+        splash.webContents.executeJavaScript(`setStatus(${JSON.stringify(text)}, ${JSON.stringify(pct ?? -1)})`).catch(() => { });
     }
+}
+
+function closeSplash() {
+    if (splash && !splash.isDestroyed()) splash.close();
+    splash = null;
 }
 
 function openMain() {
@@ -148,18 +192,54 @@ function openMain() {
     win = new BrowserWindow({
         width: 1280,
         height: 800,
+        minWidth: 360,
+        minHeight: 480,
+        frame: false,
+        show: false,
+        icon: path.join(__dirname, 'QUANTUMFavicon.png'),
         backgroundColor: '#050507',
-        webPreferences: { webviewTag: true }
+        webPreferences: {
+            preload: path.join(__dirname, 'preload.js'),
+            contextIsolation: true,
+            nodeIntegration: false,
+            webviewTag: true,
+            sandbox: false // Fixes webview rendering and communication bugs
+        }
     });
+
+    // Handle permissions requests inside webviews (fixes media/fullscreen/cookies blocking)
+    win.webContents.session.setPermissionRequestHandler((webContents, permission, callback) => {
+        const url = webContents.getURL();
+        if (url.includes('youtube.com') || permission === 'media' || permission === 'fullscreen') {
+            return callback(true);
+        }
+        callback(false);
+    });
+
     win.setMenuBarVisibility(false);
-    win.loadURL(`http://127.0.0.1:${port}/`);
+    
+    win.webContents.on('will-attach-webview', (e, webPreferences, params) => {
+        webPreferences.nodeIntegration = false;
+        webPreferences.contextIsolation = true;
+        webPreferences.sandbox = false;
+        webPreferences.javascript = true;
+        // Ensure proper user agent override for webviews
+        webPreferences.userAgent = UA;
+    });
+
+    win.on('maximize', () => win && win.webContents.send('win:state', true));
+    win.on('unmaximize', () => win && win.webContents.send('win:state', false));
+    win.once('ready-to-show', () => {
+        win.show();
+        closeSplash();
+    });
     win.on('closed', () => { win = null; });
-    if (splash && !splash.isDestroyed()) splash.close();
-    splash = null;
+    win.loadURL(`http://127.0.0.1:${port}/`);
 }
 
 function finishStartup() {
     clearTimeout(checkTimer);
+    clearTimeout(stallTimer);
     if (!startup) return;
     startup = false;
     openMain();
@@ -175,6 +255,7 @@ function openSplash() {
         center: true,
         alwaysOnTop: true,
         skipTaskbar: false,
+        icon: path.join(__dirname, 'QUANTUMFavicon.png'),
         backgroundColor: '#0d0d12',
         show: false
     });
@@ -189,46 +270,110 @@ function startUpdater() {
     if (!app.isPackaged) return openMain();
 
     openSplash();
+    autoUpdater.logger = { info: log, warn: log, error: log, debug: log };
     autoUpdater.autoDownload = true;
     autoUpdater.autoInstallOnAppQuit = true;
+    log(`Updater started. Installed version ${app.getVersion()}`);
+
+    const armStall = () => {
+        clearTimeout(stallTimer);
+        stallTimer = setTimeout(() => {
+            log('Download stalled');
+            finishStartup();
+        }, 60000);
+    };
 
     autoUpdater.on('checking-for-update', () => setStatus('Checking for updates...', -1));
 
     autoUpdater.on('update-available', info => {
         clearTimeout(checkTimer);
+        armStall();
+        log(`Update available: ${info.version}`);
         notify('Update found', `Downloading QUANTUMweb ${info.version}...`);
         setStatus(`Downloading update ${info.version}`, 0);
     });
 
     autoUpdater.on('download-progress', p => {
+        armStall();
         setStatus(`Downloading update... ${Math.round(p.percent)}%`, p.percent);
     });
 
     autoUpdater.on('update-downloaded', info => {
+        clearTimeout(stallTimer);
+        log(`Update downloaded: ${info.version}`);
         if (startup) {
             notify('Update downloaded', `Installing QUANTUMweb ${info.version} now.`);
             setStatus('Installing update...', 100);
-            setTimeout(() => autoUpdater.quitAndInstall(true, true), 2000);
+            setTimeout(() => autoUpdater.quitAndInstall(false, true), 2000);
         } else {
             notify('Update downloaded', `QUANTUMweb ${info.version} will install when you close the app.`);
         }
     });
 
-    autoUpdater.on('update-not-available', finishStartup);
-    autoUpdater.on('error', finishStartup);
+    autoUpdater.on('update-not-available', info => {
+        log(`No update. Latest published version is ${info && info.version}`);
+        finishStartup();
+    });
 
-    checkTimer = setTimeout(finishStartup, 15000);
-    autoUpdater.checkForUpdates().catch(finishStartup);
+    autoUpdater.on('error', err => {
+        log(`Error: ${(err && err.stack) || err}`);
+        if (!startup) return;
+        setStatus('Update failed. Starting anyway...', -1);
+        setTimeout(finishStartup, 2500);
+    });
+
+    checkTimer = setTimeout(() => {
+        log('Update check timed out');
+        finishStartup();
+    }, 15000);
+
+    autoUpdater.checkForUpdates().catch(err => {
+        log(`Check failed: ${err}`);
+        finishStartup();
+    });
 
     setInterval(() => autoUpdater.checkForUpdates().catch(() => { }), 60 * 60 * 1000);
 }
 
-const server = srv.listen(0, '127.0.0.1', () => {
-    port = server.address().port;
-    app.whenReady().then(startUpdater);
+ipcMain.on('win:minimize', e => BrowserWindow.fromWebContents(e.sender)?.minimize());
+ipcMain.on('win:maximize', e => {
+    const w = BrowserWindow.fromWebContents(e.sender);
+    if (!w) return;
+    if (w.isMaximized()) w.unmaximize();
+    else w.maximize();
+});
+ipcMain.on('win:close', e => BrowserWindow.fromWebContents(e.sender)?.close());
+
+app.on('second-instance', () => {
+    if (!win) return;
+    if (win.isMinimized()) win.restore();
+    win.focus();
 });
 
+function listen(p) {
+    return new Promise((resolve, reject) => {
+        const s = srv.listen(p, '127.0.0.1', () => resolve(s));
+        s.once('error', reject);
+    });
+}
+
+async function startServer() {
+    try {
+        return await listen(PREFERRED_PORT);
+    } catch {
+        return listen(0);
+    }
+}
+
+if (gotLock) {
+    startServer().then(s => {
+        server = s;
+        port = s.address().port;
+        app.whenReady().then(startUpdater);
+    });
+}
+
 app.on('window-all-closed', () => {
-    server.close();
+    if (server) server.close();
     app.quit();
 });
