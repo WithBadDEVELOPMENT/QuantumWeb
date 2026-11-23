@@ -1902,7 +1902,7 @@ function togglePanel(force) {
                 const res = await api(m === 'images' ? 'images' : 'search', m === 'rec' ? q + ' best recommended' : m === 'shop' ? q + ' buy price' : q);
                 if (!alive()) return; let h = '';
                 if (m === 'images') {
-                    const sens = SENS.test(q); h = `<div class="note ${sens && !S.safe ? 'warn' : ''}"><span>${sens && !S.safe ? 'This looks like a sensitive search and SafeSearch is off.' : 'SafeSearch hides explicit images.'}</span><label style="display:flex;gap:10px;align-items:center">SafeSearch ${sw('safe', S.safe)}</label></div>`; 
+                    const sens = SENS.test(q); h = `<div class="note ${sens && !S.safe ? 'warn' : ''}"><span>${sens && !S.safe ? 'This looks like a sensitive search and SafeSearch is off.' : 'SafeSearch hides explicit images.'}</span><label style="display:flex;gap:10px;align-items:center">SafeSearch ${sw('safe', S.safe)}</label></div>`;
                     h += res.length ? `<div class="grid">${res.map(r => `<div class="img" data-nav="${esc(r.img)}"><img src="${esc(r.thumb || r.img)}" alt="${esc(r.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"><span>${esc(r.title)}</span></div>`).join('')}</div>` : '<div class="note">No images found. Try different words.</div>'
                 }
                 else h = res.length ? res.map((r, k) => card(r, m === 'rec' && k < 1 ? 'Top pick' : m === 'shop' ? 'Shop' : '', k)).join('') : '<div class="note">No results found. Try different words.</div>';
@@ -1972,49 +1972,40 @@ function togglePanel(force) {
         }
 
         async function auth(kind) {
-            const emailInput = document.querySelector('#em');
-            const passwordInput = document.querySelector('#pw2');
-            const status = document.querySelector('#accountStatus');
+            const email = document.querySelector('#em')?.value.trim();
+            const password = document.querySelector('#pw2')?.value;
 
-            const showMessage = (message, type = 'info') => {
+            const showAccountMessage = message => {
+                const status = document.querySelector('#accountStatus');
+
                 if (status) {
                     status.hidden = false;
-                    status.className = `note ${type === 'error' ? 'warn' : ''}`;
+                    status.className = 'note warn';
                     status.textContent = message;
                 }
 
-                if (typeof toast === 'function') {
-                    toast(message);
-                }
-
-                qlog(type === 'error' ? 'e' : 'i', message);
+                qlog('e', message);
             };
 
-            const email = emailInput?.value.trim();
-            const password = passwordInput?.value || '';
-
             if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                showMessage('Enter a valid email address.', 'error');
-                emailInput?.focus();
+                showAccountMessage('Enter a valid email address.');
                 return;
             }
 
-            if (password.length < 6) {
-                showMessage('Your password must be at least 6 characters.', 'error');
-                passwordInput?.focus();
+            if (!password || password.length < 6) {
+                showAccountMessage('The password must be at least 6 characters.');
                 return;
             }
 
             if (!window.QUANTUM_SUPABASE?.url || !window.QUANTUM_SUPABASE?.key) {
-                showMessage('Supabase configuration is missing.', 'error');
+                showAccountMessage('Supabase configuration is missing.');
                 return;
             }
 
-            showMessage(kind === 'signup' ? 'Creating your account…' : 'Signing in…');
-
+            const supabaseUrl = window.QUANTUM_SUPABASE.url.replace(/\/$/, '');
             const endpoint = kind === 'signup'
-                ? `${window.QUANTUM_SUPABASE.url}/auth/v1/signup`
-                : `${window.QUANTUM_SUPABASE.url}/auth/v1/token?grant_type=password`;
+                ? `${supabaseUrl}/auth/v1/signup`
+                : `${supabaseUrl}/auth/v1/token?grant_type=password`;
 
             try {
                 const response = await fetch(endpoint, {
@@ -2026,134 +2017,166 @@ function togglePanel(force) {
                     body: JSON.stringify({ email, password })
                 });
 
-                const data = await response.json().catch(() => ({}));
+                const text = await response.text();
+                let data = {};
 
-                if (!response.ok) {
-                    const errorText = `${data.error || ''} ${data.error_description || ''} ${data.msg || ''}`.toLowerCase();
-
-                    if (errorText.includes('invalid login credentials')) {
-                        throw new Error('The email or password is incorrect.');
-                    }
-
-                    if (errorText.includes('already registered') || errorText.includes('already exists')) {
-                        throw new Error('An account with this email already exists. Try signing in.');
-                    }
-
-                    if (errorText.includes('invalid email')) {
-                        throw new Error('That email address is invalid.');
-                    }
-
-                    if (errorText.includes('password')) {
-                        throw new Error(data.msg || data.error_description || 'The password is not valid.');
-                    }
-
-                    throw new Error(data.error_description || data.msg || data.error || 'Authentication failed.');
+                try {
+                    data = text ? JSON.parse(text) : {};
+                } catch {
+                    data = { message: text };
                 }
 
-                if (data.access_token) {
-                    localStorage.setItem('q_auth', JSON.stringify({
-                        email,
-                        access_token: data.access_token,
-                        refresh_token: data.refresh_token || ''
-                    }));
+                if (!response.ok) {
+                    const message = (
+                        data.msg ||
+                        data.error_description ||
+                        data.message ||
+                        data.error ||
+                        text ||
+                        `Supabase returned HTTP ${response.status}`
+                    );
 
-                    showMessage('Signed in successfully.', 'success');
+                    const normalized = typeof message === 'string' ? message.toLowerCase() : '';
+
+                    if (normalized.includes('invalid login credentials')) {
+                        throw new Error('Incorrect email or password.');
+                    }
+
+                    if (normalized.includes('email not confirmed')) {
+                        throw new Error('Confirm your email address before signing in.');
+                    }
+
+                    if (normalized.includes('already registered')) {
+                        throw new Error('This email already has an account. Use Sign in.');
+                    }
+
+                    throw new Error(typeof message === 'string' ? message : 'Authentication failed.');
+                }
+
+                if (kind === 'signup') {
+                    if (data.access_token) {
+                        showAccountMessage('Account created and signed in.');
+                    } else {
+                        const status = document.querySelector('#accountStatus');
+
+                        if (status) {
+                            status.hidden = false;
+                            status.className = 'note';
+                            status.textContent = 'Account created. Check your email before signing in.';
+                        }
+                    }
+
                     return;
                 }
 
-                showMessage('Account created. Check your email to confirm the account.', 'success');
+                localStorage.setItem('q_auth', JSON.stringify({
+                    email,
+                    access_token: data.access_token,
+                    refresh_token: data.refresh_token || ''
+                }));
+
+                const status = document.querySelector('#accountStatus');
+
+                if (status) {
+                    status.hidden = false;
+                    status.className = 'note';
+                    status.textContent = 'Signed in successfully.';
+                }
+
+                qlog('ok', 'Signed in successfully');
             } catch (error) {
-                showMessage(error.message || 'Unable to complete authentication.', 'error');
+                showAccountMessage(error.message || 'Authentication failed.');
             }
         }
-const bootStarted = performance.now();
-let bootClock;
 
-function bootStatus(text, progress) {
-    const status = $('bootStatus');
-    const elapsed = $('bootElapsed');
-    const fill = $('bootFill');
+        const bootStarted = performance.now();
+        let bootClock;
 
-    if (status) {
-        status.textContent = text;
-    }
+        function bootStatus(text, progress) {
+            const status = $('bootStatus');
+            const elapsed = $('bootElapsed');
+            const fill = $('bootFill');
 
-    if (elapsed) {
-        elapsed.textContent = `${((performance.now() - bootStarted) / 1000).toFixed(1)}s`;
-    }
-
-    if (fill) {
-        fill.classList.remove('indeterminate');
-
-        if (progress === null) {
-            fill.classList.add('indeterminate');
-        } else {
-            fill.style.width = `${Math.max(0, Math.min(100, progress))}%`;
-        }
-    }
-}
-
-function hideBoot() {
-    clearInterval(bootClock);
-
-    const boot = $('boot');
-    if (!boot) return;
-
-    boot.style.opacity = '0';
-    boot.style.pointerEvents = 'none';
-
-    setTimeout(() => boot.remove(), 350);
-}
-
-function startQuantum() {
-    bootClock = setInterval(() => {
-        const elapsed = $('bootElapsed');
-
-        if (elapsed) {
-            elapsed.textContent = `${((performance.now() - bootStarted) / 1000).toFixed(1)}s`;
-        }
-    }, 100);
-
-    try {
-        bootStatus('Loading preferences…', 20);
-        $('pwt').textContent = POWERED_BY;
-        applyTheme();
-        applyDock();
-
-        bootStatus('Loading background…', 35);
-
-        try {
-            applyBg(localStorage.getItem('q_bg') || '');
-        } catch {
-            qlog('w', 'Background could not be loaded');
-        }
-
-        bootStatus('Restoring pinned tabs…', 55);
-
-        ld('q_pins', []).forEach(item => {
-            if (item?.url) {
-                newTab(item.url);
+            if (status) {
+                status.textContent = text;
             }
-        });
 
-        bootStatus('Creating start page…', 75);
+            if (elapsed) {
+                elapsed.textContent = `${((performance.now() - bootStarted) / 1000).toFixed(1)}s`;
+            }
 
-        if (!tabs.length) {
-            newTab();
+            if (fill) {
+                fill.classList.remove('indeterminate');
+
+                if (progress === null) {
+                    fill.classList.add('indeterminate');
+                } else {
+                    fill.style.width = `${Math.max(0, Math.min(100, progress))}%`;
+                }
+            }
         }
 
-        toggleDev(S.dev);
-        qlog('i', 'Quantum started');
-        bootStatus('Ready', 100);
+        function hideBoot() {
+            clearInterval(bootClock);
 
-        setTimeout(hideBoot, 350);
-    } catch (error) {
-        console.error('Quantum initialization failed:', error);
-        bootStatus(`Startup failed: ${error.message}`, 100);
-    }
-}
+            const boot = $('boot');
+            if (!boot) return;
 
-startQuantum();
+            boot.style.opacity = '0';
+            boot.style.pointerEvents = 'none';
+
+            setTimeout(() => boot.remove(), 350);
+        }
+
+        function startQuantum() {
+            bootClock = setInterval(() => {
+                const elapsed = $('bootElapsed');
+
+                if (elapsed) {
+                    elapsed.textContent = `${((performance.now() - bootStarted) / 1000).toFixed(1)}s`;
+                }
+            }, 100);
+
+            try {
+                bootStatus('Loading preferences…', 20);
+                $('pwt').textContent = POWERED_BY;
+                applyTheme();
+                applyDock();
+
+                bootStatus('Loading background…', 35);
+
+                try {
+                    applyBg(localStorage.getItem('q_bg') || '');
+                } catch {
+                    qlog('w', 'Background could not be loaded');
+                }
+
+                bootStatus('Restoring pinned tabs…', 55);
+
+                ld('q_pins', []).forEach(item => {
+                    if (item?.url) {
+                        newTab(item.url);
+                    }
+                });
+
+                bootStatus('Creating start page…', 75);
+
+                if (!tabs.length) {
+                    newTab();
+                }
+
+                toggleDev(S.dev);
+                qlog('i', 'Quantum started');
+                bootStatus('Ready', 100);
+
+                setTimeout(hideBoot, 350);
+            } catch (error) {
+                console.error('Quantum initialization failed:', error);
+                bootStatus(`Startup failed: ${error.message}`, 100);
+            }
+        }
+
+        startQuantum();
     </script>
 </body>
 </html>
