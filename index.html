@@ -1646,7 +1646,12 @@
     </style>
 </head>
 <body>
-    <div id="boot"><img src="QUANTUMFavicon.png" alt=""><span>Initializing Quantum…</span><i class="bl"></i></div>
+    <div id="boot">
+    <img src="QUANTUMFavicon.png" alt="">
+    <span id="bootStatus">Starting Quantum…</span>
+    <small id="bootElapsed">0.0s</small>
+    <i class="bl"><b id="bootFill"></b></i>
+</div>
     <header>
         <div id="tabs"><button class="ib" id="addtab" onclick="newTab()" aria-label="New tab">+</button></div>
         <div class="wc"><button class="wb hs" onclick="winAct('minimize')" title="Minimize" aria-label="Minimize">−</button><button class="wb hs" id="maxb" onclick="winAct('maximize')" title="Maximize" aria-label="Maximize">▢</button><button class="wb x" onclick="winAct('close')" title="Close" aria-label="Close">✕</button></div>
@@ -1984,56 +1989,100 @@ function togglePanel(force) {
             }
         }
 
-        function hideBoot() {
-            const boot = $('boot');
+        const bootStarted = performance.now();
+let bootClock;
 
-            if (!boot) return;
+function bootStatus(text, progress) {
+    const status = $('bootStatus');
+    const elapsed = $('bootElapsed');
+    const fill = $('bootFill');
 
-            boot.style.opacity = '0';
-            boot.style.pointerEvents = 'none';
+    if (status) {
+        status.textContent = text;
+    }
 
-            setTimeout(() => {
-                boot.remove();
-            }, 350);
+    if (elapsed) {
+        elapsed.textContent = `${((performance.now() - bootStarted) / 1000).toFixed(1)}s`;
+    }
+
+    if (fill) {
+        if (progress === null) {
+            fill.classList.add('indeterminate');
+        } else {
+            fill.classList.remove('indeterminate');
+            fill.style.width = `${Math.max(0, Math.min(100, progress))}%`;
+        }
+    }
+}
+
+function hideBoot() {
+    clearInterval(bootClock);
+
+    const boot = $('boot');
+    if (!boot) return;
+
+    boot.style.opacity = '0';
+    boot.style.pointerEvents = 'none';
+
+    setTimeout(() => boot.remove(), 350);
+}
+
+async function startQuantum() {
+    bootClock = setInterval(() => {
+        const elapsed = $('bootElapsed');
+
+        if (elapsed) {
+            elapsed.textContent = `${((performance.now() - bootStarted) / 1000).toFixed(1)}s`;
+        }
+    }, 100);
+
+    try {
+        bootStatus('Loading preferences…', 20);
+        $('pwt').textContent = POWERED_BY;
+        applyTheme();
+        applyDock();
+
+        bootStatus('Loading background…', 35);
+
+        try {
+            applyBg(localStorage.getItem('q_bg') || '');
+        } catch {
+            qlog('w', 'Background could not be loaded');
         }
 
-        function startQuantum() {
-            try {
-                $('pwt').textContent = POWERED_BY;
-                applyTheme();
-                applyDock();
+        bootStatus('Restoring pinned tabs…', 55);
 
-                try {
-                    applyBg(localStorage.getItem('q_bg') || '');
-                } catch { }
-
-                toggleDev(S.dev);
-                qlog('i', 'Quantum started');
-
-                const pinned = ld('q_pins', []);
-
-                pinned.forEach(item => {
-                    if (item && item.url) {
-                        newTab(item.url);
-                    }
-                });
-
-                if (!tabs.length) {
-                    newTab();
-                }
-            } catch (error) {
-                console.error('Quantum initialization failed:', error);
-                hideBoot();
+        ld('q_pins', []).forEach(item => {
+            if (item && item.url) {
+                newTab(item.url);
             }
+        });
+
+        bootStatus('Creating start page…', 75);
+
+        if (!tabs.length) {
+            newTab();
         }
 
-        if (!window.QUANTUM_SUPABASE) {
-            qlog('e', 'Supabase configuration is missing');
-            return;
+        toggleDev(S.dev);
+        qlog('i', 'Quantum started');
+
+        bootStatus('Ready', 100);
+        setTimeout(hideBoot, 350);
+    } catch (error) {
+        console.error('Quantum initialization failed:', error);
+        qlog('e', `Startup failed: ${error.message}`);
+
+        const boot = $('boot');
+        if (boot) {
+            boot.classList.add('failed');
         }
 
-        startQuantum();
-        setTimeout(hideBoot, 2500);
+        bootStatus(`Startup failed: ${error.message}`, 100);
+    }
+}
+
+startQuantum();
     </script>
 </body>
 </html>

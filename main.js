@@ -291,10 +291,21 @@ function openSplash() {
 }
 
 function startUpdater() {
-    if (!app.isPackaged) return openMain();
+    if (!app.isPackaged) {
+        return openMain();
+    }
 
-    openSplash();
-    autoUpdater.logger = { info: log, warn: log, error: log, debug: log };
+    // Do not block the application behind the update splash screen.
+    openMain();
+    startup = false;
+
+    autoUpdater.logger = {
+        info: log,
+        warn: log,
+        error: log,
+        debug: log
+    };
+
     autoUpdater.autoDownload = true;
     autoUpdater.autoInstallOnAppQuit = true;
     log(`Updater started. Installed version ${app.getVersion()}`);
