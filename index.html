@@ -74,18 +74,7 @@
             display: grid;
             place-items: center;
             z-index: 99;
-            transition: opacity .4s
-        }
-
-            #boot img {
-                width: 84px;
-                animation: pop 1s var(--ease) infinite alternate
-            }
-
-        @keyframes pop {
-            to {
-                transform: scale(1.12) rotate(-4deg)
-            }
+            transition: opacity .3s
         }
 
         header {
@@ -114,8 +103,7 @@
             border-radius: 10px 10px 0 0;
             color: var(--mu);
             font-size: 13px;
-            cursor: pointer;
-            animation: tin .3s var(--ease)
+            cursor: pointer
         }
 
             .tab.on {
@@ -151,13 +139,6 @@
                     background: var(--surf2)
                 }
 
-        @keyframes tin {
-            from {
-                opacity: 0;
-                transform: translateY(6px) scale(.96)
-            }
-        }
-
         .bar {
             display: flex;
             gap: 6px;
@@ -172,7 +153,7 @@
             display: grid;
             place-items: center;
             flex: none;
-            transition: background .2s,transform .2s var(--ease)
+            transition: background .15s,transform .15s var(--ease)
         }
 
             .ib:hover {
@@ -193,7 +174,7 @@
             border: 1px solid var(--bd);
             border-radius: 999px;
             padding: 0 14px;
-            transition: border-color .2s,box-shadow .2s
+            transition: border-color .15s,box-shadow .15s
         }
 
             .omni:focus-within {
@@ -226,7 +207,7 @@
             position: absolute;
             inset: 0;
             background: linear-gradient(160deg,var(--bg),var(--surf2)) center/cover;
-            transition: filter .6s var(--ease),transform .6s var(--ease)
+            transition: filter .35s var(--ease),transform .35s var(--ease)
         }
 
         .blur #bg {
@@ -244,25 +225,49 @@
             transform-origin: 0;
             transform: scaleX(0);
             z-index: 4;
-            transition: transform .5s var(--ease),opacity .4s
+            transition: transform .4s var(--ease),opacity .3s
         }
 
         #view {
             position: absolute;
-            inset: 0 0 0 0;
-            overflow-y: auto;
-            overscroll-behavior: contain;
-            padding: 20px 16px 64px
+            inset: 0
         }
 
-            #view.in > * {
-                animation: rise .4s var(--ease)
+        .pane {
+            position: absolute;
+            inset: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 20px 16px 64px;
+            contain: layout paint
+        }
+
+            .pane.web {
+                padding: 0;
+                overflow: hidden
+            }
+
+            .pane.hid {
+                visibility: hidden;
+                pointer-events: none
+            }
+
+                .pane.hid:not(.web) {
+                    content-visibility: hidden
+                }
+
+                .pane.hid * {
+                    animation-play-state: paused !important
+                }
+
+            .pane.in > * {
+                animation: rise .25s var(--ease)
             }
 
         @keyframes rise {
             from {
                 opacity: 0;
-                transform: translateY(12px)
+                transform: translateY(8px)
             }
         }
 
@@ -298,14 +303,8 @@
             border: 1px solid var(--bd);
             border-radius: 999px;
             box-shadow: var(--sh);
-            padding: 4px 4px 4px 20px;
-            transition: box-shadow .25s,transform .25s var(--ease)
+            padding: 4px 4px 4px 20px
         }
-
-            .sb:focus-within {
-                transform: translateY(-2px);
-                border-color: var(--acc)
-            }
 
             .sb input {
                 flex: 1;
@@ -338,7 +337,7 @@
             padding: 7px 14px;
             font-size: 13px;
             color: var(--mu);
-            transition: all .2s var(--ease)
+            transition: color .15s,background-color .15s,border-color .15s,transform .15s var(--ease),box-shadow .15s
         }
 
             .chip:hover, .chip.on {
@@ -414,7 +413,7 @@
             cursor: pointer;
             content-visibility: auto;
             contain-intrinsic-size: auto 110px;
-            transition: transform .25s var(--ease),box-shadow .25s,border-color .2s
+            transition: transform .2s var(--ease),box-shadow .2s,border-color .15s
         }
 
             .card:hover {
@@ -464,12 +463,8 @@
             cursor: pointer;
             content-visibility: auto;
             contain-intrinsic-size: auto 190px;
-            transition: transform .25s var(--ease)
+            transition: transform .2s var(--ease),border-color .15s,box-shadow .2s
         }
-
-            .img:hover {
-                transform: scale(1.03)
-            }
 
             .img img {
                 width: 100%;
@@ -514,32 +509,27 @@
             color: var(--mu)
         }
 
-        .orb {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            border: 3px solid var(--surf2);
-            border-top-color: var(--acc);
-            animation: sp .7s linear infinite
-        }
-
-        @keyframes sp {
-            to {
-                transform: rotate(360deg)
-            }
-        }
-
         .sk {
+            position: relative;
+            overflow: hidden;
             height: 84px;
             border-radius: 14px;
             margin-bottom: 12px;
-            background: linear-gradient(100deg,var(--surf) 30%,var(--surf2) 50%,var(--surf) 70%) 0 0/300% 100%;
-            animation: sh 1.2s linear infinite
+            background: var(--surf)
         }
 
-        @keyframes sh {
+            .sk:after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(100deg,transparent 30%,var(--surf2) 50%,transparent 70%);
+                transform: translateX(-100%);
+                animation: shim 1.1s linear infinite
+            }
+
+        @keyframes shim {
             to {
-                background-position: -300% 0
+                transform: translateX(100%)
             }
         }
 
@@ -568,7 +558,7 @@
                 inset: 0;
                 background: var(--bd);
                 border-radius: 26px;
-                transition: background .25s
+                transition: background .2s
             }
 
                 .sw span:before {
@@ -580,7 +570,7 @@
                     height: 20px;
                     border-radius: 50%;
                     background: #fff;
-                    transition: transform .3s var(--ease);
+                    transition: transform .3s var(--spring);
                     box-shadow: 0 1px 3px #0004
                 }
 
@@ -711,7 +701,7 @@
 
             #dev.on {
                 display: flex;
-                animation: up .3s var(--ease)
+                animation: up .25s var(--ease)
             }
 
         @keyframes up {
@@ -769,7 +759,7 @@
                 padding-top: 5vh
             }
 
-            #view {
+            .pane {
                 padding: 14px 12px 64px
             }
         }
@@ -784,7 +774,8 @@
             --mu: #64748b;
             --bd: rgba(0,0,0,.08);
             --glow: rgba(147,51,234,.25);
-            --sh: 0 8px 30px rgba(147,51,234,.15)
+            --sh: 0 8px 30px rgba(147,51,234,.15);
+            --spring: cubic-bezier(.34,1.56,.64,1)
         }
 
         .dark {
@@ -816,18 +807,14 @@
         }
 
             #boot img {
-                width: 96px
+                width: 96px;
+                filter: drop-shadow(0 0 28px var(--glow));
+                animation: pop .6s ease-in-out infinite alternate
             }
 
         @keyframes pop {
-            from {
-                transform: scale(1);
-                filter: drop-shadow(0 0 18px var(--glow))
-            }
-
             to {
-                transform: scale(1.07);
-                filter: drop-shadow(0 0 48px var(--acc))
+                transform: scale(1.08)
             }
         }
 
@@ -848,31 +835,42 @@
             cursor: grab
         }
 
-            .tab.on {
-                color: var(--tx);
-                box-shadow: 0 -4px 16px var(--glow);
-                border-top: 2px solid var(--acc)
+            .tab.new {
+                animation: tin .28s var(--spring)
             }
 
-            .tab.pinned {
-                min-width: 0;
-                flex: 0 0 46px;
-                padding: 9px 0;
-                justify-content: center;
-                box-shadow: inset 0 -2px 0 var(--acc)
+        @keyframes tin {
+            from {
+                opacity: 0;
+                transform: translateY(6px) scale(.96)
+            }
+        }
+
+        .tab.on {
+            color: var(--tx);
+            box-shadow: 0 -4px 16px var(--glow);
+            border-top: 2px solid var(--acc)
+        }
+
+        .tab.pinned {
+            min-width: 0;
+            flex: 0 0 46px;
+            padding: 9px 0;
+            justify-content: center;
+            box-shadow: inset 0 -2px 0 var(--acc)
+        }
+
+            .tab.pinned.on {
+                box-shadow: 0 -4px 16px var(--glow),inset 0 -2px 0 var(--acc)
             }
 
-                .tab.pinned.on {
-                    box-shadow: 0 -4px 16px var(--glow),inset 0 -2px 0 var(--acc)
-                }
-
-                .tab.pinned b {
-                    display: none
-                }
+            .tab.pinned b, .tab.pinned i {
+                display: none
+            }
 
         .pb {
             opacity: 0;
-            transition: opacity .2s
+            transition: opacity .15s
         }
 
         .tab:hover .pb, .tab.on .pb {
@@ -901,7 +899,62 @@
             }
 
         #bg {
-            background: radial-gradient(circle at center,var(--surf) 0%,var(--bg) 70%) center/cover
+            background: radial-gradient(circle at center,var(--surf) 0%,var(--bg) 70%) center/cover;
+            overflow: hidden
+        }
+
+        #bgi {
+            position: absolute;
+            inset: -30px;
+            background: center/cover no-repeat;
+            will-change: transform
+        }
+
+        #bgo {
+            position: absolute;
+            inset: 0;
+            will-change: transform;
+            pointer-events: none
+        }
+
+            #bgo:before, #bgo:after {
+                content: "";
+                position: absolute;
+                width: 55vmax;
+                height: 55vmax;
+                border-radius: 50%;
+                pointer-events: none;
+                will-change: transform;
+                animation: drift 22s ease-in-out infinite alternate
+            }
+
+            #bgo:before {
+                left: -15vmax;
+                top: -20vmax;
+                background: radial-gradient(circle,var(--glow),transparent 65%)
+            }
+
+            #bgo:after {
+                right: -20vmax;
+                bottom: -25vmax;
+                background: radial-gradient(circle,rgba(217,70,239,.16),transparent 65%);
+                animation-duration: 29s;
+                animation-direction: alternate-reverse
+            }
+
+        @keyframes drift {
+            to {
+                transform: translate3d(12vmax,8vmax,0) scale(1.12)
+            }
+        }
+
+        .blur #bgo:before, .blur #bgo:after {
+            animation-play-state: paused;
+            opacity: .5
+        }
+
+        body.idle #bgo:before, body.idle #bgo:after, body.idle .home .word {
+            animation-play-state: paused
         }
 
         .home {
@@ -910,8 +963,15 @@
         }
 
             .home .word {
-                filter: drop-shadow(0 0 26px var(--glow))
+                filter: drop-shadow(0 0 26px var(--glow));
+                animation: flt 6s ease-in-out infinite alternate
             }
+
+        @keyframes flt {
+            to {
+                transform: translateY(-8px)
+            }
+        }
 
         .sub {
             color: var(--mu);
@@ -921,13 +981,38 @@
         }
 
         .sb {
+            position: relative;
             border-radius: 30px;
-            padding: 5px 5px 5px 22px
+            padding: 5px 5px 5px 22px;
+            transition: transform .2s var(--ease),border-color .15s
         }
 
             .sb:focus-within {
-                box-shadow: 0 0 0 3px var(--glow)
+                transform: translateY(-2px);
+                border-color: var(--acc)
             }
+
+            .sb:after {
+                content: "";
+                position: absolute;
+                inset: -1px;
+                border-radius: inherit;
+                box-shadow: 0 0 0 3px var(--glow),0 0 30px var(--glow);
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity .2s
+            }
+
+            .sb:focus-within:after {
+                opacity: 1;
+                animation: gp 1.8s ease-in-out infinite alternate
+            }
+
+        @keyframes gp {
+            to {
+                opacity: .45
+            }
+        }
 
         .go {
             box-shadow: 0 0 18px var(--glow)
@@ -947,14 +1032,32 @@
             }
 
         .card {
+            position: relative;
             border-radius: 14px;
-            padding: 20px 24px
+            padding: 20px 24px;
+            animation: rise .3s var(--ease) backwards;
+            animation-delay: calc(var(--i,0)*30ms)
         }
 
             .card:hover {
                 transform: translateY(-3px);
                 background: var(--surf2);
                 box-shadow: var(--sh)
+            }
+
+            .card:before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(110deg,transparent 30%,var(--glow) 50%,transparent 70%);
+                opacity: .4;
+                transform: translateX(-120%);
+                transition: transform .6s var(--ease);
+                pointer-events: none
+            }
+
+            .card:hover:before {
+                transform: translateX(120%)
             }
 
             .card u {
@@ -998,7 +1101,7 @@
             place-items: center;
             color: var(--mu);
             font-size: 13px;
-            transition: background .2s,color .2s,transform .2s var(--ease)
+            transition: background .15s,color .15s,transform .15s var(--ease)
         }
 
             .wb:hover {
@@ -1128,7 +1231,7 @@
         }
 
         .dk > header {
-            animation: dockin .45s var(--ease)
+            animation: dockin .3s var(--ease)
         }
 
         @keyframes dockin {
@@ -1146,7 +1249,7 @@
         }
 
         .tab.out {
-            animation: tout .17s var(--ease) forwards
+            animation: tout .14s var(--ease) forwards
         }
 
         @keyframes tout {
@@ -1156,77 +1259,10 @@
             }
         }
 
-        #bg {
-            overflow: hidden
-        }
-
-            #bg:before, #bg:after {
-                content: "";
-                position: absolute;
-                width: 70vmax;
-                height: 70vmax;
-                border-radius: 50%;
-                pointer-events: none;
-                will-change: transform;
-                animation: drift 22s ease-in-out infinite alternate
-            }
-
-            #bg:before {
-                left: -20vmax;
-                top: -25vmax;
-                background: radial-gradient(circle,var(--glow),transparent 65%)
-            }
-
-            #bg:after {
-                right: -25vmax;
-                bottom: -30vmax;
-                background: radial-gradient(circle,rgba(217,70,239,.16),transparent 65%);
-                animation-duration: 29s;
-                animation-direction: alternate-reverse
-            }
-
-        @keyframes drift {
-            to {
-                transform: translate3d(14vmax,10vmax,0) scale(1.15)
-            }
-        }
-
-        .blur #bg:before, .blur #bg:after {
-            animation-play-state: paused;
-            opacity: .5
-        }
-
-        .home .word {
-            animation: flt 6s ease-in-out infinite alternate
-        }
-
-        @keyframes flt {
-            to {
-                transform: translateY(-8px)
-            }
-        }
-
-        .sb:focus-within {
-            animation: gp 1.8s ease-in-out infinite alternate
-        }
-
-        @keyframes gp {
-            to {
-                box-shadow: 0 0 0 5px var(--glow),0 0 32px var(--glow)
-            }
-        }
-
-        .card {
-            animation: rise .5s var(--ease) backwards;
-            animation-delay: calc(var(--i,0)*45ms)
-        }
-
         .orb {
             position: relative;
             width: 46px;
-            height: 46px;
-            border: 0;
-            animation: none
+            height: 46px
         }
 
             .orb:before, .orb:after {
@@ -1246,8 +1282,10 @@
                 animation-direction: reverse
             }
 
-        #boot {
-            transition: opacity .45s,transform .45s var(--ease)
+        @keyframes sp {
+            to {
+                transform: rotate(360deg)
+            }
         }
 
         .bl {
@@ -1265,7 +1303,7 @@
                 inset: 0;
                 background: linear-gradient(90deg,var(--acc),var(--acc2));
                 transform: translateX(-100%);
-                animation: ldb .6s var(--ease) forwards
+                animation: ldb .3s var(--ease) forwards
             }
 
         @keyframes ldb {
@@ -1286,7 +1324,7 @@
             opacity: 0;
             pointer-events: none;
             z-index: 9;
-            transition: opacity .3s,transform .3s var(--ease);
+            transition: opacity .2s,transform .25s var(--ease);
             box-shadow: var(--sh);
             font-size: 13px
         }
@@ -1302,10 +1340,6 @@
             }
         }
 
-        :root {
-            --spring: cubic-bezier(.34,1.56,.64,1)
-        }
-
         body[data-dock=bottom] > header {
             flex-direction: column-reverse
         }
@@ -1319,9 +1353,12 @@
         body[data-dock=bottom] .tab {
             border: 1px solid var(--bd);
             border-top: 0;
-            border-radius: 0 0 10px 10px;
-            animation-name: tinb
+            border-radius: 0 0 10px 10px
         }
+
+            body[data-dock=bottom] .tab.new {
+                animation-name: tinb
+            }
 
             body[data-dock=bottom] .tab.on {
                 border-top: 0;
@@ -1349,16 +1386,8 @@
             }
         }
 
-        .tab {
-            animation: tin .4s var(--spring)
-        }
-
-            .tab.out {
-                animation: tout .17s var(--ease) forwards
-            }
-
         .chip.pop {
-            animation: cpop .5s var(--spring)
+            animation: cpop .4s var(--spring)
         }
 
         @keyframes cpop {
@@ -1369,7 +1398,7 @@
         }
 
         .ib.pop {
-            animation: hb .5s var(--spring)
+            animation: hb .4s var(--spring)
         }
 
         @keyframes hb {
@@ -1379,7 +1408,7 @@
         }
 
         .swo {
-            animation: swo .14s ease forwards
+            animation: swo .12s ease forwards
         }
 
         @keyframes swo {
@@ -1390,7 +1419,7 @@
         }
 
         .swi {
-            animation: swi .4s var(--ease)
+            animation: swi .3s var(--ease)
         }
 
         @keyframes swi {
@@ -1405,7 +1434,7 @@
         }
 
         #star.burst {
-            animation: burst .6s var(--spring)
+            animation: burst .5s var(--spring)
         }
 
         @keyframes burst {
@@ -1414,32 +1443,9 @@
             }
         }
 
-        .sw span:before {
-            transition: transform .4s var(--spring)
-        }
-
         .ib:hover {
             transform: translateY(-1px)
         }
-
-        .card {
-            position: relative
-        }
-
-            .card:before {
-                content: "";
-                position: absolute;
-                inset: 0;
-                background: linear-gradient(110deg,transparent 30%,var(--glow) 50%,transparent 70%);
-                opacity: .4;
-                transform: translateX(-120%);
-                transition: transform .8s var(--ease);
-                pointer-events: none
-            }
-
-            .card:hover:before {
-                transform: translateX(120%)
-            }
 
         #lib {
             position: absolute;
@@ -1452,7 +1458,7 @@
             box-shadow: var(--sh);
             transform: translateX(105%);
             visibility: hidden;
-            transition: transform .45s var(--ease),visibility 0s .45s;
+            transition: transform .3s var(--ease),visibility 0s .3s;
             z-index: 7;
             display: flex;
             flex-direction: column
@@ -1461,7 +1467,7 @@
         body.lib-open #lib {
             transform: none;
             visibility: visible;
-            transition: transform .45s var(--ease)
+            transition: transform .3s var(--ease)
         }
 
         body[data-dock=right] #lib {
@@ -1501,9 +1507,9 @@
             border-radius: 12px;
             margin-bottom: 8px;
             cursor: pointer;
-            animation: rise .4s var(--ease) backwards;
-            animation-delay: calc(var(--i,0)*35ms);
-            transition: transform .25s var(--ease),border-color .2s,background .2s
+            animation: rise .3s var(--ease) backwards;
+            animation-delay: calc(var(--i,0)*25ms);
+            transition: transform .2s var(--ease),border-color .15s,background .15s
         }
 
             .li:hover {
@@ -1567,6 +1573,64 @@
             font-size: 12px
         }
 
+        #ctx {
+            position: fixed;
+            display: none;
+            min-width: 210px;
+            max-width: 300px;
+            padding: 6px;
+            background: var(--surf);
+            border: 1px solid var(--bd);
+            border-radius: 12px;
+            box-shadow: var(--sh);
+            z-index: 120;
+            user-select: none
+        }
+
+            #ctx.on {
+                display: block;
+                animation: cin .12s var(--ease)
+            }
+
+        @keyframes cin {
+            from {
+                opacity: 0;
+                transform: scale(.96)
+            }
+        }
+
+        #ctx button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+            #ctx button:hover:not(:disabled) {
+                background: var(--acc);
+                color: #fff
+            }
+
+            #ctx button.bad:hover:not(:disabled) {
+                background: #ef4444
+            }
+
+            #ctx button:disabled {
+                opacity: .4;
+                cursor: default
+            }
+
+        #ctx hr {
+            border: 0;
+            border-top: 1px solid var(--bd);
+            margin: 5px 4px
+        }
+
         @media(max-width:720px) {
             .tab {
                 min-width: 120px
@@ -1584,7 +1648,7 @@
 <body>
     <div id="boot"><img src="QUANTUMFavicon.png" alt=""><span>Initializing Quantum…</span><i class="bl"></i></div>
     <header>
-        <div id="tabs"></div>
+        <div id="tabs"><button class="ib" id="addtab" onclick="newTab()" aria-label="New tab">+</button></div>
         <div class="wc"><button class="wb hs" onclick="winAct('minimize')" title="Minimize" aria-label="Minimize">−</button><button class="wb hs" id="maxb" onclick="winAct('maximize')" title="Maximize" aria-label="Maximize">▢</button><button class="wb x" onclick="winAct('close')" title="Close" aria-label="Close">✕</button></div>
         <div class="bar">
             <button class="ib" onclick="nav(-1)" title="Back" aria-label="Back">❮</button>
@@ -1599,175 +1663,307 @@
         </div>
     </header>
     <main id="stage">
-        <div id="bg"></div><div id="prog"></div>
+        <div id="bg"><div id="bgi"></div><div id="bgo"></div></div><div id="prog"></div>
         <div id="view"></div>
         <aside id="lib" aria-label="Library"><div class="lh"><div class="seg"><button class="chip on" data-lt="bm">Bookmarks</button><button class="chip" data-lt="hi">History</button></div><button class="ib" onclick="togglePanel(false)" aria-label="Close">✕</button></div><div id="lb"></div></aside><div id="toast"></div><div id="pw"><img src="QUANTUMFavicon.png" alt="">Powered by <b id="pwt"></b></div>
         <section id="dev"><header><b>DevTools · Console</b><span><button onclick="$('log').innerHTML=''" style="color:#fff">Clear</button> <button onclick="toggleDev()" style="color:#fff">✕</button></span></header><div id="log"></div></section>
     </main>
+    <div id="ctx" role="menu"></div>
     <script>
-const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const POWERED_BY='Google';
-const ACCOUNTS_ENABLED=false;
-const SENS=/\b(porn\w*|nsfw|nude\w*|sex\w*|xxx|gore|nsfl|explicit|hentai|erotic\w*)\b/i;
-const CAP=/captcha|unusual traffic|verify you are (a )?human|not a robot|are you a robot|security check|max challenge attempts/i;
-const DEF=[['Wikipedia','https://en.wikipedia.org'],['GitHub','https://github.com'],['Reddit','https://reddit.com'],['YouTube','https://youtube.com']];
-const MODES=[['all','Full Index'],['images','Images'],['rec','Recommended'],['shop','Shop'],['map','Map']];
-const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{qlog('w','Storage full or blocked: '+k)}};
-let S=Object.assign({dark:true,dock:'top',safe:false,loc:false,dev:false},ld('q_set2',{})),H=ld('q_hist',[]),B=ld('q_bm',[]),tabs=[],active=null,LOC=null;
+        const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const POWERED_BY = 'Google';
+        const ACCOUNTS_ENABLED = false;
+        const SENS = /\b(porn\w*|nsfw|nude\w*|sex\w*|xxx|gore|nsfl|explicit|hentai|erotic\w*)\b/i;
+        const CAP = /captcha|unusual traffic|verify you are (a )?human|not a robot|are you a robot|security check|max challenge attempts/i;
+        const DEF = [['Wikipedia', 'https://en.wikipedia.org'], ['GitHub', 'https://github.com'], ['Reddit', 'https://reddit.com'], ['YouTube', 'https://youtube.com']];
+        const MODES = [['all', 'Full Index'], ['images', 'Images'], ['rec', 'Recommended'], ['shop', 'Shop'], ['map', 'Map']];
+        const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { qlog('w', 'Storage full or blocked: ' + k) } };
+        let S = Object.assign({ dark: true, dock: 'top', safe: false, loc: false, dev: false }, ld('q_set2', {})), H = ld('q_hist', []), B = ld('q_bm', []), tabs = [], active = null, LOC = null;
+        const view = $('view'), stage = $('stage'), ctx = $('ctx');
 
-function qlog(t,m){const el=document.createElement('div');el.className='l-'+t;el.textContent=`[${new Date().toLocaleTimeString()}] ${m}`;const l=$('log');l.appendChild(el);while(l.childElementCount>250)l.firstChild.remove();l.scrollTop=1e9}
-function toggleDev(f){S.dev=f??!S.dev;$('dev').classList.toggle('on',S.dev);sv('q_set2',S)}
-addEventListener('error',e=>qlog('e',e.message));
-addEventListener('keydown',e=>{
- if(e.key==='F12'){e.preventDefault();toggleDev()}
- if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='i'){const w=document.querySelector('webview');if(w){e.preventDefault();w.openDevTools()}}
- if(e.key==='/'&&!/INPUT/.test(document.activeElement.tagName)){e.preventDefault();$('omni').focus()}
-});
+        function qlog(t, m) { const el = document.createElement('div'); el.className = 'l-' + t; el.textContent = `[${new Date().toLocaleTimeString()}] ${m}`; const l = $('log'); l.appendChild(el); while (l.childElementCount > 250) l.firstChild.remove(); l.scrollTop = 1e9 }
+        function toggleDev(f) { S.dev = f ?? !S.dev; $('dev').classList.toggle('on', S.dev); sv('q_set2', S) }
+        addEventListener('error', e => qlog('e', e.message));
+        addEventListener('keydown', e => {
+            if (e.key === 'F12') { e.preventDefault(); toggleDev() }
+            if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'i') { const w = pwv(cur()); if (w) { e.preventDefault(); w.openDevTools() } }
+            if (e.key === '/' && !/INPUT/.test(document.activeElement.tagName)) { e.preventDefault(); $('omni').focus() }
+        });
 
-const cur=()=>tabs.find(t=>t.id===active);
-function newTab(){const t={id:'t'+Math.random().toString(36).slice(2,8),url:'quantum://home',title:'StartPage',h:['quantum://home'],i:0};tabs.push(t);drawTabs();switchTab(t.id)}
-function sortTabs(){tabs.sort((a,b)=>!!b.pin-!!a.pin)}
-function togglePin(id){const t=tabs.find(x=>x.id===id);if(!t)return;t.pin=!t.pin;drawTabs();qlog('i',(t.pin?'Pinned: ':'Unpinned: ')+t.title)}
-function drawTabs(){sortTabs();updStar();$('tabs').innerHTML=tabs.map(t=>`<div class="tab ${t.id===active?'on':''} ${t.pin?'pinned':''}" draggable="true" data-tab="${t.id}" title="${esc(t.title)}${t.pin?' (pinned, double-click to unpin)':''}"><img src="QUANTUMFavicon.png" alt=""><b>${esc(t.title)}</b>${t.pin?'':`<i class="pb" data-pin="${t.id}" title="Pin tab">📌</i><i data-close="${t.id}">✕</i>`}</div>`).join('')+'<button class="ib" onclick="newTab()" aria-label="New tab">+</button>';sv('q_pins',tabs.filter(t=>t.pin&&!t.url.startsWith('quantum://settings')).map(t=>({url:t.url,title:t.title})))}
-function switchTab(id){active=id;drawTabs();render(cur())}
-function closeTab(id,now){const el=document.querySelector(`[data-tab="${id}"]`);if(!now&&el){el.classList.add('out');return setTimeout(()=>closeTab(id,true),170)}const i=tabs.findIndex(t=>t.id===id);tabs.splice(i,1);if(!tabs.length)return newTab();if(active===id)active=tabs[Math.max(0,i-1)].id;drawTabs();render(cur())}
-$('tabs').addEventListener('click',e=>{const p=e.target.closest('[data-pin]');if(p)return togglePin(p.dataset.pin);const c=e.target.closest('[data-close]');if(c)return closeTab(c.dataset.close);const t=e.target.closest('[data-tab]');if(t&&t.dataset.tab!==active)switchTab(t.dataset.tab)});
-$('tabs').addEventListener('dblclick',e=>{const t=e.target.closest('[data-tab]');if(t)togglePin(t.dataset.tab)});
-$('tabs').addEventListener('contextmenu',e=>{const t=e.target.closest('[data-tab]');if(t){e.preventDefault();togglePin(t.dataset.tab)}});
-let lp,drag=null;
-$('tabs').addEventListener('touchstart',e=>{const t=e.target.closest('[data-tab]');if(t&&!e.target.closest('[data-close],[data-pin]'))lp=setTimeout(()=>togglePin(t.dataset.tab),550)},{passive:true});
-['touchend','touchmove','touchcancel'].forEach(n=>$('tabs').addEventListener(n,()=>clearTimeout(lp),{passive:true}));
-$('tabs').addEventListener('dragstart',e=>{const t=e.target.closest('[data-tab]');drag=t&&t.dataset.tab;if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',drag||'')}});
-$('tabs').addEventListener('dragover',e=>{if(drag)e.preventDefault()});
-$('tabs').addEventListener('drop',e=>{e.preventDefault();const o=e.target.closest('[data-tab]');if(!drag||!o||o.dataset.tab===drag)return;const a=tabs.findIndex(x=>x.id===drag),ob=tabs.findIndex(x=>x.id===o.dataset.tab),[m]=tabs.splice(a,1),b=tabs.findIndex(x=>x.id===o.dataset.tab);tabs.splice(a<ob?b+1:b,0,m);drag=null;drawTabs()});
-$('tabs').addEventListener('dragend',()=>{drag=null;drawTabs()});
+        const PX = { x: 0, y: 0, tx: 0, ty: 0, raf: 0, home: true, ok: !matchMedia('(prefers-reduced-motion:reduce)').matches }, bgi = $('bgi'), bgo = $('bgo');
+        function pxTick() { PX.x += (PX.tx - PX.x) * .12; PX.y += (PX.ty - PX.y) * .12; bgi.style.transform = `translate3d(${(-PX.x * 20).toFixed(2)}px,${(-PX.y * 20).toFixed(2)}px,0)`; bgo.style.transform = `translate3d(${(PX.x * 38).toFixed(2)}px,${(PX.y * 38).toFixed(2)}px,0)`; PX.raf = Math.abs(PX.tx - PX.x) + Math.abs(PX.ty - PX.y) > .002 ? requestAnimationFrame(pxTick) : 0 }
+        function pxAim(x, y) { PX.tx = x; PX.ty = y; if (!PX.raf) PX.raf = requestAnimationFrame(pxTick) }
+        addEventListener('pointermove', e => { if (PX.ok && PX.home && e.pointerType !== 'touch') pxAim(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1) }, { passive: true });
+        document.documentElement.addEventListener('mouseleave', () => PX.home && pxAim(0, 0));
+        const idle = () => document.body.classList.toggle('idle', document.hidden || !document.hasFocus());
+        addEventListener('blur', idle); addEventListener('focus', idle); document.addEventListener('visibilitychange', idle);
 
-function qurl(q,m='all'){return `quantum://search?q=${encodeURIComponent(q)}&mode=${m}`}
-function parse(v){v=v.trim();if(/^(https?|quantum):\/\//i.test(v))return v;if(v.includes('.')&&!v.includes(' '))return 'https://'+v;return qurl(v)}
-function go(t,url,push=true){if(push){t.h=t.h.slice(0,t.i+1);t.h.push(url);t.i=t.h.length-1}t.url=url;render(t)}
-function nav(d){const t=cur();if(d===0)return render(t);const n=t.i+d;if(n<0||n>=t.h.length)return;t.i=n;t.url=t.h[n];render(t)}
-$('omni').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim()){go(cur(),parse(e.target.value));e.target.blur()}});
+        const cur = () => tabs.find(t => t.id === active);
+        const pwv = t => t && t.el && t.el.querySelector('webview');
+        const paneFor = t => { if (!t.el) { t.el = document.createElement('div'); t.el.className = 'pane hid'; view.appendChild(t.el) } return t.el };
+        function newTab(url) { const u = url || 'quantum://home', t = { id: 't' + Math.random().toString(36).slice(2, 8), url: u, title: u === 'quantum://home' ? 'StartPage' : u.replace(/^https?:\/\//, ''), h: [u], i: 0 }; tabs.push(t); drawTabs(); switchTab(t.id) }
+        function sortTabs() { tabs.sort((a, b) => !!b.pin - !!a.pin) }
+        function togglePin(id) { const t = tabs.find(x => x.id === id); if (!t) return; t.pin = !t.pin; drawTabs(); qlog('i', (t.pin ? 'Pinned: ' : 'Unpinned: ') + t.title) }
+        function tabEl(t) { const el = document.createElement('div'); el.dataset.tab = t.id; el.draggable = true; el.className = 'tab new'; el.innerHTML = '<img src="QUANTUMFavicon.png" alt=""><b></b><i class="pb" title="Pin tab">📌</i><i class="cb">✕</i>'; el.querySelector('.pb').dataset.pin = t.id; el.querySelector('.cb').dataset.close = t.id; el.addEventListener('animationend', () => el.classList.remove('new'), { once: true }); return el }
+        let pinSig = '';
+        function drawTabs() {
+            sortTabs(); updStar(); const box = $('tabs');
+            tabs.forEach(t => { const el = t.tel || (t.tel = tabEl(t)), b = el.children[1], ti = t.title + (t.pin ? ' (pinned, double-click to unpin)' : ''); el.classList.toggle('on', t.id === active); el.classList.toggle('pinned', !!t.pin); if (b.textContent !== t.title) b.textContent = t.title; if (el.title !== ti) el.title = ti });
+            let ref = box.firstChild; tabs.forEach(t => { if (t.tel === ref) ref = ref.nextSibling; else box.insertBefore(t.tel, ref) });
+            const pins = tabs.filter(t => t.pin && !t.url.startsWith('quantum://settings')).map(t => ({ url: t.url, title: t.title })), sig = JSON.stringify(pins); if (sig !== pinSig) { pinSig = sig; sv('q_pins', pins) }
+        }
+        function switchTab(id) { active = id; drawTabs(); show(cur()) }
+        function closeTab(id, now) {
+            const t = tabs.find(x => x.id === id); if (!t) return; if (!now && t.tel) { t.tel.classList.add('out'); return setTimeout(() => closeTab(id, true), 150) }
+            const i = tabs.indexOf(t); tabs.splice(i, 1); t.tel && t.tel.remove(); t.el && t.el.remove();
+            if (!tabs.length) return newTab();
+            if (active === id) { active = tabs[Math.max(0, i - 1)].id; drawTabs(); show(cur()) } else drawTabs()
+        }
+        function closeOthers(t) { switchTab(t.id); tabs.filter(x => x !== t && !x.pin).forEach(x => closeTab(x.id, true)) }
+        $('tabs').addEventListener('click', e => { const p = e.target.closest('[data-pin]'); if (p) return togglePin(p.dataset.pin); const c = e.target.closest('[data-close]'); if (c) return closeTab(c.dataset.close); const t = e.target.closest('[data-tab]'); if (t && t.dataset.tab !== active) switchTab(t.dataset.tab) });
+        $('tabs').addEventListener('dblclick', e => { const t = e.target.closest('[data-tab]'); if (t) togglePin(t.dataset.tab) });
+        $('tabs').addEventListener('auxclick', e => { if (e.button !== 1) return; const t = e.target.closest('[data-tab]'); if (t) { e.preventDefault(); closeTab(t.dataset.tab) } });
+        $('tabs').addEventListener('contextmenu', e => {
+            const el = e.target.closest('[data-tab]'); if (!el) return; e.preventDefault(); e.stopPropagation(); const t = tabs.find(x => x.id === el.dataset.tab); if (!t) return;
+            openCtx([[t.pin ? 'Unpin tab' : 'Pin tab', () => togglePin(t.id)], ['Reload tab', () => { const w = pwv(t); w ? w.reload() : render(t) }], ['Duplicate tab', () => newTab(t.url)], '-', ['Close tab', () => closeTab(t.id), { bad: 1 }], ['Close other tabs', () => closeOthers(t), { bad: 1, off: tabs.length < 2 }]], e.clientX, e.clientY)
+        });
+        let lp, drag = null;
+        $('tabs').addEventListener('touchstart', e => { const t = e.target.closest('[data-tab]'); if (t && !e.target.closest('[data-close],[data-pin]')) lp = setTimeout(() => togglePin(t.dataset.tab), 550) }, { passive: true });
+        ['touchend', 'touchmove', 'touchcancel'].forEach(n => $('tabs').addEventListener(n, () => clearTimeout(lp), { passive: true }));
+        $('tabs').addEventListener('dragstart', e => { const t = e.target.closest('[data-tab]'); drag = t && t.dataset.tab; if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', drag || '') } });
+        $('tabs').addEventListener('dragover', e => { if (drag) e.preventDefault() });
+        $('tabs').addEventListener('drop', e => { e.preventDefault(); const o = e.target.closest('[data-tab]'); if (!drag || !o || o.dataset.tab === drag) return; const a = tabs.findIndex(x => x.id === drag), ob = tabs.findIndex(x => x.id === o.dataset.tab), [m] = tabs.splice(a, 1), b = tabs.findIndex(x => x.id === o.dataset.tab); tabs.splice(a < ob ? b + 1 : b, 0, m); drag = null; drawTabs() });
+        $('tabs').addEventListener('dragend', () => { drag = null; drawTabs() });
 
-let pt=[];function prog(on){pt.forEach(clearTimeout);pt=[];const p=$('prog');if(!on){p.style.transform='scaleX(1)';pt.push(setTimeout(()=>{p.style.opacity=0},350),setTimeout(()=>{p.style.transform='scaleX(0)';p.style.opacity=1},800));return}
- p.style.opacity=1;p.style.transform='scaleX(.15)';[[300,.4],[900,.65],[1800,.85]].forEach(([ms,v])=>pt.push(setTimeout(()=>p.style.transform=`scaleX(${v})`,ms)))}
+        function qurl(q, m = 'all') { return `quantum://search?q=${encodeURIComponent(q)}&mode=${m}` }
+        function parse(v) { v = v.trim(); if (/^(https?|quantum):\/\//i.test(v)) return v; if (v.includes('.') && !v.includes(' ')) return 'https://' + v; return qurl(v) }
+        function go(t, url, push = true) { if (push) { t.h = t.h.slice(0, t.i + 1); t.h.push(url); t.i = t.h.length - 1 } t.url = url; render(t) }
+        function nav(d) {
+            const t = cur(), w = pwv(t);
+            if (w) { try { if (d === 0) return w.reload(); if (d < 0 && w.canGoBack()) return w.goBack(); if (d > 0 && w.canGoForward()) return w.goForward() } catch { } }
+            if (d === 0) return render(t); const n = t.i + d; if (n < 0 || n >= t.h.length) return; t.i = n; t.url = t.h[n]; render(t)
+        }
+        $('omni').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value.trim()) { go(cur(), parse(e.target.value)); e.target.blur() } });
 
-async function getLoc(){if(!S.loc)return null;if(LOC)return LOC;try{const r=await fetch('https://ipapi.co/json/');const d=await r.json();LOC={city:d.city,region:d.region,lat:d.latitude,lon:d.longitude};qlog('ok',`Approx. location resolved: ${d.city}, ${d.region}`)}catch(e){qlog('e','Location lookup failed: '+e.message)}return LOC}
-async function api(path,q){const l=await getLoc();const u=`/api/${path}?q=${encodeURIComponent(q)}&safe=${S.safe?1:0}`+(l?`&near=${encodeURIComponent(l.city+', '+l.region)}`:'');qlog('i','GET '+u);const t0=performance.now();const r=await fetch(u),d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');qlog('ok',`${(d.results||[]).length} results in ${Math.round(performance.now()-t0)}ms`);return d.results||[]}
-async function quote(){const k=new Date().toDateString(),c=ld('q_quote',{});if(c.k===k)return c;let q={q:'The secret of getting ahead is getting started.',a:'Mark Twain'};try{const r=await fetch('/api/quote');const d=await r.json();q={q:d.q||d.quote,a:d.a||d.author}}catch{qlog('w','/api/quote unavailable, using fallback')}q.k=k;sv('q_quote',q);return q}
+        let pt = []; function prog(on) {
+            pt.forEach(clearTimeout); pt = []; const p = $('prog'); if (!on) { p.style.transform = 'scaleX(1)'; pt.push(setTimeout(() => { p.style.opacity = 0 }, 300), setTimeout(() => { p.style.transform = 'scaleX(0)'; p.style.opacity = 1 }, 650)); return }
+            p.style.opacity = 1; p.style.transform = 'scaleX(.15)';[[300, .4], [900, .65], [1800, .85]].forEach(([ms, v]) => pt.push(setTimeout(() => p.style.transform = `scaleX(${v})`, ms)))
+        }
 
-function mountPage(v,t,u){
- const inApp=window.quantumWindow||/Electron/i.test(navigator.userAgent);
- v.className='';
- v.innerHTML=inApp?`<webview src="${esc(u)}" allowpopups></webview>`:`<iframe src="${esc(u)}" referrerpolicy="no-referrer"></iframe>`;
- t.title=u.replace(/^https?:\/\//,'');
- qlog('i',(inApp?'Webview ':'Iframe ')+'navigate '+u);
- const wv=v.querySelector('webview');
- if(!wv)return;
- wv.addEventListener('did-start-loading',()=>prog(true));
- wv.addEventListener('did-stop-loading',()=>prog(false));
- wv.addEventListener('page-title-updated',e=>{if(t.url===u){t.title=e.title;drawTabs()}});
- wv.addEventListener('did-navigate',e=>qlog('i','Reached '+e.url));
- wv.addEventListener('console-message',e=>{if(e.level>=2)qlog('w','Page: '+e.message)});
- wv.addEventListener('did-fail-load',e=>{if(e.isMainFrame&&e.errorCode!==-3){qlog('e','Load failed '+e.errorCode+' '+e.errorDescription+': '+e.validatedURL);v.insertAdjacentHTML('beforeend',`<div class="note warn" style="position:absolute;top:12px;left:12px;right:12px;z-index:2"><span>Couldn’t load this page: ${esc(e.errorDescription)}</span></div>`)}});
- wv.addEventListener('dom-ready',async()=>{
-  try{
-   const txt=(await wv.executeJavaScript('document.title+" | "+(document.body?document.body.innerText.slice(0,400):"")')).replace(/\s+/g,' ');
-   qlog('i','Page text: '+txt);
-   if(CAP.test(txt)){toast('This site is asking for verification');qlog('w','Captcha or verification page detected')}
-  }catch(err){qlog('e',err.message)}
- });
-}
+        async function getLoc() { if (!S.loc) return null; if (LOC) return LOC; try { const r = await fetch('https://ipapi.co/json/'); const d = await r.json(); LOC = { city: d.city, region: d.region, lat: d.latitude, lon: d.longitude }; qlog('ok', `Approx. location resolved: ${d.city}, ${d.region}`) } catch (e) { qlog('e', 'Location lookup failed: ' + e.message) } return LOC }
+        async function api(path, q) { const l = await getLoc(); const u = `/api/${path}?q=${encodeURIComponent(q)}&safe=${S.safe ? 1 : 0}` + (l ? `&near=${encodeURIComponent(l.city + ', ' + l.region)}` : ''); qlog('i', 'GET ' + u); const t0 = performance.now(); const r = await fetch(u), d = await r.json(); if (!r.ok) throw new Error(d.error || 'Request failed'); qlog('ok', `${(d.results || []).length} results in ${Math.round(performance.now() - t0)}ms`); return d.results || [] }
+        async function quote() { const k = new Date().toDateString(), c = ld('q_quote', {}); if (c.k === k) return c; let q = { q: 'The secret of getting ahead is getting started.', a: 'Mark Twain' }; try { const r = await fetch('/api/quote'); const d = await r.json(); q = { q: d.q || d.quote, a: d.a || d.author } } catch { qlog('w', '/api/quote unavailable, using fallback') } q.k = k; sv('q_quote', q); return q }
 
-const sw=(k,c,d='')=>`<label class="sw"><input type="checkbox" data-set="${k}" ${c?'checked':''} ${d}><span></span></label>`;
-async function render(t){if(!t||t.id!==active)return;const v=$('view'),st=$('stage');v.classList.remove('in');void v.offsetWidth;v.className='in';v.scrollTop=0;
- const u=t.url,home=u==='quantum://home';st.classList.toggle('blur',!home);$('omni').value=home||u.startsWith('quantum://settings')?'':u.startsWith('quantum://search')?new URLSearchParams(u.split('?')[1]).get('q'):u;
- if(home){t.title='StartPage';v.innerHTML=`<div class="home"><img class="word" src="QUANTUMTextIcon.png" alt="Quantum"><div class="sub">The Legend Of Apple</div><form class="sb" onsubmit="event.preventDefault();var q=this.q.value.trim();q&&go(cur(),parse(q))"><input name="q" placeholder="Search the web" aria-label="Search" autofocus><button class="go">Search</button></form>
- <div class="quick">${(B.length?B.slice(0,8).map(b=>[b.title.length>22?b.title.slice(0,21)+'…':b.title,b.url]):DEF).map(a=>`<button class="chip" data-nav="${esc(a[1])}">${esc(a[0])}</button>`).join('')}</div><div class="quote" id="qt" hidden></div></div>`;
-  quote().then(q=>{const e=$('qt');if(e){e.hidden=false;e.innerHTML=`<p>“${esc(q.q)}”</p><small>${esc(q.a)} · Quote of the day · zenquotes.io</small>`}})}
- else if(u.startsWith('quantum://settings'))settingsPage(t);
- else if(u.startsWith('quantum://search')){const p=new URLSearchParams(u.split('?')[1]),q=p.get('q')||'',m=p.get('mode')||'all';t.title=q;
-  if(m==='all'&&(!H.length||H[0].q!==q)){H.unshift({q,t:Date.now()});H=H.slice(0,200);sv('q_hist',H)}
-  v.innerHTML=`<div class="wrap"><div class="rhead"><img class="hs" src="QUANTUMTextIcon.png" alt=""><form class="sb" onsubmit="event.preventDefault();var q=this.q.value.trim();q&&go(cur(),qurl(q,'${m}'))"><input name="q" value="${esc(q)}" aria-label="Search"><button class="go">Search</button></form></div>
-  <div class="pills">${MODES.map(x=>`<button class="chip ${x[0]===m?'on':''}" data-q="${esc(q)}" data-mode="${x[0]}">${x[1]}</button>`).join('')}</div><div id="res"></div></div>`;search(t,q,m)}
- else mountPage(v,t,u);
- drawTabs()}
+        const GUEST = '(' + function () {
+            if (window.__qx) return; window.__qx = 1; var L = console.log.bind(console);
+            addEventListener('contextmenu', function (e) {
+                var t = e.target, els = document.elementsFromPoint(e.clientX, e.clientY).slice(0, 6), img = '', link = '', k, a, s = String(getSelection()).trim(), ed = !!(t.isContentEditable || /^(INPUT|TEXTAREA)$/.test(t.tagName));
+                for (k = 0; k < els.length; k++) { if (!img && els[k].tagName === 'IMG') img = els[k].currentSrc || els[k].src; if (!link) { a = els[k].closest('a[href]'); if (a) link = a.href } }
+                if (ed && t.value != null && t.selectionStart != null) s = t.value.slice(t.selectionStart, t.selectionEnd);
+                e.preventDefault();
+                L('__QCTX__' + JSON.stringify({ x: e.clientX, y: e.clientY, link: link, img: img, sel: s.slice(0, 200), edit: ed }))
+            }, true);
+            addEventListener('mousedown', function () { L('__QCLOSE__') }, true)
+        } + ')()';
 
-const card=(r,b,k=0)=>`<div class="card" style="--i:${Math.min(k,10)}" data-nav="${esc(r.url)}"><u>${esc(r.url)}</u><h3>${b?`<span class="tag">${b}</span>`:''}${esc(r.title)}</h3><p>${esc(r.snippet)}</p></div>`;
-async function search(t,q,m){const box=$('res'),n=t.url;prog(true);
- const steps=['Querying the index…','Ranking results…','Almost there…'];let i=0;
- box.innerHTML=`<div class="ld"><div class="orb"></div><span id="lt">${steps[0]}</span></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>`;
- const iv=setInterval(()=>{const e=$('lt');if(e)e.textContent=steps[++i%3]},700);const alive=()=>(t.url===n&&$('res')===box);
- try{
-  if(m==='map'){clearInterval(iv);prog(false);const l=await getLoc();if(!S.loc)box.innerHTML=`<div class="note"><span>Maps use your approximate location from your IP address. It’s off by default.</span><button class="btn" data-act="locon">Turn on location</button></div>`;
-   else if(!l)box.innerHTML=`<div class="note warn">Couldn’t work out your location. Check your connection and try again.</div>`;
-   else{const d=.04;box.innerHTML=`<div class="note"><span>Showing approximate area for <b>${esc(l.city)}, ${esc(l.region)}</b></span></div><iframe class="map" style="position:static" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${l.lon-d},${l.lat-d*.6},${l.lon+d},${l.lat+d*.6}&layer=mapnik&marker=${l.lat},${l.lon}"></iframe>`}return}
-  const res=await api(m==='images'?'images':'search',m==='rec'?q+' best recommended':m==='shop'?q+' buy price':q);
-  if(!alive())return;let h='';
-  if(m==='images'){const sens=SENS.test(q);h=`<div class="note ${sens&&!S.safe?'warn':''}"><span>${sens&&!S.safe?'This looks like a sensitive search and SafeSearch is off.':'SafeSearch hides explicit images.'}</span><label style="display:flex;gap:10px;align-items:center">SafeSearch ${sw('safe',S.safe)}</label></div>`;
-   h+=res.length?`<div class="grid">${res.map(r=>`<div class="img" data-nav="${esc(r.img)}"><img src="${esc(r.thumb||r.img)}" alt="${esc(r.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"><span>${esc(r.title)}</span></div>`).join('')}</div>`:'<div class="note">No images found. Try different words.</div>'}
-  else h=res.length?res.map((r,k)=>card(r,m==='rec'&&k<1?'Top pick':m==='shop'?'Shop':'',k)).join(''):'<div class="note">No results found. Try different words.</div>';
-  box.innerHTML=h}
- catch(e){if(alive()){qlog('e',e.message);box.innerHTML=`<div class="note warn"><span>Search failed: ${esc(e.message)}</span><button class="btn" data-q="${esc(q)}" data-mode="${m}">Try again</button></div>`}}
- finally{clearInterval(iv);if(m!=='map')prog(false)}
-}
+        function mountPage(v, t, u) {
+            const inApp = window.quantumWindow || /Electron/i.test(navigator.userAgent);
+            v.innerHTML = inApp ? `<webview src="${esc(u)}" allowpopups></webview>` : `<iframe src="${esc(u)}" referrerpolicy="no-referrer"></iframe>`;
+            t.title = u.replace(/^https?:\/\//, '');
+            qlog('i', (inApp ? 'Webview ' : 'Iframe ') + 'navigate ' + u);
+            const wv = v.querySelector('webview');
+            if (!wv) return;
+            const act = () => t.id === active;
+            wv.addEventListener('did-start-loading', () => act() && prog(true));
+            wv.addEventListener('did-stop-loading', () => act() && prog(false));
+            wv.addEventListener('page-title-updated', e => { if (t.url === u) { t.title = e.title; drawTabs() } });
+            const live = e => { if (e.isMainFrame === false) return; t.live = e.url; if (act()) $('omni').value = e.url };
+            wv.addEventListener('did-navigate', e => { qlog('i', 'Reached ' + e.url); live(e) });
+            wv.addEventListener('did-navigate-in-page', live);
+            wv.addEventListener('console-message', e => {
+                const m = e.message || '';
+                if (m.startsWith('__QCTX__')) { try { const p = JSON.parse(m.slice(8)), r = wv.getBoundingClientRect(); webMenu(t, wv, p, r.left + p.x, r.top + p.y) } catch (err) { qlog('e', err.message) } return }
+                if (m === '__QCLOSE__') return closeCtx();
+                if (e.level >= 2) qlog('w', 'Page: ' + m)
+            });
+            wv.addEventListener('did-fail-load', e => { if (e.isMainFrame && e.errorCode !== -3) { qlog('e', 'Load failed ' + e.errorCode + ' ' + e.errorDescription + ': ' + e.validatedURL); v.insertAdjacentHTML('beforeend', `<div class="note warn" style="position:absolute;top:12px;left:12px;right:12px;z-index:2"><span>Couldn’t load this page: ${esc(e.errorDescription)}</span></div>`) } });
+            wv.addEventListener('dom-ready', async () => {
+                try { wv.executeJavaScript(GUEST) } catch (err) { qlog('e', err.message) }
+                try {
+                    const txt = (await wv.executeJavaScript('document.title+" | "+(document.body?document.body.innerText.slice(0,400):"")')).replace(/\s+/g, ' ');
+                    qlog('i', 'Page text: ' + txt);
+                    if (CAP.test(txt)) { toast('This site is asking for verification'); qlog('w', 'Captcha or verification page detected') }
+                } catch (err) { qlog('e', err.message) }
+            });
+        }
 
-const SECS=['Appearance','Search & privacy','History','Account','Developer','About'];
-function settingsBody(s){let b='';
- if(s===0)b=`<div class="row"><div>Dark mode<small>Light is the default</small></div>${sw('dark',S.dark)}</div><div class="row"><div>Bar position<small>Top, bottom or a sidebar. Sidebars switch to top on small screens.</small></div><div class="seg">${['top','bottom','left','right'].map(d=>`<button class="chip ${S.dock===d?'on':''}" data-act="dock" data-v="${d}">${d[0].toUpperCase()+d.slice(1)}</button>`).join('')}</div></div><div class="row"><div>Background image<small>Sharp on StartPage, blurred while searching</small></div><div style="display:flex;gap:8px"><button class="btn" data-act="bgpick">Choose</button><button class="btn ghost" data-act="bgrm">Remove</button></div></div><input type="file" id="bgf" accept="image/*" hidden>`;
- if(s===1)b=`<div class="row"><div>SafeSearch<small>Hides explicit images and results</small></div>${sw('safe',S.safe)}</div><div class="row"><div>Location-based results<small>Uses your approximate IP location to find nearby results. Required for Map. Off by default.</small></div>${sw('loc',S.loc)}</div><div class="row"><div>Site data<small>Clears cookies and cache for all sites</small></div><button class="btn ghost" data-act="cleardata">Clear</button></div>`;
- if(s===2)b=`<div class="row"><div>Search history<small>${H.length} saved on this device</small></div><button class="btn ghost" data-act="clr">Clear all</button></div>${H.slice(0,50).map(x=>`<div class="row"><button data-q="${esc(x.q)}" style="text-align:left;flex:1">${esc(x.q)}</button><small>${new Date(x.t).toLocaleString()}</small></div>`).join('')||'<div class="row"><small>No searches yet.</small></div>'}`;
- if(s===3)b=`<div class="row" style="display:block"><b>${ACCOUNTS_ENABLED?'Sign in':'Accounts are coming soon'}</b><small>Sync history and settings across devices. Locked for now.</small><input class="fld" id="em" type="email" placeholder="Email" ${ACCOUNTS_ENABLED?'':'disabled'}><input class="fld" id="pw2" type="password" placeholder="Password" ${ACCOUNTS_ENABLED?'':'disabled'}><button class="btn" data-act="login" ${ACCOUNTS_ENABLED?'':'disabled'}>Sign in</button> <button class="btn ghost" data-act="signup" ${ACCOUNTS_ENABLED?'':'disabled'}>Create account</button></div>`;
- if(s===4)b=`<div class="row"><div>DevTools console<small>Watch index requests live. Shortcut: F12</small></div>${sw('dev',S.dev)}</div>`;
- if(s===5)b=`<div class="row"><div>Quantum<small>Powered by ${esc(POWERED_BY)}</small></div><img src="QUANTUMFavicon.png" width="36" alt=""></div>`;
- return b}
-function settingsPage(t){t.title='Settings';t.sec=t.sec||0;$('view').innerHTML=`<div class="wrap"><h2 style="margin-bottom:14px">Settings</h2><div class="set"><nav class="snav">${SECS.map((x,i)=>`<button class="chip ${i===t.sec?'on':''}" data-act="sec" data-i="${i}">${x}</button>`).join('')}</nav><div class="panel" id="sp">${settingsBody(t.sec)}</div></div></div>`;bindBg()}
-function bindBg(){const f=$('bgf');if(f)f.onchange=()=>f.files[0]&&setBg(f.files[0])}
-function refreshPanel(t){const p=$('sp');if(p){p.innerHTML=settingsBody(t.sec);bindBg()}}
-function pop(b){if(!b)return;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
-function showSec(t,i,btn){if(i===t.sec)return;t.sec=i;document.querySelectorAll('.snav .chip').forEach((c,n)=>c.classList.toggle('on',n===i));pop(btn);const p=$('sp');p.classList.add('swo');setTimeout(()=>{refreshPanel(t);p.classList.remove('swo','swi');void p.offsetWidth;p.classList.add('swi')},140)}
-function clearSiteData(){const W=window.quantumWindow;if(W&&W.clearData)W.clearData().then(()=>toast('Site data cleared'));else toast('Clearing site data works in the desktop app')}
-$('view').addEventListener('click',e=>{const el=e.target.closest('[data-nav],[data-q],[data-act]');if(!el)return;const t=cur(),d=el.dataset;
- if(d.act){if(d.act==='sec')showSec(t,+d.i,el);else if(d.act==='dock'){setDock(d.v);refreshPanel(t);pop(document.querySelector('[data-act=dock][data-v="'+d.v+'"]'))}else if(d.act==='bgpick')$('bgf').click();else if(d.act==='bgrm'){applyBg('');localStorage.removeItem('q_bg')}else if(d.act==='clr'){H=[];sv('q_hist',H);refreshPanel(t)}else if(d.act==='cleardata')clearSiteData();else if(d.act==='locon'){S.loc=true;sv('q_set2',S);render(t)}else if(d.act==='login')auth('login');else if(d.act==='signup')auth('signup');return}
- if(d.q!==undefined)go(t,qurl(d.q,d.mode||'all'));else go(t,d.nav)});
-$('view').addEventListener('change',e=>{const k=e.target.dataset.set;if(!k)return;S[k]=e.target.checked;sv('q_set2',S);applyTheme();if(k==='dev')toggleDev(S.dev);if(k==='loc')S.loc?getLoc():(LOC=null);
- const t=cur();if(k==='safe'&&t.url.startsWith('quantum://search'))render(t)});
-function applyTheme(){document.body.classList.toggle('dark',S.dark)}
-function applyBg(d){$('bg').style.backgroundImage=d?`url(${d})`:''}
-function setBg(f){const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,1600/im.width);c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.8);try{localStorage.setItem('q_bg',d)}catch{qlog('w','Background too large to save')}applyBg(d);URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)}
-async function auth(kind){if(!ACCOUNTS_ENABLED)return qlog('w','Accounts are locked');try{const r=await fetch('/api/auth/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value,password:$('pw2').value})});qlog(r.ok?'ok':'e','auth '+kind+': '+r.status)}catch(e){qlog('e',e.message)}}
+        const sw = (k, c, d = '') => `<label class="sw"><input type="checkbox" data-set="${k}" ${c ? 'checked' : ''} ${d}><span></span></label>`;
+        const omniVal = t => { const u = t.url; return u === 'quantum://home' || u.startsWith('quantum://settings') ? '' : u.startsWith('quantum://search') ? new URLSearchParams(u.split('?')[1]).get('q') : t.live || u };
+        function sync(t) { if (t.id !== active) return; const home = t.url === 'quantum://home'; stage.classList.toggle('blur', !home); PX.home = home; $('omni').value = omniVal(t); updStar() }
+        function show(t) { if (!t) return; prog(false); tabs.forEach(x => x.el && x.el.classList.toggle('hid', x !== t)); if (!t.built) return render(t); sync(t); drawTabs() }
+        async function render(t) {
+            if (!t) return; const v = paneFor(t), u = t.url, home = u === 'quantum://home'; t.built = true; t.live = '';
+            v.classList.remove('in', 'web'); v.classList.toggle('hid', t.id !== active); v.scrollTop = 0;
+            if (home) {
+                t.title = 'StartPage'; v.innerHTML = `<div class="home"><img class="word" src="QUANTUMTextIcon.png" alt="Quantum"><div class="sub">The Legend Of Apple</div><form class="sb" onsubmit="event.preventDefault();var q=this.q.value.trim();q&&go(cur(),parse(q))"><input name="q" placeholder="Search the web" aria-label="Search" autofocus><button class="go">Search</button></form>
+     <div class="quick">${(B.length ? B.slice(0, 8).map(b => [b.title.length > 22 ? b.title.slice(0, 21) + '…' : b.title, b.url]) : DEF).map(a => `<button class="chip" data-nav="${esc(a[1])}">${esc(a[0])}</button>`).join('')}</div><div class="quote" id="qt" hidden></div></div>`;
+                quote().then(q => { const e = v.querySelector('#qt'); if (e) { e.hidden = false; e.innerHTML = `<p>“${esc(q.q)}”</p><small>${esc(q.a)} · Quote of the day · zenquotes.io</small>` } })
+            }
+            else if (u.startsWith('quantum://settings')) settingsPage(t);
+            else if (u.startsWith('quantum://search')) {
+                const p = new URLSearchParams(u.split('?')[1]), q = p.get('q') || '', m = p.get('mode') || 'all'; t.title = q;
+                if (m === 'all' && (!H.length || H[0].q !== q)) { H.unshift({ q, t: Date.now() }); H = H.slice(0, 200); sv('q_hist', H) }
+                v.innerHTML = `<div class="wrap"><div class="rhead"><img class="hs" src="QUANTUMTextIcon.png" alt=""><form class="sb" onsubmit="event.preventDefault();var q=this.q.value.trim();q&&go(cur(),qurl(q,'${m}'))"><input name="q" value="${esc(q)}" aria-label="Search"><button class="go">Search</button></form></div>
+      <div class="pills">${MODES.map(x => `<button class="chip ${x[0] === m ? 'on' : ''}" data-q="${esc(q)}" data-mode="${x[0]}">${x[1]}</button>`).join('')}</div><div id="res"></div></div>`; search(t, q, m)
+            }
+            else mountPage(v, t, u);
+            if (/^quantum:/i.test(u)) { void v.offsetWidth; v.classList.add('in') } else v.classList.add('web');
+            sync(t); drawTabs()
+        }
 
-function applyDock(){document.body.dataset.dock=innerWidth<720&&/left|right/.test(S.dock)?'top':S.dock}
-function setDock(d){S.dock=d;sv('q_set2',S);document.body.classList.add('dk');applyDock();setTimeout(()=>document.body.classList.remove('dk'),500)}
-addEventListener('resize',applyDock);
-let tt;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
-function winAct(a){const W=window.quantumWindow;if(W&&W[a])return W[a]();
- if(a==='maximize'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>toast('Fullscreen was blocked'))}
- else if(a==='minimize')toast('Minimize works in the desktop app');
- else window.close()}
-if(window.quantumWindow&&window.quantumWindow.onState)window.quantumWindow.onState(m=>{const b=$('maxb');if(b)b.textContent=m?'❐':'▢'});
-document.addEventListener('fullscreenchange',()=>{const b=$('maxb');if(b)b.textContent=document.fullscreenElement?'❐':'▢'});
+        const card = (r, b, k = 0) => `<div class="card" style="--i:${Math.min(k, 6)}" data-nav="${esc(r.url)}"><u>${esc(r.url)}</u><h3>${b ? `<span class="tag">${b}</span>` : ''}${esc(r.title)}</h3><p>${esc(r.snippet)}</p></div>`;
+        async function search(t, q, m) {
+            const box = t.el.querySelector('#res'), n = t.url, pg = on => { if (t.id === active) prog(on) }; pg(true);
+            const steps = ['Querying the index…', 'Ranking results…', 'Almost there…']; let i = 0;
+            box.innerHTML = `<div class="ld"><div class="orb"></div><span id="lt">${steps[0]}</span></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>`;
+            const iv = setInterval(() => { const e = box.querySelector('#lt'); if (e) e.textContent = steps[++i % 3] }, 700); const alive = () => t.url === n && box.isConnected;
+            try {
+                if (m === 'map') {
+                    clearInterval(iv); pg(false); const l = await getLoc(); if (!alive()) return; if (!S.loc) box.innerHTML = `<div class="note"><span>Maps use your approximate location from your IP address. It’s off by default.</span><button class="btn" data-act="locon">Turn on location</button></div>`;
+                    else if (!l) box.innerHTML = `<div class="note warn">Couldn’t work out your location. Check your connection and try again.</div>`;
+                    else { const d = .04; box.innerHTML = `<div class="note"><span>Showing approximate area for <b>${esc(l.city)}, ${esc(l.region)}</b></span></div><iframe class="map" style="position:static" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${l.lon - d},${l.lat - d * .6},${l.lon + d},${l.lat + d * .6}&layer=mapnik&marker=${l.lat},${l.lon}"></iframe>` } return
+                }
+                const res = await api(m === 'images' ? 'images' : 'search', m === 'rec' ? q + ' best recommended' : m === 'shop' ? q + ' buy price' : q);
+                if (!alive()) return; let h = '';
+                if (m === 'images') {
+                    const sens = SENS.test(q); h = `<div class="note ${sens && !S.safe ? 'warn' : ''}"><span>${sens && !S.safe ? 'This looks like a sensitive search and SafeSearch is off.' : 'SafeSearch hides explicit images.'}</span><label style="display:flex;gap:10px;align-items:center">SafeSearch ${sw('safe', S.safe)}</label></div>`;
+                    h += res.length ? `<div class="grid">${res.map(r => `<div class="img" data-nav="${esc(r.img)}"><img src="${esc(r.thumb || r.img)}" alt="${esc(r.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"><span>${esc(r.title)}</span></div>`).join('')}</div>` : '<div class="note">No images found. Try different words.</div>'
+                }
+                else h = res.length ? res.map((r, k) => card(r, m === 'rec' && k < 1 ? 'Top pick' : m === 'shop' ? 'Shop' : '', k)).join('') : '<div class="note">No results found. Try different words.</div>';
+                box.innerHTML = h
+            }
+            catch (e) { if (alive()) { qlog('e', e.message); box.innerHTML = `<div class="note warn"><span>Search failed: ${esc(e.message)}</span><button class="btn" data-q="${esc(q)}" data-mode="${m}">Try again</button></div>` } }
+            finally { clearInterval(iv); if (m !== 'map') pg(false) }
+        }
 
-let libTab='bm',panelOpen=false;
-function goHome(){const t=cur();pop($('homeb'));if(t.url!=='quantum://home')go(t,'quantum://home');else{const i=document.querySelector('.home input');i&&i.focus()}}
-function updStar(burst){const t=cur(),b=$('star');if(!t||!b)return;const on=B.some(x=>x.url===t.url);b.textContent=on?'★':'☆';b.classList.toggle('on',on);if(burst){b.classList.remove('burst');void b.offsetWidth;b.classList.add('burst')}}
-function toggleBm(){const t=cur(),u=t.url;if(u==='quantum://home'||u.startsWith('quantum://settings'))return toast('Open a page or search to bookmark it');const i=B.findIndex(b=>b.url===u);if(i>-1){B.splice(i,1);toast('Bookmark removed')}else{B.unshift({url:u,title:t.title,t:Date.now()});toast('Bookmarked')}sv('q_bm',B);updStar(true);if(panelOpen)drawPanel()}
-function togglePanel(f){panelOpen=f??!panelOpen;document.body.classList.toggle('lib-open',panelOpen);if(panelOpen)drawPanel()}
-function drawPanel(){const l=$('lb');if(libTab==='bm')l.innerHTML=B.length?`<div class="lbn"><span>${B.length} saved</span><button class="chip" data-lclr="bm">Clear all</button></div>`+B.map((b,i)=>`<div class="li" style="--i:${Math.min(i,10)}" data-nav="${esc(b.url)}"><div><b>${esc(b.title)}</b><small>${esc(b.url.startsWith('quantum://search')?'Quantum search':b.url)}</small></div><i data-rmbm="${i}" title="Remove">✕</i></div>`).join(''):'<div class="em">No bookmarks yet.<br>Press ☆ on any page to save it here.</div>';
- else l.innerHTML=H.length?`<div class="lbn"><span>${H.length} searches</span><button class="chip" data-lclr="hi">Clear all</button></div>`+H.slice(0,60).map((x,i)=>`<div class="li" style="--i:${Math.min(i,10)}" data-q="${esc(x.q)}"><div><b>${esc(x.q)}</b><small>${new Date(x.t).toLocaleString()}</small></div></div>`).join(''):'<div class="em">Your searches will show up here.</div>'}
-function swapLib(btn){const k=btn.dataset.lt;if(k===libTab)return;libTab=k;document.querySelectorAll('#lib [data-lt]').forEach(c=>c.classList.toggle('on',c===btn));pop(btn);const l=$('lb');l.classList.add('swo');setTimeout(()=>{drawPanel();l.classList.remove('swo','swi');void l.offsetWidth;l.classList.add('swi')},140)}
-$('lib').addEventListener('click',e=>{const d=e.target.closest('[data-rmbm]');if(d){B.splice(+d.dataset.rmbm,1);sv('q_bm',B);updStar();return drawPanel()}
- const c=e.target.closest('[data-lclr]');if(c){if(c.dataset.lclr==='bm'){B=[];sv('q_bm',B)}else{H=[];sv('q_hist',H)}updStar();return drawPanel()}
- const tb=e.target.closest('[data-lt]');if(tb)return swapLib(tb);
- const el=e.target.closest('[data-nav],[data-q]');if(!el)return;const t=cur();el.dataset.q!==undefined?go(t,qurl(el.dataset.q)):go(t,el.dataset.nav);if(innerWidth<720)togglePanel(false)});
-addEventListener('keydown',e=>{if(e.key==='Escape')togglePanel(false);if(e.altKey&&e.key==='Home')goHome()});
-$('pwt').textContent=POWERED_BY;applyTheme();applyDock();try{applyBg(localStorage.getItem('q_bg')||'')}catch{}
-toggleDev(S.dev);
-try{
-  ld('q_pins',[]).forEach(p=>tabs.push({id:'t'+Math.random().toString(36).slice(2,8),url:p.url,title:p.title,h:[p.url],i:0,pin:true}));
-  newTab();
-  qlog('i','Quantum started');
-}catch(e){qlog('e','Startup failed: '+e.message)}
-setTimeout(()=>{const b=$('boot');if(b){b.style.opacity=0;setTimeout(()=>b.remove(),450)}},400);
+        const SECS = ['Appearance', 'Search & privacy', 'History', 'Account', 'Developer', 'About'];
+        function settingsBody(s) {
+            let b = '';
+            if (s === 0) b = `<div class="row"><div>Dark mode<small>Light is the default</small></div>${sw('dark', S.dark)}</div><div class="row"><div>Bar position<small>Top, bottom or a sidebar. Sidebars switch to top on small screens.</small></div><div class="seg">${['top', 'bottom', 'left', 'right'].map(d => `<button class="chip ${S.dock === d ? 'on' : ''}" data-act="dock" data-v="${d}">${d[0].toUpperCase() + d.slice(1)}</button>`).join('')}</div></div><div class="row"><div>Background image<small>Sharp on StartPage, blurred while searching</small></div><div style="display:flex;gap:8px"><button class="btn" data-act="bgpick">Choose</button><button class="btn ghost" data-act="bgrm">Remove</button></div></div><input type="file" id="bgf" accept="image/*" hidden>`;
+            if (s === 1) b = `<div class="row"><div>SafeSearch<small>Hides explicit images and results</small></div>${sw('safe', S.safe)}</div><div class="row"><div>Location-based results<small>Uses your approximate IP location to find nearby results. Required for Map. Off by default.</small></div>${sw('loc', S.loc)}</div><div class="row"><div>Site data<small>Clears cookies and cache for all sites</small></div><button class="btn ghost" data-act="cleardata">Clear</button></div>`;
+            if (s === 2) b = `<div class="row"><div>Search history<small>${H.length} saved on this device</small></div><button class="btn ghost" data-act="clr">Clear all</button></div>${H.slice(0, 50).map(x => `<div class="row"><button data-q="${esc(x.q)}" style="text-align:left;flex:1">${esc(x.q)}</button><small>${new Date(x.t).toLocaleString()}</small></div>`).join('') || '<div class="row"><small>No searches yet.</small></div>'}`;
+            if (s === 3) b = `<div class="row" style="display:block"><b>${ACCOUNTS_ENABLED ? 'Sign in' : 'Accounts are coming soon'}</b><small>Sync history and settings across devices. Locked for now.</small><input class="fld" id="em" type="email" placeholder="Email" ${ACCOUNTS_ENABLED ? '' : 'disabled'}><input class="fld" id="pw2" type="password" placeholder="Password" ${ACCOUNTS_ENABLED ? '' : 'disabled'}><button class="btn" data-act="login" ${ACCOUNTS_ENABLED ? '' : 'disabled'}>Sign in</button> <button class="btn ghost" data-act="signup" ${ACCOUNTS_ENABLED ? '' : 'disabled'}>Create account</button></div>`;
+            if (s === 4) b = `<div class="row"><div>DevTools console<small>Watch index requests live. Shortcut: F12</small></div>${sw('dev', S.dev)}</div>`;
+            if (s === 5) b = `<div class="row"><div>Quantum<small>Powered by ${esc(POWERED_BY)}</small></div><img src="QUANTUMFavicon.png" width="36" alt=""></div>`;
+            return b
+        }
+        function settingsPage(t) { t.title = 'Settings'; t.sec = t.sec || 0; t.el.innerHTML = `<div class="wrap"><h2 style="margin-bottom:14px">Settings</h2><div class="set"><nav class="snav">${SECS.map((x, i) => `<button class="chip ${i === t.sec ? 'on' : ''}" data-act="sec" data-i="${i}">${x}</button>`).join('')}</nav><div class="panel" id="sp">${settingsBody(t.sec)}</div></div></div>`; bindBg(t) }
+        function bindBg(t) { const f = t.el.querySelector('#bgf'); if (f) f.onchange = () => f.files[0] && setBg(f.files[0]) }
+        function refreshPanel(t) { const p = t.el.querySelector('#sp'); if (p) { p.innerHTML = settingsBody(t.sec); bindBg(t) } }
+        function pop(b) { if (!b) return; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop') }
+        function showSec(t, i, btn) { if (i === t.sec) return; t.sec = i; t.el.querySelectorAll('.snav .chip').forEach((c, n) => c.classList.toggle('on', n === i)); pop(btn); const p = t.el.querySelector('#sp'); p.classList.add('swo'); setTimeout(() => { refreshPanel(t); p.classList.remove('swo', 'swi'); void p.offsetWidth; p.classList.add('swi') }, 120) }
+        function clearSiteData() { const W = window.quantumWindow; if (W && W.clearData) W.clearData().then(() => toast('Site data cleared')); else toast('Clearing site data works in the desktop app') }
+        view.addEventListener('click', e => {
+            const el = e.target.closest('[data-nav],[data-q],[data-act]'); if (!el) return; const t = cur(), d = el.dataset;
+            if (d.act) { if (d.act === 'sec') showSec(t, +d.i, el); else if (d.act === 'dock') { setDock(d.v); refreshPanel(t); pop(t.el.querySelector('[data-act=dock][data-v="' + d.v + '"]')) } else if (d.act === 'bgpick') t.el.querySelector('#bgf').click(); else if (d.act === 'bgrm') { applyBg(''); localStorage.removeItem('q_bg') } else if (d.act === 'clr') { H = []; sv('q_hist', H); refreshPanel(t) } else if (d.act === 'cleardata') clearSiteData(); else if (d.act === 'locon') { S.loc = true; sv('q_set2', S); render(t) } else if (d.act === 'login') auth('login'); else if (d.act === 'signup') auth('signup'); return }
+            if (d.q !== undefined) go(t, qurl(d.q, d.mode || 'all')); else go(t, d.nav)
+        });
+        view.addEventListener('auxclick', e => { if (e.button !== 1) return; const el = e.target.closest('[data-nav]'); if (el) { e.preventDefault(); newTab(el.dataset.nav) } });
+        view.addEventListener('change', e => {
+            const k = e.target.dataset.set; if (!k) return; S[k] = e.target.checked; sv('q_set2', S); applyTheme(); if (k === 'dev') toggleDev(S.dev); if (k === 'loc') S.loc ? getLoc() : (LOC = null);
+            const t = cur(); if (k === 'safe' && t.url.startsWith('quantum://search')) render(t)
+        });
+        function applyTheme() { document.body.classList.toggle('dark', S.dark) }
+        function applyBg(d) { bgi.style.backgroundImage = d ? `url(${d})` : '' }
+        function setBg(f) { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), s = Math.min(1, 1600 / im.width); c.width = im.width * s; c.height = im.height * s; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const d = c.toDataURL('image/jpeg', .8); try { localStorage.setItem('q_bg', d) } catch { qlog('w', 'Background too large to save') } applyBg(d); URL.revokeObjectURL(im.src) }; im.src = URL.createObjectURL(f) }
+        async function auth(kind) { if (!ACCOUNTS_ENABLED) return qlog('w', 'Accounts are locked'); try { const r = await fetch('/api/auth/' + kind, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('em').value, password: $('pw2').value }) }); qlog(r.ok ? 'ok' : 'e', 'auth ' + kind + ': ' + r.status) } catch (e) { qlog('e', e.message) } }
+
+        function applyDock() { document.body.dataset.dock = innerWidth < 720 && /left|right/.test(S.dock) ? 'top' : S.dock }
+        function setDock(d) { S.dock = d; sv('q_set2', S); document.body.classList.add('dk'); applyDock(); setTimeout(() => document.body.classList.remove('dk'), 350) }
+        addEventListener('resize', applyDock);
+        let tt; function toast(m) { const e = $('toast'); e.textContent = m; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2200) }
+        function winAct(a) {
+            const W = window.quantumWindow; if (W && W[a]) return W[a]();
+            if (a === 'maximize') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => toast('Fullscreen was blocked')) }
+            else if (a === 'minimize') toast('Minimize works in the desktop app');
+            else window.close()
+        }
+        if (window.quantumWindow && window.quantumWindow.onState) window.quantumWindow.onState(m => { const b = $('maxb'); if (b) b.textContent = m ? '❐' : '▢' });
+        document.addEventListener('fullscreenchange', () => { const b = $('maxb'); if (b) b.textContent = document.fullscreenElement ? '❐' : '▢' });
+
+        const trunc = s => s.length > 26 ? s.slice(0, 25) + '…' : s;
+        const copyText = s => navigator.clipboard.writeText(s).then(() => toast('Copied'), () => toast('Copy failed'));
+        function saveImage(u) {
+            const W = window.quantumWindow; if (W && W.download) { W.download(u); return toast('Download started') }
+            const name = (u.split('?')[0].split('/').pop() || 'image').slice(-80);
+            fetch(u).then(r => r.blob()).then(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Image saved') }).catch(() => { newTab(u); toast('Couldn’t download directly, opened the image instead') })
+        }
+        let ctxItems = [];
+        function closeCtx() { ctx.classList.remove('on') }
+        function openCtx(items, x, y) {
+            const out = []; items.forEach(a => { if (a === '-' && (!out.length || out[out.length - 1] === '-')) return; out.push(a) }); if (out[out.length - 1] === '-') out.pop(); if (!out.length) return;
+            ctxItems = out;
+            ctx.innerHTML = out.map((a, i) => a === '-' ? '<hr>' : `<button data-i="${i}"${a[2] && a[2].off ? ' disabled' : ''}${a[2] && a[2].bad ? ' class="bad"' : ''}>${esc(a[0])}</button>`).join('');
+            ctx.classList.remove('on'); void ctx.offsetWidth; ctx.classList.add('on');
+            const w = ctx.offsetWidth, h = ctx.offsetHeight, fx = x > innerWidth - w - 6, fy = y > innerHeight - h - 6;
+            ctx.style.left = Math.max(6, Math.min(x, innerWidth - w - 6)) + 'px'; ctx.style.top = Math.max(6, Math.min(y, innerHeight - h - 6)) + 'px';
+            ctx.style.transformOrigin = (fx ? 'right ' : 'left ') + (fy ? 'bottom' : 'top')
+        }
+        ctx.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b || b.disabled) return; const a = ctxItems[+b.dataset.i]; closeCtx(); a[1]() });
+        ctx.addEventListener('mousedown', e => e.preventDefault());
+        ctx.addEventListener('contextmenu', e => e.preventDefault());
+        addEventListener('pointerdown', e => { if (!ctx.contains(e.target)) closeCtx() }, true);
+        addEventListener('blur', closeCtx); addEventListener('resize', closeCtx); addEventListener('wheel', closeCtx, { passive: true });
+        function navItems(t) {
+            const w = pwv(t); let cb = t.i > 0, cf = t.i < t.h.length - 1; if (w) { try { cb = cb || w.canGoBack(); cf = cf || w.canGoForward() } catch { } }
+            return [['Back', () => nav(-1), { off: !cb }], ['Forward', () => nav(1), { off: !cf }], ['Reload', () => nav(0)], '-', [B.some(x => x.url === t.url) ? 'Remove bookmark' : 'Bookmark this page', toggleBm], ['StartPage', goHome], '-', ['Developer console', () => toggleDev()]]
+        }
+        function hostMenu(e) {
+            const t = cur(), el = e.target, it = [], inp = el.closest('input:not([type=checkbox]):not([type=file]),textarea');
+            if (inp) { const has = inp.selectionStart !== inp.selectionEnd; return [['Cut', () => document.execCommand('cut'), { off: !has }], ['Copy', () => document.execCommand('copy'), { off: !has }], ['Paste', () => navigator.clipboard.readText().then(x => document.execCommand('insertText', false, x)).catch(() => document.execCommand('paste'))], ['Select all', () => inp.select()]] }
+            const sel = String(getSelection()).trim();
+            if (sel) it.push(['Copy', () => document.execCommand('copy')], ['Search “' + trunc(sel) + '”', () => newTab(qurl(sel))], '-');
+            const im = el.closest('.img'), lk = el.closest('[data-nav]');
+            if (im) it.push(['Open image in new tab', () => newTab(im.dataset.nav)], ['Save image as…', () => saveImage(im.dataset.nav)], ['Copy image address', () => copyText(im.dataset.nav)], '-');
+            else if (lk) it.push(['Open in new tab', () => newTab(lk.dataset.nav)], ['Copy link address', () => copyText(lk.dataset.nav)], '-');
+            return it.concat(navItems(t))
+        }
+        function webMenu(t, wv, p, x, y) {
+            if (t.id !== active) return; const it = [];
+            if (p.edit) it.push(['Cut', () => wv.cut(), { off: !p.sel }], ['Copy', () => wv.copy(), { off: !p.sel }], ['Paste', () => wv.paste()], ['Select all', () => wv.selectAll()], '-');
+            else if (p.sel) it.push(['Copy', () => wv.copy()], ['Search “' + trunc(p.sel) + '”', () => newTab(qurl(p.sel))], '-');
+            if (p.link) it.push(['Open link in new tab', () => newTab(p.link)], ['Copy link address', () => copyText(p.link)], '-');
+            if (p.img) it.push(['Open image in new tab', () => newTab(p.img)], ['Save image as…', () => saveImage(p.img)], ['Copy image address', () => copyText(p.img)], '-');
+            it.push(...navItems(t), ['Inspect element', () => { try { wv.inspectElement(Math.round(p.x), Math.round(p.y)) } catch { wv.openDevTools() } }]);
+            openCtx(it, x, y)
+        }
+        addEventListener('contextmenu', e => { e.preventDefault(); if (ctx.contains(e.target)) return; openCtx(hostMenu(e), e.clientX, e.clientY) });
+
+        let libTab = 'bm', panelOpen = false;
+        function goHome() { const t = cur(); pop($('homeb')); if (t.url !== 'quantum://home') go(t, 'quantum://home'); else { const i = t.el.querySelector('.home input'); i && i.focus() } }
+        function updStar(burst) { const t = cur(), b = $('star'); if (!t || !b) return; const on = B.some(x => x.url === t.url); b.textContent = on ? '★' : '☆'; b.classList.toggle('on', on); if (burst) { b.classList.remove('burst'); void b.offsetWidth; b.classList.add('burst') } }
+        function toggleBm() { const t = cur(), u = t.url; if (u === 'quantum://home' || u.startsWith('quantum://settings')) return toast('Open a page or search to bookmark it'); const i = B.findIndex(b => b.url === u); if (i > -1) { B.splice(i, 1); toast('Bookmark removed') } else { B.unshift({ url: u, title: t.title, t: Date.now() }); toast('Bookmarked') } sv('q_bm', B); updStar(true); if (panelOpen) drawPanel() }
+        function togglePanel(f) { panelOpen = f ?? !panelOpen; document.body.classList.toggle('lib-open', panelOpen); if (panelOpen) drawPanel() }
+        function drawPanel() {
+            const l = $('lb'); if (libTab === 'bm') l.innerHTML = B.length ? `<div class="lbn"><span>${B.length} saved</span><button class="chip" data-lclr="bm">Clear all</button></div>` + B.map((b, i) => `<div class="li" style="--i:${Math.min(i, 10)}" data-nav="${esc(b.url)}"><div><b>${esc(b.title)}</b><small>${esc(b.url.startsWith('quantum://search') ? 'Quantum search' : b.url)}</small></div><i data-rmbm="${i}" title="Remove">✕</i></div>`).join('') : '<div class="em">No bookmarks yet.<br>Press ☆ on any page to save it here.</div>';
+            else l.innerHTML = H.length ? `<div class="lbn"><span>${H.length} searches</span><button class="chip" data-lclr="hi">Clear all</button></div>` + H.slice(0, 60).map((x, i) => `<div class="li" style="--i:${Math.min(i, 10)}" data-q="${esc(x.q)}"><div><b>${esc(x.q)}</b><small>${new Date(x.t).toLocaleString()}</small></div></div>`).join('') : '<div class="em">Your searches will show up here.</div>'
+        }
+        function swapLib(btn) { const k = btn.dataset.lt; if (k === libTab) return; libTab = k; document.querySelectorAll('#lib [data-lt]').forEach(c => c.classList.toggle('on', c === btn)); pop(btn); const l = $('lb'); l.classList.add('swo'); setTimeout(() => { drawPanel(); l.classList.remove('swo', 'swi'); void l.offsetWidth; l.classList.add('swi') }, 120) }
+        $('lib').addEventListener('click', e => {
+            const d = e.target.closest('[data-rmbm]'); if (d) { B.splice(+d.dataset.rmbm, 1); sv('q_bm', B); updStar(); return drawPanel() }
+            const c = e.target.closest('[data-lclr]'); if (c) { if (c.dataset.lclr === 'bm') { B = []; sv('q_bm', B) } else { H = []; sv('q_hist', H) } updStar(); return drawPanel() }
+            const tb = e.target.closest('[data-lt]'); if (tb) return swapLib(tb);
+            const el = e.target.closest('[data-nav],[data-q]'); if (!el) return; const t = cur(); el.dataset.q !== undefined ? go(t, qurl(el.dataset.q)) : go(t, el.dataset.nav); if (innerWidth < 720) togglePanel(false)
+        });
+        addEventListener('keydown', e => { if (e.key === 'Escape') { togglePanel(false); closeCtx() } if (e.altKey && e.key === 'Home') goHome() });
+        $('pwt').textContent = POWERED_BY; applyTheme(); applyDock(); try { applyBg(localStorage.getItem('q_bg') || '') } catch { }
+        toggleDev(S.dev);
+        try {
+            ld('q_pins', []).forEach(p => tabs.push({ id: 't' + Math.random().toString(36).slice(2, 8), url: p.url, title: p.title, h: [p.url], i: 0, pin: true }));
+            newTab();
+            qlog('i', 'Quantum started');
+        } catch (e) { qlog('e', 'Startup failed: ' + e.message) }
+        setTimeout(() => { const b = $('boot'); if (b) { b.style.opacity = 0; setTimeout(() => b.remove(), 300) } }, 250);
     </script>
 </body>
 </html>
