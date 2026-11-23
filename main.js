@@ -384,19 +384,3 @@ app.on('window-all-closed', () => {
     if (server) server.close();
     app.quit();
 });
-
-// Add a listener to close any existing node/electron-builder processes on startup
-app.on('ready', () => {
-    const { exec } = require('child_process');
-    exec('Get-Process node,electron-builder -ErrorAction SilentlyContinue | Stop-Process -Force', { shell: 'powershell.exe' }, (error, stdout, stderr) => {
-        if (error) {
-            log(`Error closing processes: ${stderr}`);
-        } else {
-            log('Closed existing node/electron-builder processes');
-        }
-    });
-});
-
-node --check main.js
-node --check preload.js
-npm start
