@@ -1681,7 +1681,7 @@ function mountPage(v,t,u){
 const sw=(k,c,d='')=>`<label class="sw"><input type="checkbox" data-set="${k}" ${c?'checked':''} ${d}><span></span></label>`;
 async function render(t){if(!t||t.id!==active)return;const v=$('view'),st=$('stage');v.classList.remove('in');void v.offsetWidth;v.className='in';v.scrollTop=0;
  const u=t.url,home=u==='quantum://home';st.classList.toggle('blur',!home);$('omni').value=home||u.startsWith('quantum://settings')?'':u.startsWith('quantum://search')?new URLSearchParams(u.split('?')[1]).get('q'):u;
- if(home){t.title='StartPage';v.innerHTML=`<div class="home"><img class="word" src="QUANTUMTextIcon.png" alt="Quantum"><div class="sub">Autonomous anti-bloat engine</div><form class="sb" onsubmit="event.preventDefault();var q=this.q.value.trim();q&&go(cur(),parse(q))"><input name="q" placeholder="Search the web" aria-label="Search" autofocus><button class="go">Search</button></form>
+ if(home){t.title='StartPage';v.innerHTML=`<div class="home"><img class="word" src="QUANTUMTextIcon.png" alt="Quantum"><div class="sub">The Legend Of Apple</div><form class="sb" onsubmit="event.preventDefault();var q=this.q.value.trim();q&&go(cur(),parse(q))"><input name="q" placeholder="Search the web" aria-label="Search" autofocus><button class="go">Search</button></form>
  <div class="quick">${(B.length?B.slice(0,8).map(b=>[b.title.length>22?b.title.slice(0,21)+'…':b.title,b.url]):DEF).map(a=>`<button class="chip" data-nav="${esc(a[1])}">${esc(a[0])}</button>`).join('')}</div><div class="quote" id="qt" hidden></div></div>`;
   quote().then(q=>{const e=$('qt');if(e){e.hidden=false;e.innerHTML=`<p>“${esc(q.q)}”</p><small>${esc(q.a)} · Quote of the day · zenquotes.io</small>`}})}
  else if(u.startsWith('quantum://settings'))settingsPage(t);
