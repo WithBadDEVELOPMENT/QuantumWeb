@@ -2,853 +2,1736 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QUANTUMweb</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>Quantum</title>
+    <link rel="icon" href="QUANTUMwebFavicon.png">
     <style>
         :root {
-            --bg-primary: #050507;
-            --bg-secondary: #0d0d12;
-            --bg-glass: rgba(16,16,22,.8);
-            --accent: #a855f7;
-            --accent-glow: rgba(168,85,247,.45);
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --border: rgba(255,255,255,.08);
-            --card-hover: rgba(168,85,247,.08)
+            --bg: #f7f2ff;
+            --surf: #fff;
+            --surf2: #f0e8fb;
+            --acc: #9333ea;
+            --acc2: #c026d3;
+            --tx: #20123a;
+            --mu: #6e6388;
+            --bd: #e4d9f4;
+            --sh: 0 1px 2px rgba(60,20,100,.06),0 8px 24px rgba(60,20,100,.08);
+            --ease: cubic-bezier(.2,.8,.2,1)
         }
 
-        .light-mode {
-            --bg-primary: #f1f5f9;
-            --bg-secondary: #fff;
-            --bg-glass: rgba(255,255,255,.9);
-            --accent: #9333ea;
-            --accent-glow: rgba(147,51,234,.25);
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --border: rgba(0,0,0,.08);
-            --card-hover: rgba(147,51,234,.05)
+        .dark {
+            --bg: #0f0a17;
+            --surf: #181120;
+            --surf2: #211830;
+            --acc: #a855f7;
+            --tx: #f4eefc;
+            --mu: #a597bd;
+            --bd: #302545;
+            --sh: 0 1px 2px #0008,0 8px 24px #0006
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
-            padding: 0;
-            font-family: system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-            transition: background-color .25s cubic-bezier(.16,1,.3,1),color .25s ease
+            padding: 0
+        }
+
+        html, body {
+            height: 100%
         }
 
         body {
-            background: var(--bg-primary);
-            color: var(--text-main);
-            height: 100vh;
+            background: var(--bg);
+            color: var(--tx);
+            font: 15px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif;
             display: flex;
             flex-direction: column;
-            overflow: hidden
+            height: 100dvh;
+            overflow: hidden;
+            padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom)
         }
 
-        #boot-screen {
+        button, input {
+            font: inherit;
+            color: inherit
+        }
+
+        button {
+            background: none;
+            border: 0;
+            cursor: pointer
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--acc);
+            outline-offset: 2px
+        }
+
+        #boot {
             position: fixed;
             inset: 0;
-            background: #030305;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 99999;
-            transition: opacity .5s ease
+            background: var(--bg);
+            display: grid;
+            place-items: center;
+            z-index: 99;
+            transition: opacity .4s
         }
 
-        .boot-logo-box {
-            width: 90px;
-            height: 90px;
-            background: linear-gradient(135deg,#fff,var(--accent));
-            border-radius: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 900;
-            font-size: 46px;
-            color: #030305;
-            box-shadow: 0 0 50px var(--accent-glow);
-            margin-bottom: 24px;
-            animation: pulse-boot 1.4s infinite alternate
-        }
-
-        @keyframes pulse-boot {
-            0% {
-                transform: scale(1);
-                box-shadow: 0 0 20px var(--accent-glow)
+            #boot img {
+                width: 84px;
+                animation: pop 1s var(--ease) infinite alternate
             }
 
-            100% {
-                transform: scale(1.06);
-                box-shadow: 0 0 60px var(--accent)
+        @keyframes pop {
+            to {
+                transform: scale(1.12) rotate(-4deg)
             }
         }
 
-        .boot-title {
-            font-size: 26px;
-            font-weight: 800;
-            letter-spacing: 3px;
-            color: #fff
+        header {
+            background: var(--surf);
+            border-bottom: 1px solid var(--bd);
+            z-index: 5
         }
 
-        .boot-status {
-            color: var(--text-muted);
-            font-size: 12px;
-            margin-top: 10px
-        }
-
-        .browser-header {
-            background: var(--bg-secondary);
-            border-bottom: 1px solid var(--border);
+        #tabs {
             display: flex;
-            flex-direction: column;
-            user-select: none;
-            backdrop-filter: blur(16px);
-            z-index: 100
-        }
-
-        .tab-strip {
-            display: flex;
-            align-items: center;
-            padding: 8px 8px 0;
-            gap: 6px;
+            gap: 4px;
+            padding: 6px 8px 0;
             overflow-x: auto;
-            background: var(--bg-primary)
+            scrollbar-width: none;
+            background: var(--bg)
         }
 
         .tab {
             display: flex;
             align-items: center;
-            gap: 10px;
-            background: var(--bg-secondary);
-            padding: 9px 14px;
+            gap: 8px;
+            min-width: 120px;
+            max-width: 200px;
+            flex: 0 1 200px;
+            padding: 8px 10px;
             border-radius: 10px 10px 0 0;
+            color: var(--mu);
             font-size: 13px;
-            color: var(--text-muted);
             cursor: pointer;
-            border: 1px solid var(--border);
-            border-bottom: none;
-            max-width: 210px;
-            min-width: 150px;
-            position: relative
+            animation: tin .3s var(--ease)
         }
 
-            .tab span:not(.tab-close) {
+            .tab.on {
+                background: var(--surf);
+                color: var(--tx);
+                box-shadow: inset 0 2px 0 var(--acc)
+            }
+
+            .tab img {
+                width: 14px;
+                height: 14px
+            }
+
+            .tab b {
+                flex: 1;
+                font-weight: 500;
                 overflow: hidden;
                 text-overflow: ellipsis;
-                white-space: nowrap;
-                flex: 1
+                white-space: nowrap
             }
 
-            .tab.active {
-                color: var(--text-main);
-                border-top: 2px solid var(--accent);
-                box-shadow: 0 -4px 16px rgba(168,85,247,.15)
+            .tab i {
+                font-style: normal;
+                width: 18px;
+                height: 18px;
+                border-radius: 50%;
+                display: grid;
+                place-items: center;
+                font-size: 10px
             }
 
-        .tab-close {
-            border-radius: 50%;
-            width: 18px;
-            height: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 11px;
-            flex-shrink: 0
-        }
+                .tab i:hover {
+                    background: var(--surf2)
+                }
 
-            .tab-close:hover {
-                background: rgba(239,68,68,.15);
-                color: #ef4444
-            }
-
-        .new-tab-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 20px;
-            padding: 4px 12px;
-            cursor: pointer;
-            border-radius: 8px
-        }
-
-            .new-tab-btn:hover {
-                background: var(--bg-secondary);
-                color: var(--text-main)
-            }
-
-        .toolbar {
-            display: flex;
-            align-items: center;
-            padding: 10px 14px;
-            gap: 10px;
-            background: var(--bg-secondary)
-        }
-
-        .nav-btns {
-            display: flex;
-            gap: 4px
-        }
-
-        .nav-btn {
-            background: none;
-            border: none;
-            color: var(--text-main);
-            width: 34px;
-            height: 34px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 14px
-        }
-
-            .nav-btn:hover {
-                background: var(--bg-primary)
-            }
-
-        .omnibox-container {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            background: var(--bg-primary);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 0 14px;
-            gap: 10px
-        }
-
-            .omnibox-container:focus-within {
-                border-color: var(--accent);
-                box-shadow: 0 0 0 3px var(--accent-glow)
-            }
-
-        .brand-icon {
-            width: 24px;
-            height: 24px;
-            background: linear-gradient(135deg,#fff,var(--accent));
-            border-radius: 7px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 900;
-            font-size: 13px;
-            color: #070709
-        }
-
-        .omnibox {
-            flex: 1;
-            background: none;
-            border: none;
-            color: var(--text-main);
-            font-size: 14px;
-            padding: 9px 0;
-            outline: none
-        }
-
-        .viewport-container {
-            flex: 1;
-            position: relative;
-            background: var(--bg-primary);
-            overflow: hidden;
-            display: flex;
-            flex-direction: column
-        }
-
-        .view-frame {
-            width: 100%;
-            height: 100%;
-            border: none;
-            display: none;
-            flex: 1
-        }
-
-            .view-frame.active {
-                display: flex;
-                flex-direction: column
-            }
-
-        .quantum-home {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            padding: 40px 20px;
-            background: radial-gradient(circle at center,var(--bg-secondary) 0%,var(--bg-primary) 70%);
-            z-index: 10;
-            overflow-y: auto
-        }
-
-        .home-center-wrap {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-top: 15vh;
-            text-align: center
-        }
-
-        .home-logo {
-            font-size: 72px;
-            font-weight: 900;
-            letter-spacing: -1px;
-            background: linear-gradient(135deg,var(--text-main) 30%,var(--accent) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 6px
-        }
-
-        .home-subtitle {
-            color: var(--text-muted);
-            font-size: 14px;
-            letter-spacing: 1.5px;
-            margin-bottom: 30px
-        }
-
-        .home-search {
-            width: min(560px,90vw);
-            background: var(--bg-glass);
-            border: 1px solid var(--border);
-            color: var(--text-main);
-            padding: 14px 20px;
-            border-radius: 30px;
-            font-size: 15px;
-            outline: none
-        }
-
-            .home-search:focus {
-                border-color: var(--accent);
-                box-shadow: 0 0 0 3px var(--accent-glow)
-            }
-
-        .search-nav-tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 24px;
-            width: 100%;
-            max-width: 950px
-        }
-
-        .search-tab-pill {
-            background: var(--bg-glass);
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            padding: 8px 18px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            backdrop-filter: blur(10px)
-        }
-
-            .search-tab-pill.active {
-                background: var(--accent);
-                color: #fff;
-                border-color: var(--accent);
-                box-shadow: 0 0 20px var(--accent-glow)
-            }
-
-        .search-results-wrapper {
-            max-width: 950px;
-            width: 100%;
-            margin: 0 auto;
-            animation: fadeIn .35s cubic-bezier(.16,1,.3,1)
-        }
-
-        @keyframes fadeIn {
+        @keyframes tin {
             from {
                 opacity: 0;
-                transform: translateY(10px)
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0)
+                transform: translateY(6px) scale(.96)
             }
         }
 
-        .quantum-result-card {
-            background: var(--bg-glass);
-            backdrop-filter: blur(16px);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 20px 24px;
-            margin-bottom: 14px;
-            cursor: pointer;
-            transition: all .25s cubic-bezier(.16,1,.3,1)
+        .bar {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            padding: 8px 10px
         }
 
-            .quantum-result-card:hover {
-                border-color: var(--accent);
-                transform: translateY(-3px);
-                background: var(--card-hover);
-                box-shadow: 0 8px 30px rgba(168,85,247,.15)
-            }
-
-        .result-url {
-            font-size: 12px;
-            color: var(--accent);
-            margin-bottom: 6px;
-            font-weight: 500;
-            word-break: break-all
-        }
-
-        .result-title {
-            font-size: 17px;
-            font-weight: 600;
-            color: var(--text-main);
-            margin-bottom: 6px
-        }
-
-        .result-snippet {
-            font-size: 13.5px;
-            color: var(--text-muted);
-            line-height: 1.5
-        }
-
-        .image-grid {
+        .ib {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
             display: grid;
-            grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
-            gap: 16px;
-            width: 100%;
-            max-width: 950px;
-            margin: 0 auto;
-            padding-bottom: 40px
+            place-items: center;
+            flex: none;
+            transition: background .2s,transform .2s var(--ease)
         }
 
-        .image-card {
-            background: var(--bg-glass);
-            border: 1px solid var(--border);
+            .ib:hover {
+                background: var(--surf2)
+            }
+
+            .ib:active {
+                transform: scale(.88)
+            }
+
+        .omni {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg);
+            border: 1px solid var(--bd);
+            border-radius: 999px;
+            padding: 0 14px;
+            transition: border-color .2s,box-shadow .2s
+        }
+
+            .omni:focus-within {
+                border-color: var(--acc);
+                box-shadow: 0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)
+            }
+
+            .omni img {
+                width: 20px;
+                height: 20px
+            }
+
+            .omni input {
+                flex: 1;
+                min-width: 0;
+                background: none;
+                border: 0;
+                outline: 0;
+                padding: 9px 0
+            }
+
+        #stage {
+            flex: 1;
+            position: relative;
+            min-height: 0;
+            overflow: hidden
+        }
+
+        #bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(160deg,var(--bg),var(--surf2)) center/cover;
+            transition: filter .6s var(--ease),transform .6s var(--ease)
+        }
+
+        .blur #bg {
+            filter: blur(18px);
+            transform: scale(1.1)
+        }
+
+        #prog {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg,var(--acc),var(--acc2));
+            transform-origin: 0;
+            transform: scaleX(0);
+            z-index: 4;
+            transition: transform .5s var(--ease),opacity .4s
+        }
+
+        #view {
+            position: absolute;
+            inset: 0 0 0 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 20px 16px 64px
+        }
+
+            #view.in > * {
+                animation: rise .4s var(--ease)
+            }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(12px)
+            }
+        }
+
+        iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: #fff
+        }
+
+        .home {
+            max-width: 640px;
+            margin: 0 auto;
+            padding-top: 10vh;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 22px
+        }
+
+            .home .word {
+                width: min(420px,80vw);
+                filter: drop-shadow(0 4px 18px rgba(147,51,234,.25))
+            }
+
+        .sb {
+            width: 100%;
+            display: flex;
+            background: var(--surf);
+            border: 1px solid var(--bd);
+            border-radius: 999px;
+            box-shadow: var(--sh);
+            padding: 4px 4px 4px 20px;
+            transition: box-shadow .25s,transform .25s var(--ease)
+        }
+
+            .sb:focus-within {
+                transform: translateY(-2px);
+                border-color: var(--acc)
+            }
+
+            .sb input {
+                flex: 1;
+                min-width: 0;
+                border: 0;
+                background: none;
+                outline: 0;
+                font-size: 16px
+            }
+
+        .go {
+            background: var(--acc);
+            color: #fff;
+            border-radius: 999px;
+            padding: 10px 20px;
+            font-weight: 600
+        }
+
+        .quick {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center
+        }
+
+        .chip {
+            background: var(--surf);
+            border: 1px solid var(--bd);
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 13px;
+            color: var(--mu);
+            transition: all .2s var(--ease)
+        }
+
+            .chip:hover, .chip.on {
+                color: #fff;
+                background: var(--acc);
+                border-color: var(--acc);
+                transform: translateY(-2px)
+            }
+
+        .quote {
+            background: var(--surf);
+            border: 1px solid var(--bd);
+            border-left: 4px solid var(--acc);
+            border-radius: 12px;
+            padding: 14px 18px;
+            text-align: left;
+            box-shadow: var(--sh);
+            max-width: 520px
+        }
+
+            .quote p {
+                font-family: Georgia,serif;
+                font-size: 16px
+            }
+
+            .quote small {
+                color: var(--mu)
+            }
+
+        .wrap {
+            max-width: 900px;
+            margin: 0 auto
+        }
+
+        .rhead {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 14px
+        }
+
+            .rhead .sb {
+                flex: 1;
+                min-width: 240px;
+                width: auto
+            }
+
+            .rhead img {
+                height: 30px
+            }
+
+        .pills {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding-bottom: 6px;
+            margin-bottom: 12px
+        }
+
+            .pills .chip {
+                white-space: nowrap
+            }
+
+        .card {
+            display: block;
+            background: var(--surf);
+            border: 1px solid var(--bd);
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            content-visibility: auto;
+            contain-intrinsic-size: auto 110px;
+            transition: transform .25s var(--ease),box-shadow .25s,border-color .2s
+        }
+
+            .card:hover {
+                transform: translateY(-2px);
+                box-shadow: var(--sh);
+                border-color: var(--acc)
+            }
+
+            .card u {
+                text-decoration: none;
+                font-size: 12px;
+                color: var(--acc);
+                word-break: break-all
+            }
+
+            .card h3 {
+                font-size: 17px;
+                margin: 2px 0
+            }
+
+            .card p {
+                color: var(--mu);
+                font-size: 14px
+            }
+
+        .tag {
+            display: inline-block;
+            background: var(--acc);
+            color: #fff;
+            border-radius: 6px;
+            padding: 1px 8px;
+            font-size: 11px;
+            margin-right: 6px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill,minmax(150px,1fr));
+            gap: 12px
+        }
+
+        .img {
+            background: var(--surf);
+            border: 1px solid var(--bd);
             border-radius: 12px;
             overflow: hidden;
             cursor: pointer;
-            transition: all .25s ease
+            content-visibility: auto;
+            contain-intrinsic-size: auto 190px;
+            transition: transform .25s var(--ease)
         }
 
-            .image-card:hover {
-                border-color: var(--accent);
-                transform: translateY(-4px);
-                box-shadow: 0 10px 25px rgba(168,85,247,.2)
+            .img:hover {
+                transform: scale(1.03)
             }
 
-            .image-card img {
+            .img img {
                 width: 100%;
-                height: 160px;
+                height: 140px;
                 object-fit: cover;
-                background: var(--bg-secondary)
+                display: block;
+                background: var(--surf2)
             }
 
-        .image-card-title {
-            padding: 10px 12px;
-            font-size: 12px;
-            color: var(--text-main);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis
-        }
-
-        #settings-modal {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,.6);
-            backdrop-filter: blur(8px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 10000
-        }
-
-        .settings-card {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            width: 440px;
-            padding: 30px;
-            box-shadow: 0 20px 50px rgba(0,0,0,.5);
-            animation: modalPop .3s cubic-bezier(.16,1,.3,1)
-        }
-
-        @keyframes modalPop {
-            from {
-                transform: scale(.95);
-                opacity: 0
+            .img span {
+                display: block;
+                padding: 6px 10px;
+                font-size: 12px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis
             }
 
-            to {
-                transform: scale(1);
-                opacity: 1
-            }
-        }
-
-        .settings-header {
-            font-size: 20px;
-            font-weight: 700;
-            margin-bottom: 20px;
+        .note {
+            background: var(--surf);
+            border: 1px solid var(--bd);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
             display: flex;
-            justify-content: space-between;
-            align-items: center
-        }
-
-        .setting-row {
-            display: flex;
-            justify-content: space-between;
+            gap: 12px;
             align-items: center;
-            margin-bottom: 16px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid var(--border)
+            flex-wrap: wrap;
+            justify-content: space-between
         }
 
-        .setting-label {
-            font-size: 14px;
-            font-weight: 500
-        }
-
-        .setting-desc {
-            font-size: 11px;
-            color: var(--text-muted);
-            margin-top: 2px
-        }
-
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 44px;
-            height: 24px
-        }
-
-            .switch input {
-                opacity: 0;
-                width: 0;
-                height: 0
+            .note.warn {
+                border-color: var(--acc2)
             }
 
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            inset: 0;
-            background: var(--text-muted);
-            transition: .3s;
-            border-radius: 24px
-        }
-
-            .slider:before {
-                position: absolute;
-                content: "";
-                height: 18px;
-                width: 18px;
-                left: 3px;
-                bottom: 3px;
-                background: #fff;
-                transition: .3s;
-                border-radius: 50%
-            }
-
-        input:checked + .slider {
-            background: var(--accent)
-        }
-
-            input:checked + .slider:before {
-                transform: translateX(20px)
-            }
-
-        .loading-container {
+        .ld {
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            padding: 80px;
-            gap: 16px
+            gap: 10px;
+            padding: 26px 0;
+            color: var(--mu)
         }
 
-        .spinner {
-            width: 40px;
-            height: 40px;
-            border: 3px solid rgba(168,85,247,.15);
-            border-top-color: var(--accent);
+        .orb {
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
-            animation: spin .7s linear infinite
+            border: 3px solid var(--surf2);
+            border-top-color: var(--acc);
+            animation: sp .7s linear infinite
         }
 
-        @keyframes spin {
+        @keyframes sp {
             to {
                 transform: rotate(360deg)
             }
         }
+
+        .sk {
+            height: 84px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            background: linear-gradient(100deg,var(--surf) 30%,var(--surf2) 50%,var(--surf) 70%) 0 0/300% 100%;
+            animation: sh 1.2s linear infinite
+        }
+
+        @keyframes sh {
+            to {
+                background-position: -300% 0
+            }
+        }
+
+        .sw {
+            position: relative;
+            width: 44px;
+            height: 26px;
+            flex: none;
+            display: inline-block
+        }
+
+            .sw input {
+                opacity: 0;
+                position: absolute;
+                inset: 0;
+                z-index: 1;
+                cursor: pointer
+            }
+
+                .sw input:disabled {
+                    cursor: not-allowed
+                }
+
+            .sw span {
+                position: absolute;
+                inset: 0;
+                background: var(--bd);
+                border-radius: 26px;
+                transition: background .25s
+            }
+
+                .sw span:before {
+                    content: "";
+                    position: absolute;
+                    left: 3px;
+                    top: 3px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 50%;
+                    background: #fff;
+                    transition: transform .3s var(--ease);
+                    box-shadow: 0 1px 3px #0004
+                }
+
+            .sw input:checked + span {
+                background: var(--acc)
+            }
+
+                .sw input:checked + span:before {
+                    transform: translateX(18px)
+                }
+
+            .sw input:disabled + span {
+                opacity: .5
+            }
+
+        .set {
+            display: grid;
+            grid-template-columns: 190px 1fr;
+            gap: 20px
+        }
+
+        .snav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px
+        }
+
+            .snav .chip {
+                text-align: left;
+                border-radius: 10px
+            }
+
+        .panel {
+            background: var(--surf);
+            border: 1px solid var(--bd);
+            border-radius: 16px;
+            padding: 6px 20px
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--bd)
+        }
+
+            .row:last-child {
+                border: 0
+            }
+
+            .row small {
+                display: block;
+                color: var(--mu);
+                font-size: 12px
+            }
+
+        .fld {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin: 6px 0
+        }
+
+        .btn {
+            background: var(--acc);
+            color: #fff;
+            border-radius: 10px;
+            padding: 9px 16px;
+            font-weight: 600
+        }
+
+            .btn:disabled {
+                opacity: .45;
+                cursor: not-allowed
+            }
+
+            .btn.ghost {
+                background: var(--surf2);
+                color: var(--tx)
+            }
+
+        .map {
+            width: 100%;
+            height: min(60vh,480px);
+            border: 1px solid var(--bd);
+            border-radius: 14px
+        }
+
+        #pw {
+            position: absolute;
+            left: 12px;
+            bottom: 10px;
+            font-size: 12px;
+            color: var(--mu);
+            background: var(--surf);
+            border: 1px solid var(--bd);
+            border-radius: 999px;
+            padding: 3px 12px;
+            z-index: 3;
+            display: flex;
+            gap: 6px;
+            align-items: center
+        }
+
+            #pw img {
+                width: 14px
+            }
+
+        #dev {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 34%;
+            min-height: 130px;
+            background: #120c1c;
+            color: #d9c9f2;
+            font: 12px/1.5 ui-monospace,Consolas,monospace;
+            z-index: 6;
+            display: none;
+            flex-direction: column;
+            border-top: 2px solid var(--acc)
+        }
+
+            #dev.on {
+                display: flex;
+                animation: up .3s var(--ease)
+            }
+
+        @keyframes up {
+            from {
+                transform: translateY(100%)
+            }
+        }
+
+        #dev header {
+            background: #1b1229;
+            border: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 12px;
+            color: #fff
+        }
+
+        #log {
+            flex: 1;
+            overflow: auto;
+            padding: 6px 12px
+        }
+
+        .l-i {
+            color: #a78bfa
+        }
+
+        .l-ok {
+            color: #4ade80
+        }
+
+        .l-w {
+            color: #fbbf24
+        }
+
+        .l-e {
+            color: #f87171
+        }
+
+        @media(max-width:720px) {
+            .set {
+                grid-template-columns: 1fr
+            }
+
+            .snav {
+                flex-direction: row;
+                overflow-x: auto
+            }
+
+            .hs {
+                display: none
+            }
+
+            .home {
+                padding-top: 5vh
+            }
+
+            #view {
+                padding: 14px 12px 64px
+            }
+        }
+
+        :root {
+            --bg: #f1f5f9;
+            --surf: #fff;
+            --surf2: rgba(147,51,234,.07);
+            --acc: #9333ea;
+            --acc2: #7c3aed;
+            --tx: #0f172a;
+            --mu: #64748b;
+            --bd: rgba(0,0,0,.08);
+            --glow: rgba(147,51,234,.25);
+            --sh: 0 8px 30px rgba(147,51,234,.15)
+        }
+
+        .dark {
+            --bg: #050507;
+            --surf: #0d0d12;
+            --surf2: rgba(168,85,247,.1);
+            --acc: #a855f7;
+            --tx: #f8fafc;
+            --mu: #94a3b8;
+            --bd: rgba(255,255,255,.08);
+            --glow: rgba(168,85,247,.45);
+            --sh: 0 8px 30px rgba(168,85,247,.2)
+        }
+
+        body {
+            font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
+        }
+
+        #boot {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            align-items: center;
+            justify-content: center;
+            background: #030305;
+            color: #94a3b8;
+            font-size: 12px;
+            letter-spacing: .5px
+        }
+
+            #boot img {
+                width: 96px
+            }
+
+        @keyframes pop {
+            from {
+                transform: scale(1);
+                filter: drop-shadow(0 0 18px var(--glow))
+            }
+
+            to {
+                transform: scale(1.07);
+                filter: drop-shadow(0 0 48px var(--acc))
+            }
+        }
+
+        #tabs {
+            background: var(--bg);
+            padding: 8px 8px 0;
+            gap: 6px
+        }
+
+        .tab {
+            background: var(--surf);
+            border: 1px solid var(--bd);
+            border-bottom: 0;
+            border-radius: 10px 10px 0 0;
+            padding: 9px 14px;
+            min-width: 150px;
+            max-width: 210px;
+            cursor: grab
+        }
+
+            .tab.on {
+                color: var(--tx);
+                box-shadow: 0 -4px 16px var(--glow);
+                border-top: 2px solid var(--acc)
+            }
+
+            .tab.pinned {
+                min-width: 0;
+                flex: 0 0 46px;
+                padding: 9px 0;
+                justify-content: center;
+                box-shadow: inset 0 -2px 0 var(--acc)
+            }
+
+                .tab.pinned.on {
+                    box-shadow: 0 -4px 16px var(--glow),inset 0 -2px 0 var(--acc)
+                }
+
+                .tab.pinned b {
+                    display: none
+                }
+
+        .pb {
+            opacity: 0;
+            transition: opacity .2s
+        }
+
+        .tab:hover .pb, .tab.on .pb {
+            opacity: .85
+        }
+
+        .bar {
+            padding: 10px 14px
+        }
+
+        .omni {
+            background: var(--bg);
+            border-radius: 10px
+        }
+
+            .omni:focus-within {
+                box-shadow: 0 0 0 3px var(--glow)
+            }
+
+        .ib {
+            border-radius: 8px
+        }
+
+            .ib:hover {
+                background: var(--bg)
+            }
+
+        #bg {
+            background: radial-gradient(circle at center,var(--surf) 0%,var(--bg) 70%) center/cover
+        }
+
+        .home {
+            padding-top: 15vh;
+            gap: 14px
+        }
+
+            .home .word {
+                filter: drop-shadow(0 0 26px var(--glow))
+            }
+
+        .sub {
+            color: var(--mu);
+            font-size: 14px;
+            letter-spacing: 1.5px;
+            margin-bottom: 16px
+        }
+
+        .sb {
+            border-radius: 30px;
+            padding: 5px 5px 5px 22px
+        }
+
+            .sb:focus-within {
+                box-shadow: 0 0 0 3px var(--glow)
+            }
+
+        .go {
+            box-shadow: 0 0 18px var(--glow)
+        }
+
+        .chip {
+            border-radius: 20px;
+            padding: 8px 18px
+        }
+
+            .chip.on {
+                box-shadow: 0 0 20px var(--glow)
+            }
+
+            .chip:hover {
+                box-shadow: 0 0 14px var(--glow)
+            }
+
+        .card {
+            border-radius: 14px;
+            padding: 20px 24px
+        }
+
+            .card:hover {
+                transform: translateY(-3px);
+                background: var(--surf2);
+                box-shadow: var(--sh)
+            }
+
+            .card u {
+                font-weight: 500
+            }
+
+            .card h3 {
+                font-weight: 600
+            }
+
+            .card p {
+                font-size: 13.5px
+            }
+
+        .img {
+            border-radius: 12px
+        }
+
+            .img:hover {
+                transform: translateY(-4px);
+                border-color: var(--acc);
+                box-shadow: 0 10px 25px var(--glow)
+            }
+
+        .panel {
+            border-radius: 20px;
+            padding: 10px 26px;
+            box-shadow: 0 20px 50px rgba(0,0,0,.15)
+        }
+
+        .wc {
+            display: flex;
+            gap: 2px
+        }
+
+        .wb {
+            width: 34px;
+            height: 28px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            color: var(--mu);
+            font-size: 13px;
+            transition: background .2s,color .2s,transform .2s var(--ease)
+        }
+
+            .wb:hover {
+                background: var(--surf2);
+                color: var(--tx)
+            }
+
+            .wb:active {
+                transform: scale(.86)
+            }
+
+            .wb.x:hover {
+                background: #ef4444;
+                color: #fff
+            }
+
+        body > header {
+            -webkit-app-region: drag
+        }
+
+        header button, header input, .tab, .omni, #dev {
+            -webkit-app-region: no-drag
+        }
+
+        body[data-dock=bottom] {
+            flex-direction: column-reverse
+        }
+
+            body[data-dock=bottom] > header {
+                border-bottom: 0;
+                border-top: 1px solid var(--bd)
+            }
+
+        body:is([data-dock=top],[data-dock=bottom]) > header {
+            position: relative
+        }
+
+        body:is([data-dock=top],[data-dock=bottom]) .wc {
+            position: absolute;
+            top: 5px;
+            right: 8px;
+            z-index: 6
+        }
+
+        body:is([data-dock=top],[data-dock=bottom]) #tabs {
+            padding-right: 124px
+        }
+
+        body:is([data-dock=left],[data-dock=right]) {
+            flex-direction: row
+        }
+
+        body[data-dock=right] {
+            flex-direction: row-reverse
+        }
+
+        body:is([data-dock=left],[data-dock=right]) > header {
+            width: 300px;
+            flex: none;
+            display: flex;
+            flex-direction: column;
+            border-bottom: 0;
+            overflow: hidden
+        }
+
+        body[data-dock=left] > header {
+            border-right: 1px solid var(--bd)
+        }
+
+        body[data-dock=right] > header {
+            border-left: 1px solid var(--bd)
+        }
+
+        body:is([data-dock=left],[data-dock=right]) .wc {
+            order: 0;
+            padding: 8px 8px 0;
+            justify-content: flex-end
+        }
+
+        body:is([data-dock=left],[data-dock=right]) .bar {
+            order: 1;
+            flex-wrap: wrap;
+            padding: 8px
+        }
+
+        body:is([data-dock=left],[data-dock=right]) .omni {
+            order: 9;
+            flex: 1 1 100%
+        }
+
+        body:is([data-dock=left],[data-dock=right]) #tabs {
+            order: 2;
+            flex: 1;
+            flex-direction: column;
+            overflow: hidden auto;
+            padding: 8px;
+            gap: 6px
+        }
+
+        body:is([data-dock=left],[data-dock=right]) .tab {
+            flex: none;
+            max-width: none;
+            min-width: 0;
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            padding: 10px 12px
+        }
+
+            body:is([data-dock=left],[data-dock=right]) .tab.on {
+                border-top: 1px solid var(--bd);
+                border-left: 3px solid var(--acc)
+            }
+
+            body:is([data-dock=left],[data-dock=right]) .tab.pinned {
+                justify-content: flex-start;
+                padding: 10px 12px;
+                box-shadow: none
+            }
+
+                body:is([data-dock=left],[data-dock=right]) .tab.pinned b {
+                    display: block
+                }
+
+        body:is([data-dock=left],[data-dock=right]) #tabs > .ib {
+            width: 100%;
+            flex: none
+        }
+
+        .dk > header {
+            animation: dockin .45s var(--ease)
+        }
+
+        @keyframes dockin {
+            from {
+                opacity: 0;
+                transform: scale(.96)
+            }
+        }
+
+        .seg {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end
+        }
+
+        .tab.out {
+            animation: tout .17s var(--ease) forwards
+        }
+
+        @keyframes tout {
+            to {
+                opacity: 0;
+                transform: scale(.9)
+            }
+        }
+
+        #bg {
+            overflow: hidden
+        }
+
+            #bg:before, #bg:after {
+                content: "";
+                position: absolute;
+                width: 70vmax;
+                height: 70vmax;
+                border-radius: 50%;
+                pointer-events: none;
+                will-change: transform;
+                animation: drift 22s ease-in-out infinite alternate
+            }
+
+            #bg:before {
+                left: -20vmax;
+                top: -25vmax;
+                background: radial-gradient(circle,var(--glow),transparent 65%)
+            }
+
+            #bg:after {
+                right: -25vmax;
+                bottom: -30vmax;
+                background: radial-gradient(circle,rgba(217,70,239,.16),transparent 65%);
+                animation-duration: 29s;
+                animation-direction: alternate-reverse
+            }
+
+        @keyframes drift {
+            to {
+                transform: translate3d(14vmax,10vmax,0) scale(1.15)
+            }
+        }
+
+        .blur #bg:before, .blur #bg:after {
+            animation-play-state: paused;
+            opacity: .5
+        }
+
+        .home .word {
+            animation: flt 6s ease-in-out infinite alternate
+        }
+
+        @keyframes flt {
+            to {
+                transform: translateY(-8px)
+            }
+        }
+
+        .sb:focus-within {
+            animation: gp 1.8s ease-in-out infinite alternate
+        }
+
+        @keyframes gp {
+            to {
+                box-shadow: 0 0 0 5px var(--glow),0 0 32px var(--glow)
+            }
+        }
+
+        .card {
+            animation: rise .5s var(--ease) backwards;
+            animation-delay: calc(var(--i,0)*45ms)
+        }
+
+        .orb {
+            position: relative;
+            width: 46px;
+            height: 46px;
+            border: 0;
+            animation: none
+        }
+
+            .orb:before, .orb:after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                border-radius: 50%;
+                border: 3px solid transparent;
+                border-top-color: var(--acc);
+                animation: sp .8s linear infinite
+            }
+
+            .orb:after {
+                inset: 9px;
+                border-top-color: var(--acc2);
+                animation-duration: 1.3s;
+                animation-direction: reverse
+            }
+
+        #boot {
+            transition: opacity .45s,transform .45s var(--ease)
+        }
+
+        .bl {
+            width: 170px;
+            height: 3px;
+            border-radius: 3px;
+            background: rgba(255,255,255,.1);
+            overflow: hidden;
+            position: relative
+        }
+
+            .bl:after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(90deg,var(--acc),var(--acc2));
+                transform: translateX(-100%);
+                animation: ldb .6s var(--ease) forwards
+            }
+
+        @keyframes ldb {
+            to {
+                transform: none
+            }
+        }
+
+        #toast {
+            position: absolute;
+            left: 50%;
+            bottom: 54px;
+            transform: translate(-50%,20px);
+            background: var(--surf);
+            border: 1px solid var(--acc);
+            border-radius: 20px;
+            padding: 8px 16px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9;
+            transition: opacity .3s,transform .3s var(--ease);
+            box-shadow: var(--sh);
+            font-size: 13px
+        }
+
+            #toast.on {
+                opacity: 1;
+                transform: translate(-50%,0)
+            }
+
+        @media(max-width:720px) {
+            body:is([data-dock=top],[data-dock=bottom]) #tabs {
+                padding-right: 44px
+            }
+        }
+
+        :root {
+            --spring: cubic-bezier(.34,1.56,.64,1)
+        }
+
+        body[data-dock=bottom] > header {
+            flex-direction: column-reverse
+        }
+
+        body[data-dock=bottom] #tabs {
+            padding-top: 0;
+            padding-bottom: 8px;
+            align-items: flex-start
+        }
+
+        body[data-dock=bottom] .tab {
+            border: 1px solid var(--bd);
+            border-top: 0;
+            border-radius: 0 0 10px 10px;
+            animation-name: tinb
+        }
+
+            body[data-dock=bottom] .tab.on {
+                border-top: 0;
+                border-bottom: 2px solid var(--acc);
+                box-shadow: 0 4px 16px var(--glow)
+            }
+
+            body[data-dock=bottom] .tab.pinned {
+                box-shadow: inset 0 2px 0 var(--acc)
+            }
+
+                body[data-dock=bottom] .tab.pinned.on {
+                    box-shadow: 0 4px 16px var(--glow),inset 0 2px 0 var(--acc)
+                }
+
+        body[data-dock=bottom] .wc {
+            top: auto;
+            bottom: 5px
+        }
+
+        @keyframes tinb {
+            from {
+                opacity: 0;
+                transform: translateY(-6px) scale(.96)
+            }
+        }
+
+        .tab {
+            animation: tin .4s var(--spring)
+        }
+
+            .tab.out {
+                animation: tout .17s var(--ease) forwards
+            }
+
+        .chip.pop {
+            animation: cpop .5s var(--spring)
+        }
+
+        @keyframes cpop {
+            40% {
+                transform: scale(.86);
+                box-shadow: 0 0 0 6px var(--glow)
+            }
+        }
+
+        .ib.pop {
+            animation: hb .5s var(--spring)
+        }
+
+        @keyframes hb {
+            40% {
+                transform: scale(1.35) translateY(-3px)
+            }
+        }
+
+        .swo {
+            animation: swo .14s ease forwards
+        }
+
+        @keyframes swo {
+            to {
+                opacity: 0;
+                transform: translateX(-10px)
+            }
+        }
+
+        .swi {
+            animation: swi .4s var(--ease)
+        }
+
+        @keyframes swi {
+            from {
+                opacity: 0;
+                transform: translateX(14px)
+            }
+        }
+
+        #star.on {
+            color: #facc15
+        }
+
+        #star.burst {
+            animation: burst .6s var(--spring)
+        }
+
+        @keyframes burst {
+            30% {
+                transform: scale(1.6) rotate(-18deg)
+            }
+        }
+
+        .sw span:before {
+            transition: transform .4s var(--spring)
+        }
+
+        .ib:hover {
+            transform: translateY(-1px)
+        }
+
+        .card {
+            position: relative
+        }
+
+            .card:before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(110deg,transparent 30%,var(--glow) 50%,transparent 70%);
+                opacity: .4;
+                transform: translateX(-120%);
+                transition: transform .8s var(--ease);
+                pointer-events: none
+            }
+
+            .card:hover:before {
+                transform: translateX(120%)
+            }
+
+        #lib {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            width: min(340px,92%);
+            background: var(--surf);
+            border-left: 1px solid var(--bd);
+            box-shadow: var(--sh);
+            transform: translateX(105%);
+            visibility: hidden;
+            transition: transform .45s var(--ease),visibility 0s .45s;
+            z-index: 7;
+            display: flex;
+            flex-direction: column
+        }
+
+        body.lib-open #lib {
+            transform: none;
+            visibility: visible;
+            transition: transform .45s var(--ease)
+        }
+
+        body[data-dock=right] #lib {
+            right: auto;
+            left: 0;
+            border-left: 0;
+            border-right: 1px solid var(--bd);
+            transform: translateX(-105%)
+        }
+
+        body.lib-open[data-dock=right] #lib {
+            transform: none
+        }
+
+        .lh {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            border-bottom: 1px solid var(--bd)
+        }
+
+        #lb {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 12px 20px
+        }
+
+        .li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1px solid var(--bd);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            animation: rise .4s var(--ease) backwards;
+            animation-delay: calc(var(--i,0)*35ms);
+            transition: transform .25s var(--ease),border-color .2s,background .2s
+        }
+
+            .li:hover {
+                transform: translateX(-4px);
+                border-color: var(--acc);
+                background: var(--surf2)
+            }
+
+            .li div {
+                min-width: 0
+            }
+
+            .li b {
+                display: block;
+                font-weight: 600;
+                font-size: 14px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap
+            }
+
+            .li small {
+                display: block;
+                color: var(--mu);
+                font-size: 11px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap
+            }
+
+            .li i {
+                font-style: normal;
+                color: var(--mu);
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                display: grid;
+                place-items: center;
+                font-size: 11px;
+                flex: none
+            }
+
+                .li i:hover {
+                    background: rgba(239,68,68,.15);
+                    color: #ef4444
+                }
+
+        .em {
+            color: var(--mu);
+            text-align: center;
+            padding: 30px 10px;
+            font-size: 14px
+        }
+
+        .lbn {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            color: var(--mu);
+            font-size: 12px
+        }
+
+        @media(max-width:720px) {
+            .tab {
+                min-width: 120px
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            @media(prefers-reduced-motion:reduce) {
+                * {
+                    animation-duration: .01ms !important;
+                    transition-duration: .01ms !important
+                }
+            }
     </style>
 </head>
 <body>
-    <div id="boot-screen">
-        <div class="boot-logo-box">Q</div>
-        <div class="boot-title">QUANTUM</div>
-        <div class="boot-status" id="boot-status">Initializing Fluent UI Core...</div>
-    </div>
-
-    <div id="settings-modal" onclick="if(event.target===this) toggleSettings()">
-        <div class="settings-card">
-            <div class="settings-header"><span>Quantum Settings</span><button class="nav-btn" onclick="toggleSettings()">✕</button></div>
-            <div class="setting-row">
-                <div><div class="setting-label">Light / Dark Mode</div><div class="setting-desc">Switch browser aesthetic</div></div>
-                <label class="switch"><input type="checkbox" id="theme-toggle-input" onchange="toggleTheme()"><span class="slider"></span></label>
-            </div>
-            <div class="setting-row">
-                <div><div class="setting-label">Safety Filter (SafeSearch)</div><div class="setting-desc">Filter mature results and explicit indices</div></div>
-                <label class="switch"><input type="checkbox" id="safety-filter-input" onchange="toggleSafetyFilter()"><span class="slider"></span></label>
-            </div>
-            <div class="setting-row">
-                <div><div class="setting-label">Lazy Load / Memory Limiter</div><div class="setting-desc">Virtualize up to 100,000 items on-demand</div></div>
-                <label class="switch"><input type="checkbox" checked disabled><span class="slider"></span></label>
-            </div>
+    <div id="boot"><img src="QUANTUMFavicon.png" alt=""><span>Initializing Quantum core…</span><i class="bl"></i></div>
+    <header>
+        <div id="tabs"></div>
+        <div class="wc"><button class="wb hs" onclick="winAct('minimize')" title="Minimize" aria-label="Minimize">−</button><button class="wb hs" id="maxb" onclick="winAct('maximize')" title="Maximize" aria-label="Maximize">▢</button><button class="wb x" onclick="winAct('close')" title="Close" aria-label="Close">✕</button></div>
+        <div class="bar">
+            <button class="ib" onclick="nav(-1)" title="Back" aria-label="Back">❮</button>
+            <button class="ib hs" onclick="nav(1)" title="Forward" aria-label="Forward">❯</button>
+            <button class="ib hs" onclick="nav(0)" title="Reload" aria-label="Reload">↻</button>
+            <button class="ib" id="homeb" onclick="goHome()" title="StartPage (Alt+Home)" aria-label="StartPage">⌂</button>
+            <label class="omni"><img src="QUANTUMFavicon.png" alt="" title="StartPage" onclick="event.preventDefault();goHome()" style="cursor:pointer"><input id="omni" placeholder="Search or enter a URL" autocomplete="off" aria-label="Search or enter a URL"></label>
+            <button class="ib" id="star" onclick="toggleBm()" title="Bookmark this page" aria-label="Bookmark">☆</button>
+            <button class="ib hs" onclick="toggleDev()" title="DevTools (F12)" aria-label="DevTools">&lt;/&gt;</button>
+            <button class="ib" onclick="togglePanel()" title="Library" aria-label="Library">☰</button>
+            <button class="ib" onclick="go(cur(),'quantum://settings')" title="Settings" aria-label="Settings">⚙</button>
         </div>
-    </div>
-
-    <div class="browser-header">
-        <div class="tab-strip" id="tab-strip"></div>
-        <div class="toolbar">
-            <div class="nav-btns">
-                <button class="nav-btn" onclick="navBack()" title="Back">❮</button>
-                <button class="nav-btn" onclick="navForward()" title="Forward">❯</button>
-                <button class="nav-btn" onclick="navReload()" title="Reload">↻</button>
-            </div>
-            <div class="omnibox-container">
-                <div class="brand-icon">Q</div>
-                <input type="text" class="omnibox" id="omnibox" placeholder="Search web cleanly or enter URL..." onkeydown="handleOmnibox(event)">
-            </div>
-            <button class="nav-btn" onclick="toggleSettings()" title="Settings">⚙</button>
-        </div>
-    </div>
-
-    <div class="viewport-container" id="viewport-container"></div>
-
+    </header>
+    <main id="stage">
+        <div id="bg"></div><div id="prog"></div>
+        <div id="view"></div>
+        <aside id="lib" aria-label="Library"><div class="lh"><div class="seg"><button class="chip on" data-lt="bm">Bookmarks</button><button class="chip" data-lt="hi">History</button></div><button class="ib" onclick="togglePanel(false)" aria-label="Close">✕</button></div><div id="lb"></div></aside><div id="toast"></div><div id="pw"><img src="QUANTUMFavicon.png" alt="">Powered by <b id="pwt"></b></div>
+        <section id="dev"><header><b>DevTools · Console</b><span><button onclick="$('log').innerHTML=''" style="color:#fff">Clear</button> <button onclick="toggleDev()" style="color:#fff">✕</button></span></header><div id="log"></div></section>
+    </main>
     <script>
-        const settings = { darkMode: true, safetyFilter: false };
-        let tabs = [];
-        let activeTabId = null;
-        const IS_ELECTRON = /electron/i.test(navigator.userAgent);
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const POWERED_BY='Quantum Index';          // change to your search provider
+const ACCOUNTS_ENABLED=false;              // flip to true when your /api/auth backend is ready
+const SENS=/\b(porn\w*|nsfw|nude\w*|sex\w*|xxx|gore|nsfl|explicit|hentai|erotic\w*)\b/i;
+const DEF=[['Wikipedia','https://en.wikipedia.org'],['GitHub','https://github.com'],['Reddit','https://reddit.com'],['YouTube','https://youtube.com']];
+const MODES=[['all','Full Index'],['images','Images'],['rec','Recommended'],['shop','Shop'],['map','Map']];
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{qlog('w','Storage full or blocked: '+k)}};
+let S=Object.assign({dark:true,dock:'top',safe:false,loc:false,dev:false},ld('q_set2',{})),H=ld('q_hist',[]),B=ld('q_bm',[]),tabs=[],active=null,LOC=null;
 
-        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function qlog(t,m){const el=document.createElement('div');el.className='l-'+t;el.textContent=`[${new Date().toLocaleTimeString()}] ${m}`;const l=$('log');l.appendChild(el);while(l.childElementCount>250)l.firstChild.remove();l.scrollTop=1e9}
+function toggleDev(f){S.dev=f??!S.dev;$('dev').classList.toggle('on',S.dev);sv('q_set2',S)}
+addEventListener('error',e=>qlog('e',e.message));addEventListener('keydown',e=>{if(e.key==='F12'){e.preventDefault();toggleDev()}if(e.key==='/'&&!/INPUT/.test(document.activeElement.tagName)){e.preventDefault();$('omni').focus()}});
 
-        window.addEventListener('DOMContentLoaded', () => {
-            const statusEl = document.getElementById('boot-status');
-            setTimeout(() => { statusEl.textContent = 'Engaging virtualized memory caching...'; }, 400);
-            setTimeout(() => {
-                const boot = document.getElementById('boot-screen');
-                boot.style.opacity = '0';
-                setTimeout(() => boot.remove(), 400);
-                createNewTab();
-            }, 1000);
+const cur=()=>tabs.find(t=>t.id===active);
+function newTab(){const t={id:'t'+Math.random().toString(36).slice(2,8),url:'quantum://home',title:'StartPage',h:['quantum://home'],i:0};tabs.push(t);drawTabs();switchTab(t.id)}
+function sortTabs(){tabs.sort((a,b)=>!!b.pin-!!a.pin)}
+function togglePin(id){const t=tabs.find(x=>x.id===id);if(!t)return;t.pin=!t.pin;drawTabs();qlog('i',(t.pin?'Pinned: ':'Unpinned: ')+t.title)}
+function drawTabs(){sortTabs();updStar();$('tabs').innerHTML=tabs.map(t=>`<div class="tab ${t.id===active?'on':''} ${t.pin?'pinned':''}" draggable="true" data-tab="${t.id}" title="${esc(t.title)}${t.pin?' (pinned, double-click to unpin)':''}"><img src="QUANTUMFavicon.png" alt=""><b>${esc(t.title)}</b>${t.pin?'':`<i class="pb" data-pin="${t.id}" title="Pin tab">📌</i><i data-close="${t.id}">✕</i>`}</div>`).join('')+'<button class="ib" onclick="newTab()" aria-label="New tab">+</button>';sv('q_pins',tabs.filter(t=>t.pin&&!t.url.startsWith('quantum://settings')).map(t=>({url:t.url,title:t.title})))}
+function switchTab(id){active=id;drawTabs();render(cur())}
+function closeTab(id,now){const el=document.querySelector(`[data-tab="${id}"]`);if(!now&&el){el.classList.add('out');return setTimeout(()=>closeTab(id,true),170)}const i=tabs.findIndex(t=>t.id===id);tabs.splice(i,1);if(!tabs.length)return newTab();if(active===id)active=tabs[Math.max(0,i-1)].id;drawTabs();render(cur())}
+$('tabs').addEventListener('click',e=>{const p=e.target.closest('[data-pin]');if(p)return togglePin(p.dataset.pin);const c=e.target.closest('[data-close]');if(c)return closeTab(c.dataset.close);const t=e.target.closest('[data-tab]');if(t&&t.dataset.tab!==active)switchTab(t.dataset.tab)});
+$('tabs').addEventListener('dblclick',e=>{const t=e.target.closest('[data-tab]');if(t)togglePin(t.dataset.tab)});
+$('tabs').addEventListener('contextmenu',e=>{const t=e.target.closest('[data-tab]');if(t){e.preventDefault();togglePin(t.dataset.tab)}});
+let lp,drag=null;
+$('tabs').addEventListener('touchstart',e=>{const t=e.target.closest('[data-tab]');if(t&&!e.target.closest('[data-close],[data-pin]'))lp=setTimeout(()=>togglePin(t.dataset.tab),550)},{passive:true});
+['touchend','touchmove','touchcancel'].forEach(n=>$('tabs').addEventListener(n,()=>clearTimeout(lp),{passive:true}));
+$('tabs').addEventListener('dragstart',e=>{const t=e.target.closest('[data-tab]');drag=t&&t.dataset.tab;if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',drag||'')}});
+$('tabs').addEventListener('dragover',e=>{if(drag)e.preventDefault()});
+$('tabs').addEventListener('drop',e=>{e.preventDefault();const o=e.target.closest('[data-tab]');if(!drag||!o||o.dataset.tab===drag)return;const a=tabs.findIndex(x=>x.id===drag),ob=tabs.findIndex(x=>x.id===o.dataset.tab),[m]=tabs.splice(a,1),b=tabs.findIndex(x=>x.id===o.dataset.tab);tabs.splice(a<ob?b+1:b,0,m);drag=null;drawTabs()});
+$('tabs').addEventListener('dragend',()=>{drag=null;drawTabs()});
 
-            document.getElementById('viewport-container').addEventListener('click', e => {
-                const el = e.target.closest('[data-nav], [data-q]');
-                if (!el) return;
-                if (el.dataset.q !== undefined) processSearch(activeTabId, el.dataset.q, el.dataset.mode || 'all');
-                else navigateTab(activeTabId, el.dataset.nav);
-            });
-        });
+function qurl(q,m='all'){return `quantum://search?q=${encodeURIComponent(q)}&mode=${m}`}
+function parse(v){v=v.trim();if(/^(https?|quantum):\/\//i.test(v))return v;if(v.includes('.')&&!v.includes(' '))return 'https://'+v;return qurl(v)}
+function go(t,url,push=true){if(push){t.h=t.h.slice(0,t.i+1);t.h.push(url);t.i=t.h.length-1}t.url=url;render(t)}
+function nav(d){const t=cur();if(d===0)return render(t);const n=t.i+d;if(n<0||n>=t.h.length)return;t.i=n;t.url=t.h[n];render(t)}
+$('omni').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim()){go(cur(),parse(e.target.value));e.target.blur()}});
 
-        function createNewTab() {
-            const id = 'tab_' + Math.random().toString(36).slice(2, 11);
-            tabs.push({ id, url: 'quantum://home', title: 'New Tab', history: ['quantum://home'], historyIndex: 0 });
+let pt=[];function prog(on){pt.forEach(clearTimeout);pt=[];const p=$('prog');if(!on){p.style.transform='scaleX(1)';pt.push(setTimeout(()=>{p.style.opacity=0},350),setTimeout(()=>{p.style.transform='scaleX(0)';p.style.opacity=1},800));return}
+ p.style.opacity=1;p.style.transform='scaleX(.15)';[[300,.4],[900,.65],[1800,.85]].forEach(([ms,v])=>pt.push(setTimeout(()=>p.style.transform=`scaleX(${v})`,ms)))}
 
-            const strip = document.getElementById('tab-strip');
-            const tabEl = document.createElement('div');
-            tabEl.className = 'tab';
-            tabEl.id = `tab_el_${id}`;
-            tabEl.onclick = () => switchTab(id);
-            tabEl.innerHTML = `<span>New Tab</span><span class="tab-close">✕</span>`;
-            tabEl.querySelector('.tab-close').onclick = e => { e.stopPropagation(); closeTab(id); };
+async function getLoc(){if(!S.loc)return null;if(LOC)return LOC;try{const r=await fetch('https://ipapi.co/json/');const d=await r.json();LOC={city:d.city,region:d.region,lat:d.latitude,lon:d.longitude};qlog('ok',`Approx. location resolved: ${d.city}, ${d.region}`)}catch(e){qlog('e','Location lookup failed: '+e.message)}return LOC}
+async function api(path,q){const l=await getLoc();const u=`/api/${path}?q=${encodeURIComponent(q)}&safe=${S.safe?1:0}`+(l?`&near=${encodeURIComponent(l.city+', '+l.region)}`:'');qlog('i','GET '+u);const t0=performance.now();const r=await fetch(u),d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');qlog('ok',`${(d.results||[]).length} results in ${Math.round(performance.now()-t0)}ms`);return d.results||[]}
+async function quote(){const k=new Date().toDateString(),c=ld('q_quote',{});if(c.k===k)return c;let q={q:'The secret of getting ahead is getting started.',a:'Mark Twain'};try{const r=await fetch('/api/quote');const d=await r.json();q={q:d.q||d.quote,a:d.a||d.author}}catch{qlog('w','/api/quote unavailable, using fallback')}q.k=k;sv('q_quote',q);return q}
 
-            let newBtn = document.getElementById('new-tab-btn');
-            if (!newBtn) {
-                newBtn = document.createElement('button');
-                newBtn.id = 'new-tab-btn';
-                newBtn.className = 'new-tab-btn';
-                newBtn.textContent = '+';
-                newBtn.onclick = () => createNewTab();
-                strip.appendChild(newBtn);
-            }
-            strip.insertBefore(tabEl, newBtn);
+const sw=(k,c,d='')=>`<label class="sw"><input type="checkbox" data-set="${k}" ${c?'checked':''} ${d}><span></span></label>`;
+async function render(t){if(!t||t.id!==active)return;const v=$('view'),st=$('stage');v.classList.remove('in');void v.offsetWidth;v.className='in';v.scrollTop=0;
+ const u=t.url,home=u==='quantum://home';st.classList.toggle('blur',!home);$('omni').value=home||u.startsWith('quantum://settings')?'':u.startsWith('quantum://search')?new URLSearchParams(u.split('?')[1]).get('q'):u;
+ if(home){t.title='StartPage';v.innerHTML=`<div class="home"><img class="word" src="QUANTUMTextIcon.png" alt="Quantum"><div class="sub">Autonomous anti-bloat engine</div><form class="sb" onsubmit="event.preventDefault();var q=this.q.value.trim();q&&go(cur(),parse(q))"><input name="q" placeholder="Search the web" aria-label="Search" autofocus><button class="go">Search</button></form>
+ <div class="quick">${(B.length?B.slice(0,8).map(b=>[b.title.length>22?b.title.slice(0,21)+'…':b.title,b.url]):DEF).map(a=>`<button class="chip" data-nav="${esc(a[1])}">${esc(a[0])}</button>`).join('')}</div><div class="quote" id="qt" hidden></div></div>`;
+  quote().then(q=>{const e=$('qt');if(e){e.hidden=false;e.innerHTML=`<p>“${esc(q.q)}”</p><small>${esc(q.a)} · Quote of the day</small>`}})}
+ else if(u.startsWith('quantum://settings'))settingsPage(t);
+ else if(u.startsWith('quantum://search')){const p=new URLSearchParams(u.split('?')[1]),q=p.get('q')||'',m=p.get('mode')||'all';t.title=q;
+  if(m==='all'&&(!H.length||H[0].q!==q)){H.unshift({q,t:Date.now()});H=H.slice(0,200);sv('q_hist',H)}
+  v.innerHTML=`<div class="wrap"><div class="rhead"><img class="hs" src="QUANTUMTextIcon.png" alt=""><form class="sb" onsubmit="event.preventDefault();var q=this.q.value.trim();q&&go(cur(),qurl(q,'${m}'))"><input name="q" value="${esc(q)}" aria-label="Search"><button class="go">Search</button></form></div>
+  <div class="pills">${MODES.map(x=>`<button class="chip ${x[0]===m?'on':''}" data-q="${esc(q)}" data-mode="${x[0]}">${x[1]}</button>`).join('')}</div><div id="res"></div></div>`;search(t,q,m)}
+ else{v.className='';v.innerHTML=`<iframe src="${esc(u)}" sandbox="allow-scripts allow-forms allow-same-origin allow-popups" referrerpolicy="no-referrer"></iframe>`;t.title=u.replace(/^https?:\/\//,'');qlog('i','Navigate '+u)}
+ drawTabs()}
 
-            const vp = document.createElement('div');
-            vp.className = 'quantum-home';
-            vp.id = `viewport_${id}`;
-            vp.innerHTML = getHomeHTML();
-            document.getElementById('viewport-container').appendChild(vp);
-            switchTab(id);
-        }
+const card=(r,b,k=0)=>`<div class="card" style="--i:${Math.min(k,10)}" data-nav="${esc(r.url)}"><u>${esc(r.url)}</u><h3>${b?`<span class="tag">${b}</span>`:''}${esc(r.title)}</h3><p>${esc(r.snippet)}</p></div>`;
+async function search(t,q,m){const box=$('res'),n=t.url;prog(true);
+ const steps=['Querying the index…','Ranking results…','Almost there…'];let i=0;
+ box.innerHTML=`<div class="ld"><div class="orb"></div><span id="lt">${steps[0]}</span></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>`;
+ const iv=setInterval(()=>{const e=$('lt');if(e)e.textContent=steps[++i%3]},700);const alive=()=>t.url===n&&$('res')===box;
+ try{
+  if(m==='map'){clearInterval(iv);prog(false);const l=await getLoc();if(!S.loc)box.innerHTML=`<div class="note"><span>Maps use your approximate location from your IP address. It’s off by default.</span><button class="btn" data-act="locon">Turn on location</button></div>`;
+   else if(!l)box.innerHTML=`<div class="note warn">Couldn’t work out your location. Check your connection and try again.</div>`;
+   else{const d=.04;box.innerHTML=`<div class="note"><span>Showing approximate area for <b>${esc(l.city)}, ${esc(l.region)}</b></span></div><iframe class="map" style="position:static" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${l.lon-d},${l.lat-d*.6},${l.lon+d},${l.lat+d*.6}&layer=mapnik&marker=${l.lat},${l.lon}"></iframe>`}return}
+  const res=await api(m==='images'?'images':'search',m==='rec'?q+' best recommended':m==='shop'?q+' buy price':q);
+  if(!alive())return;let h='';
+  if(m==='images'){const sens=SENS.test(q);h=`<div class="note ${sens&&!S.safe?'warn':''}"><span>${sens&&!S.safe?'This looks like a sensitive search and SafeSearch is off.':'SafeSearch hides explicit images.'}</span><label style="display:flex;gap:10px;align-items:center">SafeSearch ${sw('safe',S.safe)}</label></div>`;
+   h+=res.length?`<div class="grid">${res.map(r=>`<div class="img" data-nav="${esc(r.img)}"><img src="${esc(r.thumb||r.img)}" alt="${esc(r.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"><span>${esc(r.title)}</span></div>`).join('')}</div>`:'<div class="note">No images found. Try different words.</div>'}
+  else h=res.length?res.map((r,k)=>card(r,m==='rec'&&k<1?'Top pick':m==='shop'?'Shop':'',k)).join(''):'<div class="note">No results found. Try different words.</div>';
+  box.innerHTML=h}
+ catch(e){if(alive()){qlog('e',e.message);box.innerHTML=`<div class="note warn"><span>Search failed: ${esc(e.message)}</span><button class="btn" data-q="${esc(q)}" data-mode="${m}">Try again</button></div>`}}
+ finally{clearInterval(iv);if(m!=='map')prog(false)}}
 
-        function getHomeHTML() {
-            return `
-            <div class="home-center-wrap">
-                <div class="home-logo">QUANTUM</div>
-                <div class="home-subtitle">Autonomous Anti-Bloat Engine (Fluent UI Core)</div>
-                <input class="home-search" placeholder="Search the web or enter a URL..." onkeydown="if(event.key==='Enter'&&this.value.trim())processSearch(activeTabId,this.value.trim(),'all')">
-            </div>`;
-        }
+const SECS=['Appearance','Search & privacy','History','Account','Developer','About'];
+function settingsBody(s){let b='';
+ if(s===0)b=`<div class="row"><div>Dark mode<small>Light is the default</small></div>${sw('dark',S.dark)}</div><div class="row"><div>Bar position<small>Top, bottom or a sidebar. Sidebars switch to top on small screens.</small></div><div class="seg">${['top','bottom','left','right'].map(d=>`<button class="chip ${S.dock===d?'on':''}" data-act="dock" data-v="${d}">${d[0].toUpperCase()+d.slice(1)}</button>`).join('')}</div></div><div class="row"><div>Background image<small>Sharp on StartPage, blurred while searching</small></div><div style="display:flex;gap:8px"><button class="btn" data-act="bgpick">Choose</button><button class="btn ghost" data-act="bgrm">Remove</button></div></div><input type="file" id="bgf" accept="image/*" hidden>`;
+ if(s===1)b=`<div class="row"><div>SafeSearch<small>Hides explicit images and results</small></div>${sw('safe',S.safe)}</div><div class="row"><div>Location-based results<small>Uses your approximate IP location to find nearby results. Required for Map. Off by default.</small></div>${sw('loc',S.loc)}</div>`;
+ if(s===2)b=`<div class="row"><div>Search history<small>${H.length} saved on this device</small></div><button class="btn ghost" data-act="clr">Clear all</button></div>${H.slice(0,50).map(x=>`<div class="row"><button data-q="${esc(x.q)}" style="text-align:left;flex:1">${esc(x.q)}</button><small>${new Date(x.t).toLocaleString()}</small></div>`).join('')||'<div class="row"><small>No searches yet.</small></div>'}`;
+ if(s===3)b=`<div class="row" style="display:block"><b>${ACCOUNTS_ENABLED?'Sign in':'Accounts are coming soon'}</b><small>Sync history and settings across devices. Locked for now.</small><input class="fld" id="em" type="email" placeholder="Email" ${ACCOUNTS_ENABLED?'':'disabled'}><input class="fld" id="pw2" type="password" placeholder="Password" ${ACCOUNTS_ENABLED?'':'disabled'}><button class="btn" data-act="login" ${ACCOUNTS_ENABLED?'':'disabled'}>Sign in</button> <button class="btn ghost" data-act="signup" ${ACCOUNTS_ENABLED?'':'disabled'}>Create account</button></div>`;
+ if(s===4)b=`<div class="row"><div>DevTools console<small>Watch index requests live. Shortcut: F12</small></div>${sw('dev',S.dev)}</div>`;
+ if(s===5)b=`<div class="row"><div>Quantum<small>Powered by ${esc(POWERED_BY)}</small></div><img src="QUANTUMFavicon.png" width="36" alt=""></div>`;
+ return b}
+function settingsPage(t){t.title='Settings';t.sec=t.sec||0;$('view').innerHTML=`<div class="wrap"><h2 style="margin-bottom:14px">Settings</h2><div class="set"><nav class="snav">${SECS.map((x,i)=>`<button class="chip ${i===t.sec?'on':''}" data-act="sec" data-i="${i}">${x}</button>`).join('')}</nav><div class="panel" id="sp">${settingsBody(t.sec)}</div></div></div>`;bindBg()}
+function bindBg(){const f=$('bgf');if(f)f.onchange=()=>f.files[0]&&setBg(f.files[0])}
+function refreshPanel(t){const p=$('sp');if(p){p.innerHTML=settingsBody(t.sec);bindBg()}}
+function pop(b){if(!b)return;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+function showSec(t,i,btn){if(i===t.sec)return;t.sec=i;document.querySelectorAll('.snav .chip').forEach((c,n)=>c.classList.toggle('on',n===i));pop(btn);const p=$('sp');p.classList.add('swo');setTimeout(()=>{refreshPanel(t);p.classList.remove('swo','swi');void p.offsetWidth;p.classList.add('swi')},140)}
+$('view').addEventListener('click',e=>{const el=e.target.closest('[data-nav],[data-q],[data-act]');if(!el)return;const t=cur(),d=el.dataset;
+ if(d.act){if(d.act==='sec')showSec(t,+d.i,el);else if(d.act==='dock'){setDock(d.v);refreshPanel(t);pop(document.querySelector('[data-act=dock][data-v="'+d.v+'"]'))}else if(d.act==='bgpick')$('bgf').click();else if(d.act==='bgrm'){applyBg('');localStorage.removeItem('q_bg')}else if(d.act==='clr'){H=[];sv('q_hist',H);refreshPanel(t)}else if(d.act==='locon'){S.loc=true;sv('q_set2',S);render(t)}else if(d.act==='login')auth('login');else if(d.act==='signup')auth('signup');return}
+ if(d.q!==undefined)go(t,qurl(d.q,d.mode||'all'));else go(t,d.nav)});
+$('view').addEventListener('change',e=>{const k=e.target.dataset.set;if(!k)return;S[k]=e.target.checked;sv('q_set2',S);applyTheme();if(k==='dev')toggleDev(S.dev);if(k==='loc')S.loc?getLoc():(LOC=null);
+ const t=cur();if(k==='safe'&&t.url.startsWith('quantum://search'))render(t)});
+function applyTheme(){document.body.classList.toggle('dark',S.dark)}
+function applyBg(d){$('bg').style.backgroundImage=d?`url(${d})`:''}
+function setBg(f){const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,1600/im.width);c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.8);try{localStorage.setItem('q_bg',d)}catch{qlog('w','Background too large to save')}applyBg(d);URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)}
+async function auth(kind){if(!ACCOUNTS_ENABLED)return qlog('w','Accounts are locked');try{const r=await fetch('/api/auth/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value,password:$('pw2').value})});qlog(r.ok?'ok':'e','auth '+kind+': '+r.status)}catch(e){qlog('e',e.message)}}
 
-        function switchTab(id) {
-            activeTabId = id;
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            document.getElementById(`tab_el_${id}`)?.classList.add('active');
-            document.querySelectorAll('[id^="viewport_"]').forEach(v => v.style.display = 'none');
-            document.getElementById(`viewport_${id}`).style.display = 'flex';
+function applyDock(){document.body.dataset.dock=innerWidth<720&&/left|right/.test(S.dock)?'top':S.dock}
+function setDock(d){S.dock=d;sv('q_set2',S);document.body.classList.add('dk');applyDock();setTimeout(()=>document.body.classList.remove('dk'),500)}
+addEventListener('resize',applyDock);
+let tt;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+function winAct(a){const W=window.quantumWindow;if(W&&W[a])return W[a]();
+ if(a==='maximize'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>toast('Fullscreen was blocked'))}
+ else if(a==='minimize')toast('Minimize works in the desktop app');
+ else{const t=cur();if(tabs.length>1)closeTab(t.id);else{go(t,'quantum://home');toast('Tab closed. Quit from the desktop app.')}}}
+document.addEventListener('fullscreenchange',()=>{const b=$('maxb');if(b)b.textContent=document.fullscreenElement?'❐':'▢'});
 
-            const tab = tabs.find(t => t.id === id);
-            const omnibox = document.getElementById('omnibox');
-            if (!tab) return;
-            if (tab.url.startsWith('quantum://search')) omnibox.value = new URLSearchParams(tab.url.split('?')[1]).get('q') || '';
-            else if (tab.url.startsWith('quantum://')) omnibox.value = '';
-            else omnibox.value = tab.url;
-        }
-
-        function closeTab(id) {
-            const index = tabs.findIndex(t => t.id === id);
-            if (index === -1) return;
-            document.getElementById(`tab_el_${id}`)?.remove();
-            document.getElementById(`viewport_${id}`)?.remove();
-            tabs.splice(index, 1);
-            if (tabs.length === 0) createNewTab();
-            else if (activeTabId === id) switchTab(tabs[Math.max(0, index - 1)].id);
-        }
-
-        function handleOmnibox(e) {
-            if (e.key !== 'Enter') return;
-            const q = e.target.value.trim();
-            if (q) processSearch(activeTabId, q, 'all');
-        }
-
-        function processSearch(id, query, mode = 'all') {
-            let url;
-            if (/^(https?|quantum):\/\//i.test(query)) url = query;
-            else if (query.includes('.') && !query.includes(' ')) url = 'https://' + query;
-            else url = `quantum://search?q=${encodeURIComponent(query)}&mode=${mode}`;
-            navigateTab(id, url);
-        }
-
-        async function fetchWeb(q) {
-            const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&safe=${settings.safetyFilter ? 1 : 0}`);
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || 'Search failed');
-            return data.results || [];
-        }
-
-        async function fetchImages(q) {
-            const res = await fetch(`/api/images?q=${encodeURIComponent(q)}&safe=${settings.safetyFilter ? 1 : 0}`);
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || 'Image search failed');
-            return data.results || [];
-        }
-
-        async function navigateTab(id, url, push = true) {
-            const tab = tabs.find(t => t.id === id);
-            if (!tab) return;
-            tab.url = url;
-            if (push) {
-                tab.history = tab.history.slice(0, tab.historyIndex + 1);
-                tab.history.push(url);
-                tab.historyIndex = tab.history.length - 1;
-            }
-
-            const viewport = document.getElementById(`viewport_${id}`);
-            const omnibox = document.getElementById('omnibox');
-            const isActive = id === activeTabId;
-
-            if (url === 'quantum://home') {
-                viewport.className = 'quantum-home';
-                viewport.innerHTML = getHomeHTML();
-                tab.title = 'New Tab';
-                if (isActive) omnibox.value = '';
-
-            } else if (url.startsWith('quantum://search')) {
-                const params = new URLSearchParams(url.split('?')[1]);
-                const q = params.get('q') || '';
-                const mode = params.get('mode') || 'all';
-                tab.title = q;
-                if (isActive) omnibox.value = q;
-
-                viewport.className = 'quantum-home';
-                viewport.innerHTML = `
-                <div class="search-results-wrapper" style="padding-top:20px;">
-                    <div class="search-nav-tabs">
-                        <button class="search-tab-pill ${mode === 'all' ? 'active' : ''}" data-q="${esc(q)}" data-mode="all">All Results</button>
-                        <button class="search-tab-pill ${mode === 'images' ? 'active' : ''}" data-q="${esc(q)}" data-mode="images">Images</button>
-                    </div>
-                    <div id="quantum-content-${id}">
-                        <div class="loading-container"><div class="spinner"></div>
-                        <div style="color:var(--text-muted);font-size:14px;">Querying Quantum Index...</div></div>
-                    </div>
-                </div>`;
-
-                const box = () => document.getElementById(`quantum-content-${id}`);
-                const msg = t => `<div class="quantum-result-card"><div class="result-title">${esc(t)}</div></div>`;
-                try {
-                    if (mode === 'images') {
-                        const results = await fetchImages(q);
-                        if (!box() || tab.url !== url) return;
-                        box().innerHTML = results.length
-                            ? `<div class="image-grid">${results.map(r => `
-                            <div class="image-card" data-nav="${esc(r.img)}">
-                                <img src="${esc(r.thumb || r.img)}" alt="${esc(r.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'">
-                                <div class="image-card-title">${esc(r.title)}</div>
-                            </div>`).join('')}</div>`
-                            : msg(`No images found for "${q}"`);
-                    } else {
-                        const results = await fetchWeb(q);
-                        if (!box() || tab.url !== url) return;
-                        box().innerHTML = results.length
-                            ? results.map(r => `
-                            <div class="quantum-result-card" data-nav="${esc(r.url)}">
-                                <div class="result-url">${esc(r.url)}</div>
-                                <div class="result-title">${esc(r.title)}</div>
-                                <div class="result-snippet">${esc(r.snippet)}</div>
-                            </div>`).join('')
-                            : msg(`No results found for "${q}"`);
-                    }
-                } catch (err) {
-                    if (box()) box().innerHTML = msg('Search failed: ' + err.message);
-                }
-
-            } else {
-                viewport.className = 'view-frame active';
-                viewport.innerHTML = IS_ELECTRON
-                    ? `<webview src="${esc(url)}" style="width:100%;height:100%;"></webview>`
-                    : `<iframe src="${esc(url)}" style="width:100%;height:100%;border:none;"></iframe>`;
-                tab.title = url;
-                if (isActive) omnibox.value = url;
-            }
-
-            const titleEl = document.querySelector(`#tab_el_${id} span`);
-            if (titleEl) titleEl.textContent = tab.title;
-        }
-
-        function toggleTheme() {
-            settings.darkMode = !settings.darkMode;
-            document.body.classList.toggle('light-mode', !settings.darkMode);
-        }
-        function toggleSafetyFilter() { settings.safetyFilter = document.getElementById('safety-filter-input').checked; }
-        function toggleSettings() {
-            const m = document.getElementById('settings-modal');
-            m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
-        }
-        function navBack() {
-            const t = tabs.find(t => t.id === activeTabId);
-            if (!t || t.historyIndex <= 0) return;
-            t.historyIndex--;
-            navigateTab(t.id, t.history[t.historyIndex], false);
-        }
-        function navForward() {
-            const t = tabs.find(t => t.id === activeTabId);
-            if (!t || t.historyIndex >= t.history.length - 1) return;
-            t.historyIndex++;
-            navigateTab(t.id, t.history[t.historyIndex], false);
-        }
-        function navReload() {
-            const t = tabs.find(t => t.id === activeTabId);
-            if (t) navigateTab(t.id, t.url, false);
-        }
+let libTab='bm',panelOpen=false;
+function goHome(){const t=cur();pop($('homeb'));if(t.url!=='quantum://home')go(t,'quantum://home');else{const i=document.querySelector('.home input');i&&i.focus()}}
+function updStar(burst){const t=cur(),b=$('star');if(!t||!b)return;const on=B.some(x=>x.url===t.url);b.textContent=on?'★':'☆';b.classList.toggle('on',on);if(burst){b.classList.remove('burst');void b.offsetWidth;b.classList.add('burst')}}
+function toggleBm(){const t=cur(),u=t.url;if(u==='quantum://home'||u.startsWith('quantum://settings'))return toast('Open a page or search to bookmark it');const i=B.findIndex(b=>b.url===u);if(i>-1){B.splice(i,1);toast('Bookmark removed')}else{B.unshift({url:u,title:t.title,t:Date.now()});toast('Bookmarked')}sv('q_bm',B);updStar(true);if(panelOpen)drawPanel()}
+function togglePanel(f){panelOpen=f??!panelOpen;document.body.classList.toggle('lib-open',panelOpen);if(panelOpen)drawPanel()}
+function drawPanel(){const l=$('lb');if(libTab==='bm')l.innerHTML=B.length?`<div class="lbn"><span>${B.length} saved</span><button class="chip" data-lclr="bm">Clear all</button></div>`+B.map((b,i)=>`<div class="li" style="--i:${Math.min(i,10)}" data-nav="${esc(b.url)}"><div><b>${esc(b.title)}</b><small>${esc(b.url.startsWith('quantum://search')?'Quantum search':b.url)}</small></div><i data-rmbm="${i}" title="Remove">✕</i></div>`).join(''):'<div class="em">No bookmarks yet.<br>Press ☆ on any page to save it here.</div>';
+ else l.innerHTML=H.length?`<div class="lbn"><span>${H.length} searches</span><button class="chip" data-lclr="hi">Clear all</button></div>`+H.slice(0,60).map((x,i)=>`<div class="li" style="--i:${Math.min(i,10)}" data-q="${esc(x.q)}"><div><b>${esc(x.q)}</b><small>${new Date(x.t).toLocaleString()}</small></div></div>`).join(''):'<div class="em">Your searches will show up here.</div>'}
+function swapLib(btn){const k=btn.dataset.lt;if(k===libTab)return;libTab=k;document.querySelectorAll('#lib [data-lt]').forEach(c=>c.classList.toggle('on',c===btn));pop(btn);const l=$('lb');l.classList.add('swo');setTimeout(()=>{drawPanel();l.classList.remove('swo','swi');void l.offsetWidth;l.classList.add('swi')},140)}
+$('lib').addEventListener('click',e=>{const d=e.target.closest('[data-rmbm]');if(d){B.splice(+d.dataset.rmbm,1);sv('q_bm',B);updStar();return drawPanel()}
+ const c=e.target.closest('[data-lclr]');if(c){if(c.dataset.lclr==='bm'){B=[];sv('q_bm',B)}else{H=[];sv('q_hist',H)}updStar();return drawPanel()}
+ const tb=e.target.closest('[data-lt]');if(tb)return swapLib(tb);
+ const el=e.target.closest('[data-nav],[data-q]');if(!el)return;const t=cur();el.dataset.q!==undefined?go(t,qurl(el.dataset.q)):go(t,el.dataset.nav);if(innerWidth<720)togglePanel(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')togglePanel(false);if(e.altKey&&e.key==='Home')goHome()});
+$('pwt').textContent=POWERED_BY;applyTheme();applyDock();try{applyBg(localStorage.getItem('q_bg')||'')}catch{}
+toggleDev(S.dev);qlog('i','Quantum started');
+setTimeout(()=>{$('boot').style.opacity=0;$('boot').style.transform='scale(1.08)';setTimeout(()=>$('boot').remove(),400);ld('q_pins',[]).forEach(p=>tabs.push({id:'t'+Math.random().toString(36).slice(2,8),url:p.url,title:p.title,h:[p.url],i:0,pin:true}));newTab()},600);
     </script>
 </body>
 </html>
