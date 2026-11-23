@@ -1574,12 +1574,11 @@
         }
 
         @media(prefers-reduced-motion:reduce) {
-            @media(prefers-reduced-motion:reduce) {
-                * {
-                    animation-duration: .01ms !important;
-                    transition-duration: .01ms !important
-                }
+            * {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important
             }
+        }
     </style>
 </head>
 <body>
@@ -1680,7 +1679,9 @@ async function search(t,q,m){const box=$('res'),n=t.url;prog(true);
   else h=res.length?res.map((r,k)=>card(r,m==='rec'&&k<1?'Top pick':m==='shop'?'Shop':'',k)).join(''):'<div class="note">No results found. Try different words.</div>';
   box.innerHTML=h}
  catch(e){if(alive()){qlog('e',e.message);box.innerHTML=`<div class="note warn"><span>Search failed: ${esc(e.message)}</span><button class="btn" data-q="${esc(q)}" data-mode="${m}">Try again</button></div>`}}
- finally{clearInterval(iv);if(m!=='map')prog(false)}}
+ finally{clearInterval(iv);if(m!=='map')prog(false)}
+
+}
 
 const SECS=['Appearance','Search & privacy','History','Account','Developer','About'];
 function settingsBody(s){let b='';
@@ -1734,7 +1735,9 @@ $('lib').addEventListener('click',e=>{const d=e.target.closest('[data-rmbm]');if
 addEventListener('keydown',e=>{if(e.key==='Escape')togglePanel(false);if(e.altKey&&e.key==='Home')goHome()});
 $('pwt').textContent=POWERED_BY;applyTheme();applyDock();try{applyBg(localStorage.getItem('q_bg')||'')}catch{}
 toggleDev(S.dev);qlog('i','Quantum started');
-setTimeout(()=>{$('boot').style.opacity=0;$('boot').style.transform='scale(1.08)';setTimeout(()=>$('boot').remove(),400);ld('q_pins',[]).forEach(p=>tabs.push({id:'t'+Math.random().toString(36).slice(2,8),url:p.url,title:p.title,h:[p.url],i:0,pin:true}));newTab()},600);
+setTimeout(() => {
+    $('boot').remove();
+}, 400);
     </script>
 </body>
 </html>
