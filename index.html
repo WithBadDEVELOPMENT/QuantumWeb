@@ -1681,7 +1681,72 @@
         const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { qlog('w', 'Storage full or blocked: ' + k) } };
         let S = Object.assign({ dark: true, dock: 'top', safe: false, loc: false, dev: false }, ld('q_set2', {})), H = ld('q_hist', []), B = ld('q_bm', []), tabs = [], active = null, LOC = null;
         const view = $('view'), stage = $('stage'), ctx = $('ctx');
+        let libTab = 'bm';
+let panelOpen = false;
 
+function togglePanel(force) {
+    panelOpen = force ?? !panelOpen;
+    document.body.classList.toggle('lib-open', panelOpen);
+
+    if (panelOpen) {
+        drawPanel();
+    }
+}
+
+function drawPanel() {
+    const list = $('lb');
+    if (!list) return;
+
+    if (libTab === 'bm') {
+        list.innerHTML = B.length
+            ? `<div class="lbn"><span>${B.length} saved</span><button class="chip" data-lclr="bm">Clear all</button></div>` +
+              B.map((item, index) => `
+                  <div class="li" style="--i:${Math.min(index, 10)}" data-nav="${esc(item.url)}">
+                      <div>
+                          <b>${esc(item.title || item.url)}</b>
+                          <small>${esc(item.url)}</small>
+                      </div>
+                      <i data-rmbm="${index}" title="Remove">✕</i>
+                  </div>
+              `).join('')
+            : '<div class="em">No bookmarks yet.</div>';
+
+        return;
+    }
+
+    list.innerHTML = H.length
+        ? `<div class="lbn"><span>${H.length} searches</span><button class="chip" data-lclr="hi">Clear all</button></div>` +
+          H.slice(0, 60).map(item => `
+              <div class="li" data-q="${esc(item.q)}">
+                  <div><b>${esc(item.q)}</b></div>
+              </div>
+          `).join('')
+        : '<div class="em">Your searches will appear here.</div>';
+}
+
+function toggleBm() {
+    const t = cur();
+    if (!t || t.url === 'quantum://home' || t.url.startsWith('quantum://settings')) {
+        return toast('Open a page before bookmarking it');
+    }
+
+    const index = B.findIndex(item => item.url === t.url);
+
+    if (index >= 0) {
+        B.splice(index, 1);
+        toast('Bookmark removed');
+    } else {
+        B.unshift({ title: t.title || t.url, url: t.url, t: Date.now() });
+        toast('Bookmarked');
+    }
+
+    sv('q_bm', B);
+    updStar(true);
+
+    if (panelOpen) {
+        drawPanel();
+    }
+}
         function qlog(t, m) { const el = document.createElement('div'); el.className = 'l-' + t; el.textContent = `[${new Date().toLocaleTimeString()}] ${m}`; const l = $('log'); l.appendChild(el); while (l.childElementCount > 250) l.firstChild.remove(); l.scrollTop = 1e9 }
         function toggleDev(f) { S.dev = f ?? !S.dev; $('dev').classList.toggle('on', S.dev); sv('q_set2', S) }
         addEventListener('error', e => qlog('e', e.message));
@@ -1837,7 +1902,7 @@
                 const res = await api(m === 'images' ? 'images' : 'search', m === 'rec' ? q + ' best recommended' : m === 'shop' ? q + ' buy price' : q);
                 if (!alive()) return; let h = '';
                 if (m === 'images') {
-                    const sens = SENS.test(q); h = `<div class="note ${sens && !S.safe ? 'warn' : ''}"><span>${sens && !S.safe ? 'This looks like a sensitive search and SafeSearch is off.' : 'SafeSearch hides explicit images.'}</span><label style="display:flex;gap:10px;align-items:center">SafeSearch ${sw('safe', S.safe)}</label></div>`;
+                    const sens = SENS.test(q); h = `<div class="note ${sens && !S.safe ? 'warn' : ''}"><span>${sens && !S.safe ? 'This looks like a sensitive search and SafeSearch is off.' : 'SafeSearch hides explicit images.'}</span><label style="display:flex;gap:10px;align-items:center">SafeSearch ${sw('safe', S.safe)}</label></div>`; 
                     h += res.length ? `<div class="grid">${res.map(r => `<div class="img" data-nav="${esc(r.img)}"><img src="${esc(r.thumb || r.img)}" alt="${esc(r.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"><span>${esc(r.title)}</span></div>`).join('')}</div>` : '<div class="note">No images found. Try different words.</div>'
                 }
                 else h = res.length ? res.map((r, k) => card(r, m === 'rec' && k < 1 ? 'Top pick' : m === 'shop' ? 'Shop' : '', k)).join('') : '<div class="note">No results found. Try different words.</div>';
