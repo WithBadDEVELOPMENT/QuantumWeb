@@ -1,5 +1,5 @@
 {
-    "name": "quantum-browser",
+    "name": "quantum",
     "productName": "QUANTUMweb",
     "version": "1.2.1",
     "main": "main.js",
@@ -14,6 +14,7 @@
         "files": [
             "main.js",
             "preload.js",
+            "webview-preload.js",
             "index.html",
             "updater.html",
             "QUANTUMFavicon.png",

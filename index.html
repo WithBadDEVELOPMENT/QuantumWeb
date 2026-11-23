@@ -1938,7 +1938,47 @@
             it.push(...navItems(t), ['Inspect element', () => { try { wv.inspectElement(Math.round(p.x), Math.round(p.y)) } catch { wv.openDevTools() } }]);
             openCtx(it, x, y)
         }
-    addEventListener('contextmenu', e => { e.preventDefault(); if (ctx.contains(e.target)) return; openCtx(hostMenu(e), e.clientX, e.clientY) });
-        </script>
-    </body>
+        addEventListener('contextmenu', e => { e.preventDefault(); if (ctx.contains(e.target)) return; openCtx(hostMenu(e), e.clientX, e.clientY) });
+
+
+function hideBoot() {
+    const boot = $('boot');
+    if (!boot) return;
+
+    boot.style.opacity = '0';
+    boot.style.pointerEvents = 'none';
+    boot.style.transform = 'scale(1.08)';
+
+    setTimeout(() => {
+        boot.remove();
+    }, 450);
+}
+
+try {
+    $('pwt').textContent = POWERED_BY;
+    applyTheme();
+    applyDock();
+
+    try {
+        applyBg(localStorage.getItem('q_bg') || '');
+    } catch { }
+
+    toggleDev(S.dev);
+    qlog('i', 'Quantum started');
+
+    ld('q_pins', []).forEach(p => {
+        newTab(p.url);
+    });
+
+    if (!tabs.length) {
+        newTab();
+    }
+} catch (error) {
+    console.error('Quantum initialization failed:', error);
+    hideBoot();
+}
+
+setTimeout(hideBoot, 2500);
+    </script>
+</body>
 </html>
