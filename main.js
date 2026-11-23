@@ -10,8 +10,8 @@ app.disableHardwareAcceleration();
 const enc = encodeURIComponent;
 const PREFERRED_PORT = 47321;
 const ALLOWED_FILES = new Set(['index.html', 'QUANTUMFavicon.png', 'QUANTUMTextIcon.png', 'QUANTUMwebFavicon.png']);
-const FALLBACK_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
-let UA = FALLBACK_UA;
+let UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+const FALLBACK_UA = UA;
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.quit();
@@ -158,6 +158,8 @@ srv.get('/api/quote', async (req, res) => {
         res.status(502).json({ error: e.message });
     }
 });
+
+// Add authentication routes here.
 
 srv.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 srv.get('/:file', (req, res, next) => {
