@@ -5,6 +5,8 @@ const path = require('path');
 const fs = require('fs');
 const cheerio = require('cheerio');
 
+app.disableHardwareAcceleration();
+
 const enc = encodeURIComponent;
 const PREFERRED_PORT = 47321;
 const ALLOWED_FILES = new Set(['index.html', 'QUANTUMFavicon.png', 'QUANTUMTextIcon.png', 'QUANTUMwebFavicon.png']);
@@ -196,6 +198,16 @@ function setupSession() {
         .replace(/\sQUANTUMweb\/[\d.]+/i, '') || FALLBACK_UA;
     ses.setUserAgent(UA);
 
+    ses.webRequest.onBeforeSendHeaders((details, callback) => {
+        const h = details.requestHeaders;
+        for (const k of Object.keys(h)) {
+            if (k.toLowerCase() === 'sec-ch-ua' && typeof h[k] === 'string') {
+                h[k] = h[k].replace(/,?\s*"Electron";v="[^"]*"/i, '').replace(/^\s*,\s*/, '');
+            }
+        }
+        callback({ requestHeaders: h });
+    });
+
     ses.setPermissionRequestHandler((wc, permission, callback) => {
         const allowed = ['media', 'fullscreen', 'clipboard-sanitized-write', 'notifications', 'geolocation'];
         callback(allowed.includes(permission));
@@ -224,9 +236,9 @@ function openMain() {
     win.setMenuBarVisibility(false);
 
     win.webContents.on('will-attach-webview', (e, webPreferences, params) => {
-        delete webPreferences.preload;
+        webPreferences.preload = path.join(__dirname, 'webview-preload.js');
         webPreferences.nodeIntegration = false;
-        webPreferences.contextIsolation = true;
+        webPreferences.contextIsolation = false;
         webPreferences.sandbox = false;
         params.useragent = UA;
         params.allowpopups = 'true';
@@ -353,6 +365,10 @@ ipcMain.on('win:maximize', e => {
     else w.maximize();
 });
 ipcMain.on('win:close', e => BrowserWindow.fromWebContents(e.sender)?.close());
+ipcMain.handle('site:clear', async () => {
+    await session.defaultSession.clearStorageData();
+    await session.defaultSession.clearCache();
+});
 
 app.on('web-contents-created', (_, contents) => {
     if (contents.getType() !== 'webview') return;
