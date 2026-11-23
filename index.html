@@ -1682,50 +1682,32 @@
         let S = Object.assign({ dark: true, dock: 'top', safe: false, loc: false, dev: false }, ld('q_set2', {})), H = ld('q_hist', []), B = ld('q_bm', []), tabs = [], active = null, LOC = null;
         const view = $('view'), stage = $('stage'), ctx = $('ctx');
         let libTab = 'bm';
-let panelOpen = false;
 
-function togglePanel(force) {
-    panelOpen = force ?? !panelOpen;
-    document.body.classList.toggle('lib-open', panelOpen);
+function updStar() {
+    const star = $('star');
+    const t = cur();
 
-    if (panelOpen) {
-        drawPanel();
-    }
+    if (!star) return;
+
+    const bookmarked = !!t && B.some(item => item.url === t.url);
+    star.textContent = bookmarked ? '★' : '☆';
+    star.classList.toggle('on', bookmarked);
 }
 
-function drawPanel() {
-    const list = $('lb');
-    if (!list) return;
+function goHome() {
+    const t = cur();
 
-    if (libTab === 'bm') {
-        list.innerHTML = B.length
-            ? `<div class="lbn"><span>${B.length} saved</span><button class="chip" data-lclr="bm">Clear all</button></div>` +
-              B.map((item, index) => `
-                  <div class="li" style="--i:${Math.min(index, 10)}" data-nav="${esc(item.url)}">
-                      <div>
-                          <b>${esc(item.title || item.url)}</b>
-                          <small>${esc(item.url)}</small>
-                      </div>
-                      <i data-rmbm="${index}" title="Remove">✕</i>
-                  </div>
-              `).join('')
-            : '<div class="em">No bookmarks yet.</div>';
-
+    if (!t) {
+        newTab();
         return;
     }
 
-    list.innerHTML = H.length
-        ? `<div class="lbn"><span>${H.length} searches</span><button class="chip" data-lclr="hi">Clear all</button></div>` +
-          H.slice(0, 60).map(item => `
-              <div class="li" data-q="${esc(item.q)}">
-                  <div><b>${esc(item.q)}</b></div>
-              </div>
-          `).join('')
-        : '<div class="em">Your searches will appear here.</div>';
+    go(t, 'quantum://home');
 }
 
 function toggleBm() {
     const t = cur();
+
     if (!t || t.url === 'quantum://home' || t.url.startsWith('quantum://settings')) {
         return toast('Open a page before bookmarking it');
     }
@@ -1736,17 +1718,34 @@ function toggleBm() {
         B.splice(index, 1);
         toast('Bookmark removed');
     } else {
-        B.unshift({ title: t.title || t.url, url: t.url, t: Date.now() });
+        B.unshift({
+            title: t.title || t.url,
+            url: t.url,
+            t: Date.now()
+        });
         toast('Bookmarked');
     }
 
     sv('q_bm', B);
-    updStar(true);
+    updStar();
+}
+
+let panelOpen = false;
+
+function togglePanel(force) {
+    panelOpen = force ?? !panelOpen;
+    document.body.classList.toggle('lib-open', panelOpen);
 
     if (panelOpen) {
-        drawPanel();
+        const panel = $('lb');
+        if (panel) {
+            panel.innerHTML = B.length
+                ? B.map(item => `<div class="li" data-nav="${esc(item.url)}"><b>${esc(item.title || item.url)}</b></div>`).join('')
+                : '<div class="em">No bookmarks yet.</div>';
+        }
     }
 }
+
         function qlog(t, m) { const el = document.createElement('div'); el.className = 'l-' + t; el.textContent = `[${new Date().toLocaleTimeString()}] ${m}`; const l = $('log'); l.appendChild(el); while (l.childElementCount > 250) l.firstChild.remove(); l.scrollTop = 1e9 }
         function toggleDev(f) { S.dev = f ?? !S.dev; $('dev').classList.toggle('on', S.dev); sv('q_set2', S) }
         addEventListener('error', e => qlog('e', e.message));
@@ -1942,108 +1941,99 @@ function toggleBm() {
         function applyTheme() { document.body.classList.toggle('dark', S.dark) }
         function applyBg(d) { bgi.style.backgroundImage = d ? `url(${d})` : '' }
         function setBg(f) { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), s = Math.min(1, 1600 / im.width); c.width = im.width * s; c.height = im.height * s; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const d = c.toDataURL('image/jpeg', .8); try { localStorage.setItem('q_bg', d) } catch { qlog('w', 'Background too large to save') } applyBg(d); URL.revokeObjectURL(im.src) }; im.src = URL.createObjectURL(f) }
-        async function auth(kind) { if (!ACCOUNTS_ENABLED) return qlog('w', 'Accounts are locked'); try { const r = await fetch('/api/auth/' + kind, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('em').value, password: $('pw2').value }) }); qlog(r.ok ? 'ok' : 'e', 'auth ' + kind + ': ' + r.status) } catch (e) { qlog('e', e.message) } }
+        async function auth(kind) {
+            const email = document.querySelector('#em')?.value.trim();
+            const password = document.querySelector('#pw2')?.value;
 
-        function applyDock() { document.body.dataset.dock = innerWidth < 720 && /left|right/.test(S.dock) ? 'top' : S.dock }
-        function setDock(d) { S.dock = d; sv('q_set2', S); document.body.classList.add('dk'); applyDock(); setTimeout(() => document.body.classList.remove('dk'), 350) }
-        addEventListener('resize', applyDock);
-        let tt; function toast(m) { const e = $('toast'); e.textContent = m; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2200) }
-        function winAct(a) {
-            const W = window.quantumWindow; if (W && W[a]) return W[a]();
-            if (a === 'maximize') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => toast('Fullscreen was blocked')) }
-            else if (a === 'minimize') toast('Minimize works in the desktop app');
-            else window.close()
+            if (!email || !password) {
+                qlog('w', 'Email and password are required');
+                return;
+            }
+
+            const endpoint = kind === 'signup'
+                ? `${window.QUANTUM_SUPABASE.url}/auth/v1/signup`
+                : `${window.QUANTUM_SUPABASE.url}/auth/v1/token?grant_type=password`;
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        apikey: window.QUANTUM_SUPABASE.key,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error_description || data.msg || data.message || 'Authentication failed');
+                }
+
+                localStorage.setItem('q_auth', JSON.stringify({
+                    email,
+                    access_token: data.access_token,
+                    refresh_token: data.refresh_token
+                }));
+
+                qlog('ok', kind === 'signup' ? 'Account created' : 'Signed in');
+                closeAccountPrompt();
+                newTab();
+            } catch (error) {
+                qlog('e', error.message);
+            }
         }
-        if (window.quantumWindow && window.quantumWindow.onState) window.quantumWindow.onState(m => { const b = $('maxb'); if (b) b.textContent = m ? '❐' : '▢' });
-        document.addEventListener('fullscreenchange', () => { const b = $('maxb'); if (b) b.textContent = document.fullscreenElement ? '❐' : '▢' });
 
-        const trunc = s => s.length > 26 ? s.slice(0, 25) + '…' : s;
-        const copyText = s => navigator.clipboard.writeText(s).then(() => toast('Copied'), () => toast('Copy failed'));
-        function saveImage(u) {
-            const W = window.quantumWindow; if (W && W.download) { W.download(u); return toast('Download started') }
-            const name = (u.split('?')[0].split('/').pop() || 'image').slice(-80);
-            fetch(u).then(r => r.blob()).then(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Image saved') }).catch(() => { newTab(u); toast('Couldn’t download directly, opened the image instead') })
+        function hideBoot() {
+            const boot = $('boot');
+
+            if (!boot) return;
+
+            boot.style.opacity = '0';
+            boot.style.pointerEvents = 'none';
+
+            setTimeout(() => {
+                boot.remove();
+            }, 350);
         }
-        let ctxItems = [];
-        function closeCtx() { ctx.classList.remove('on') }
-        function openCtx(items, x, y) {
-            const out = []; items.forEach(a => { if (a === '-' && (!out.length || out[out.length - 1] === '-')) return; out.push(a) }); if (out[out.length - 1] === '-') out.pop(); if (!out.length) return;
-            ctxItems = out;
-            ctx.innerHTML = out.map((a, i) => a === '-' ? '<hr>' : `<button data-i="${i}"${a[2] && a[2].off ? ' disabled' : ''}${a[2] && a[2].bad ? ' class="bad"' : ''}>${esc(a[0])}</button>`).join('');
-            ctx.classList.remove('on'); void ctx.offsetWidth; ctx.classList.add('on');
-            const w = ctx.offsetWidth, h = ctx.offsetHeight, fx = x > innerWidth - w - 6, fy = y > innerHeight - h - 6;
-            ctx.style.left = Math.max(6, Math.min(x, innerWidth - w - 6)) + 'px'; ctx.style.top = Math.max(6, Math.min(y, innerHeight - h - 6)) + 'px';
-            ctx.style.transformOrigin = (fx ? 'right ' : 'left ') + (fy ? 'bottom' : 'top')
+
+        function startQuantum() {
+            try {
+                $('pwt').textContent = POWERED_BY;
+                applyTheme();
+                applyDock();
+
+                try {
+                    applyBg(localStorage.getItem('q_bg') || '');
+                } catch { }
+
+                toggleDev(S.dev);
+                qlog('i', 'Quantum started');
+
+                const pinned = ld('q_pins', []);
+
+                pinned.forEach(item => {
+                    if (item && item.url) {
+                        newTab(item.url);
+                    }
+                });
+
+                if (!tabs.length) {
+                    newTab();
+                }
+            } catch (error) {
+                console.error('Quantum initialization failed:', error);
+                hideBoot();
+            }
         }
-        ctx.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b || b.disabled) return; const a = ctxItems[+b.dataset.i]; closeCtx(); a[1]() });
-        ctx.addEventListener('mousedown', e => e.preventDefault());
-        ctx.addEventListener('contextmenu', e => e.preventDefault());
-        addEventListener('pointerdown', e => { if (!ctx.contains(e.target)) closeCtx() }, true);
-        addEventListener('blur', closeCtx); addEventListener('resize', closeCtx); addEventListener('wheel', closeCtx, { passive: true });
-        function navItems(t) {
-            const w = pwv(t); let cb = t.i > 0, cf = t.i < t.h.length - 1; if (w) { try { cb = cb || w.canGoBack(); cf = cf || w.canGoForward() } catch { } }
-            return [['Back', () => nav(-1), { off: !cb }], ['Forward', () => nav(1), { off: !cf }], ['Reload', () => nav(0)], '-', [B.some(x => x.url === t.url) ? 'Remove bookmark' : 'Bookmark this page', toggleBm], ['StartPage', goHome], '-', ['Developer console', () => toggleDev()]]
+
+        if (!window.QUANTUM_SUPABASE) {
+            qlog('e', 'Supabase configuration is missing');
+            return;
         }
-        function hostMenu(e) {
-            const t = cur(), el = e.target, it = [], inp = el.closest('input:not([type=checkbox]):not([type=file]),textarea');
-            if (inp) { const has = inp.selectionStart !== inp.selectionEnd; return [['Cut', () => document.execCommand('cut'), { off: !has }], ['Copy', () => document.execCommand('copy'), { off: !has }], ['Paste', () => navigator.clipboard.readText().then(x => document.execCommand('insertText', false, x)).catch(() => document.execCommand('paste'))], ['Select all', () => inp.select()]] }
-            const sel = String(getSelection()).trim();
-            if (sel) it.push(['Copy', () => document.execCommand('copy')], ['Search “' + trunc(sel) + '”', () => newTab(qurl(sel))], '-');
-            const im = el.closest('.img'), lk = el.closest('[data-nav]');
-            if (im) it.push(['Open image in new tab', () => newTab(im.dataset.nav)], ['Save image as…', () => saveImage(im.dataset.nav)], ['Copy image address', () => copyText(im.dataset.nav)], '-');
-            else if (lk) it.push(['Open in new tab', () => newTab(lk.dataset.nav)], ['Copy link address', () => copyText(lk.dataset.nav)], '-');
-            return it.concat(navItems(t))
-        }
-        function webMenu(t, wv, p, x, y) {
-            if (t.id !== active) return; const it = [];
-            if (p.edit) it.push(['Cut', () => wv.cut(), { off: !p.sel }], ['Copy', () => wv.copy(), { off: !p.sel }], ['Paste', () => wv.paste()], ['Select all', () => wv.selectAll()], '-');
-            else if (p.sel) it.push(['Copy', () => wv.copy()], ['Search “' + trunc(p.sel) + '”', () => newTab(qurl(p.sel))], '-');
-            if (p.link) it.push(['Open link in new tab', () => newTab(p.link)], ['Copy link address', () => copyText(p.link)], '-');
-            if (p.img) it.push(['Open image in new tab', () => newTab(p.img)], ['Save image as…', () => saveImage(p.img)], ['Copy image address', () => copyText(p.img)], '-');
-            it.push(...navItems(t), ['Inspect element', () => { try { wv.inspectElement(Math.round(p.x), Math.round(p.y)) } catch { wv.openDevTools() } }]);
-            openCtx(it, x, y)
-        }
-        addEventListener('contextmenu', e => { e.preventDefault(); if (ctx.contains(e.target)) return; openCtx(hostMenu(e), e.clientX, e.clientY) });
 
-
-function hideBoot() {
-    const boot = $('boot');
-    if (!boot) return;
-
-    boot.style.opacity = '0';
-    boot.style.pointerEvents = 'none';
-    boot.style.transform = 'scale(1.08)';
-
-    setTimeout(() => {
-        boot.remove();
-    }, 450);
-}
-
-try {
-    $('pwt').textContent = POWERED_BY;
-    applyTheme();
-    applyDock();
-
-    try {
-        applyBg(localStorage.getItem('q_bg') || '');
-    } catch { }
-
-    toggleDev(S.dev);
-    qlog('i', 'Quantum started');
-
-    ld('q_pins', []).forEach(p => {
-        newTab(p.url);
-    });
-
-    if (!tabs.length) {
-        newTab();
-    }
-} catch (error) {
-    console.error('Quantum initialization failed:', error);
-    hideBoot();
-}
-
-setTimeout(hideBoot, 2500);
+        startQuantum();
+        setTimeout(hideBoot, 2500);
     </script>
 </body>
 </html>
