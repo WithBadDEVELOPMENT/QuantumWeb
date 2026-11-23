@@ -396,3 +396,7 @@ app.on('ready', () => {
         }
     });
 });
+
+node --check main.js
+node --check preload.js
+npm start

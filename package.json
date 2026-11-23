@@ -17,21 +17,22 @@
             "index.html",
             "updater.html",
             "QUANTUMFavicon.png",
+            "QUANTUMFavicon.ico",
             "QUANTUMTextIcon.png",
             "QUANTUMwebFavicon.png",
             "package.json"
         ],
         "win": {
             "target": "nsis",
-            "icon": "QUANTUMFavicon.png"
+            "icon": "QUANTUMFavicon.ico"
         },
         "nsis": {
             "oneClick": true,
             "perMachine": false,
             "createDesktopShortcut": true,
             "artifactName": "QUANTUMweb-Installer.exe",
-            "installerIcon": "QUANTUMFavicon.png",
-            "uninstallerIcon": "QUANTUMFavicon.png",
+            "installerIcon": "QUANTUMFavicon.ico",
+            "uninstallerIcon": "QUANTUMFavicon.ico",
             "differentialPackage": false
         },
         "publish": [
