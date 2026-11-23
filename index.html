@@ -1705,9 +1705,7 @@ $('view').addEventListener('change',e=>{const k=e.target.dataset.set;if(!k)retur
 function applyTheme(){document.body.classList.toggle('dark',S.dark)}
 function applyBg(d){$('bg').style.backgroundImage=d?`url(${d})`:''}
 function setBg(f){const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,1600/im.width);c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.8);try{localStorage.setItem('q_bg',d)}catch{qlog('w','Background too large to save')}applyBg(d);URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)}
-async function auth(kind){if(!ACCOUNTS_ENABLED)return qlog('w','Accounts are locked');try{const r=await fetch('/api/auth/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value,password:$('pw2').value})});qlog(r.ok?'ok':'e','auth '+kind+': '+r.status)}catch(e){qlog('e',e.message)}
-
-
+async function auth(kind){if(!ACCOUNTS_ENABLED)return qlog('w','Accounts are locked');try{const r=await fetch('/api/auth/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value,password:$('pw2').value})});qlog(r.ok?'ok':'e','auth '+kind+': '+r.status)}catch(e){qlog('e',e.message)}}
 
 function applyDock(){document.body.dataset.dock=innerWidth<720&&/left|right/.test(S.dock)?'top':S.dock}
 function setDock(d){S.dock=d;sv('q_set2',S);document.body.classList.add('dk');applyDock();setTimeout(()=>document.body.classList.remove('dk'),500)}
@@ -1734,10 +1732,14 @@ $('lib').addEventListener('click',e=>{const d=e.target.closest('[data-rmbm]');if
  const el=e.target.closest('[data-nav],[data-q]');if(!el)return;const t=cur();el.dataset.q!==undefined?go(t,qurl(el.dataset.q)):go(t,el.dataset.nav);if(innerWidth<720)togglePanel(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape')togglePanel(false);if(e.altKey&&e.key==='Home')goHome()});
 $('pwt').textContent=POWERED_BY;applyTheme();applyDock();try{applyBg(localStorage.getItem('q_bg')||'')}catch{}
-toggleDev(S.dev);qlog('i','Quantum started');
-setTimeout(() => {
-    $('boot').remove();
-}, 400);
+toggleDev(S.dev);
+try{
+  // restore pinned tabs from last session
+  ld('q_pins',[]).forEach(p=>tabs.push({id:'t'+Math.random().toString(36).slice(2,8),url:p.url,title:p.title,h:[p.url],i:0,pin:true}));
+  newTab();
+  qlog('i','Quantum started');
+}catch(e){qlog('e','Startup failed: '+e.message)}
+setTimeout(()=>{const b=$('boot');if(b){b.style.opacity=0;setTimeout(()=>b.remove(),450)}},400);
     </script>
 </body>
 </html>
