@@ -53,6 +53,6 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 
 ## Contact
 
-For any inquiries or support, please reach out to the project maintainers at [support@quantumweb.com](mailto:support@quantumweb.com).
+For any inquiries or support, please reach out to the project maintainers at [support@quantumweb.com](mailto:support@quantumweb.com). - NOT YET SET UP reach out to: [wbs.12aaron1221@gmail.com](mailto:wbs.12aaron1221@gmail.com)
 
 In this revised version, the new content has been seamlessly integrated into the existing structure of the README, ensuring clarity and coherence throughout the document.
