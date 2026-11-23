@@ -1669,10 +1669,11 @@
         <section id="dev"><header><b>DevTools · Console</b><span><button onclick="$('log').innerHTML=''" style="color:#fff">Clear</button> <button onclick="toggleDev()" style="color:#fff">✕</button></span></header><div id="log"></div></section>
     </main>
     <div id="ctx" role="menu"></div>
+    <script src="supabase-config.js"></script>
     <script>
         const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        const POWERED_BY = 'Google';
-        const ACCOUNTS_ENABLED = false;
+        const POWERED_BY = 'QUANTUM Index';
+        const ACCOUNTS_ENABLED = true;
         const SENS = /\b(porn\w*|nsfw|nude\w*|sex\w*|xxx|gore|nsfl|explicit|hentai|erotic\w*)\b/i;
         const CAP = /captcha|unusual traffic|verify you are (a )?human|not a robot|are you a robot|security check|max challenge attempts/i;
         const DEF = [['Wikipedia', 'https://en.wikipedia.org'], ['GitHub', 'https://github.com'], ['Reddit', 'https://reddit.com'], ['YouTube', 'https://youtube.com']];
@@ -1937,33 +1938,7 @@
             it.push(...navItems(t), ['Inspect element', () => { try { wv.inspectElement(Math.round(p.x), Math.round(p.y)) } catch { wv.openDevTools() } }]);
             openCtx(it, x, y)
         }
-        addEventListener('contextmenu', e => { e.preventDefault(); if (ctx.contains(e.target)) return; openCtx(hostMenu(e), e.clientX, e.clientY) });
-
-        let libTab = 'bm', panelOpen = false;
-        function goHome() { const t = cur(); pop($('homeb')); if (t.url !== 'quantum://home') go(t, 'quantum://home'); else { const i = t.el.querySelector('.home input'); i && i.focus() } }
-        function updStar(burst) { const t = cur(), b = $('star'); if (!t || !b) return; const on = B.some(x => x.url === t.url); b.textContent = on ? '★' : '☆'; b.classList.toggle('on', on); if (burst) { b.classList.remove('burst'); void b.offsetWidth; b.classList.add('burst') } }
-        function toggleBm() { const t = cur(), u = t.url; if (u === 'quantum://home' || u.startsWith('quantum://settings')) return toast('Open a page or search to bookmark it'); const i = B.findIndex(b => b.url === u); if (i > -1) { B.splice(i, 1); toast('Bookmark removed') } else { B.unshift({ url: u, title: t.title, t: Date.now() }); toast('Bookmarked') } sv('q_bm', B); updStar(true); if (panelOpen) drawPanel() }
-        function togglePanel(f) { panelOpen = f ?? !panelOpen; document.body.classList.toggle('lib-open', panelOpen); if (panelOpen) drawPanel() }
-        function drawPanel() {
-            const l = $('lb'); if (libTab === 'bm') l.innerHTML = B.length ? `<div class="lbn"><span>${B.length} saved</span><button class="chip" data-lclr="bm">Clear all</button></div>` + B.map((b, i) => `<div class="li" style="--i:${Math.min(i, 10)}" data-nav="${esc(b.url)}"><div><b>${esc(b.title)}</b><small>${esc(b.url.startsWith('quantum://search') ? 'Quantum search' : b.url)}</small></div><i data-rmbm="${i}" title="Remove">✕</i></div>`).join('') : '<div class="em">No bookmarks yet.<br>Press ☆ on any page to save it here.</div>';
-            else l.innerHTML = H.length ? `<div class="lbn"><span>${H.length} searches</span><button class="chip" data-lclr="hi">Clear all</button></div>` + H.slice(0, 60).map((x, i) => `<div class="li" style="--i:${Math.min(i, 10)}" data-q="${esc(x.q)}"><div><b>${esc(x.q)}</b><small>${new Date(x.t).toLocaleString()}</small></div></div>`).join('') : '<div class="em">Your searches will show up here.</div>'
-        }
-        function swapLib(btn) { const k = btn.dataset.lt; if (k === libTab) return; libTab = k; document.querySelectorAll('#lib [data-lt]').forEach(c => c.classList.toggle('on', c === btn)); pop(btn); const l = $('lb'); l.classList.add('swo'); setTimeout(() => { drawPanel(); l.classList.remove('swo', 'swi'); void l.offsetWidth; l.classList.add('swi') }, 120) }
-        $('lib').addEventListener('click', e => {
-            const d = e.target.closest('[data-rmbm]'); if (d) { B.splice(+d.dataset.rmbm, 1); sv('q_bm', B); updStar(); return drawPanel() }
-            const c = e.target.closest('[data-lclr]'); if (c) { if (c.dataset.lclr === 'bm') { B = []; sv('q_bm', B) } else { H = []; sv('q_hist', H) } updStar(); return drawPanel() }
-            const tb = e.target.closest('[data-lt]'); if (tb) return swapLib(tb);
-            const el = e.target.closest('[data-nav],[data-q]'); if (!el) return; const t = cur(); el.dataset.q !== undefined ? go(t, qurl(el.dataset.q)) : go(t, el.dataset.nav); if (innerWidth < 720) togglePanel(false)
-        });
-        addEventListener('keydown', e => { if (e.key === 'Escape') { togglePanel(false); closeCtx() } if (e.altKey && e.key === 'Home') goHome() });
-        $('pwt').textContent = POWERED_BY; applyTheme(); applyDock(); try { applyBg(localStorage.getItem('q_bg') || '') } catch { }
-        toggleDev(S.dev);
-        try {
-            ld('q_pins', []).forEach(p => tabs.push({ id: 't' + Math.random().toString(36).slice(2, 8), url: p.url, title: p.title, h: [p.url], i: 0, pin: true }));
-            newTab();
-            qlog('i', 'Quantum started');
-        } catch (e) { qlog('e', 'Startup failed: ' + e.message) }
-        setTimeout(() => { const b = $('boot'); if (b) { b.style.opacity = 0; setTimeout(() => b.remove(), 300) } }, 250);
-    </script>
-</body>
+    addEventListener('contextmenu', e => { e.preventDefault(); if (ctx.contains(e.target)) return; openCtx(hostMenu(e), e.clientX, e.clientY) });
+        </script>
+    </body>
 </html>
