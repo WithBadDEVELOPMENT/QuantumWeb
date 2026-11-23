@@ -7,27 +7,30 @@
     <link rel="icon" href="QUANTUMwebFavicon.png">
     <style>
         :root {
-            --bg: #f7f2ff;
+            --bg: #f1f5f9;
             --surf: #fff;
-            --surf2: #f0e8fb;
+            --surf2: rgba(147,51,234,.07);
             --acc: #9333ea;
-            --acc2: #c026d3;
-            --tx: #20123a;
-            --mu: #6e6388;
-            --bd: #e4d9f4;
-            --sh: 0 1px 2px rgba(60,20,100,.06),0 8px 24px rgba(60,20,100,.08);
-            --ease: cubic-bezier(.2,.8,.2,1)
+            --acc2: #7c3aed;
+            --tx: #0f172a;
+            --mu: #64748b;
+            --bd: rgba(0,0,0,.08);
+            --glow: rgba(147,51,234,.25);
+            --sh: 0 8px 30px rgba(147,51,234,.15);
+            --ease: cubic-bezier(.2,.8,.2,1);
+            --spring: cubic-bezier(.34,1.56,.64,1)
         }
 
         .dark {
-            --bg: #0f0a17;
-            --surf: #181120;
-            --surf2: #211830;
+            --bg: #050507;
+            --surf: #0d0d12;
+            --surf2: rgba(168,85,247,.1);
             --acc: #a855f7;
-            --tx: #f4eefc;
-            --mu: #a597bd;
-            --bd: #302545;
-            --sh: 0 1px 2px #0008,0 8px 24px #0006
+            --tx: #f8fafc;
+            --mu: #94a3b8;
+            --bd: rgba(255,255,255,.08);
+            --glow: rgba(168,85,247,.45);
+            --sh: 0 8px 30px rgba(168,85,247,.2)
         }
 
         * {
@@ -43,7 +46,7 @@
         body {
             background: var(--bg);
             color: var(--tx);
-            font: 15px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif;
+            font: 15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
             display: flex;
             flex-direction: column;
             height: 100dvh;
@@ -51,7 +54,7 @@
             padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom)
         }
 
-        button, input {
+        button, input, select {
             font: inherit;
             color: inherit
         }
@@ -70,11 +73,29 @@
         #boot {
             position: fixed;
             inset: 0;
-            background: var(--bg);
-            display: grid;
-            place-items: center;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            align-items: center;
+            justify-content: center;
+            background: #030305;
+            color: #94a3b8;
+            font-size: 12px;
+            letter-spacing: .5px;
             z-index: 99;
             transition: opacity .3s
+        }
+
+            #boot img {
+                width: 96px;
+                filter: drop-shadow(0 0 28px var(--glow));
+                animation: pop .6s ease-in-out infinite alternate
+            }
+
+        @keyframes pop {
+            to {
+                transform: scale(1.08)
+            }
         }
 
         header {
@@ -85,8 +106,8 @@
 
         #tabs {
             display: flex;
-            gap: 4px;
-            padding: 6px 8px 0;
+            gap: 6px;
+            padding: 8px 8px 0;
             overflow-x: auto;
             scrollbar-width: none;
             background: var(--bg)
@@ -96,60 +117,110 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            min-width: 120px;
-            max-width: 200px;
+            min-width: 150px;
+            max-width: 210px;
             flex: 0 1 200px;
-            padding: 8px 10px;
+            padding: 9px 14px;
             border-radius: 10px 10px 0 0;
             color: var(--mu);
             font-size: 13px;
-            cursor: pointer
+            cursor: grab;
+            background: var(--surf);
+            border: 1px solid var(--bd);
+            border-bottom: 0
         }
 
             .tab.on {
-                background: var(--surf);
                 color: var(--tx);
-                box-shadow: inset 0 2px 0 var(--acc)
+                box-shadow: 0 -4px 16px var(--glow);
+                border-top: 2px solid var(--acc)
             }
 
-            .tab img {
-                width: 14px;
-                height: 14px
+            .tab.new {
+                animation: tin .28s var(--spring)
             }
 
-            .tab b {
-                flex: 1;
-                font-weight: 500;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap
+        @keyframes tin {
+            from {
+                opacity: 0;
+                transform: translateY(6px) scale(.96)
+            }
+        }
+
+        .tab.out {
+            animation: tout .14s var(--ease) forwards
+        }
+
+        @keyframes tout {
+            to {
+                opacity: 0;
+                transform: scale(.9)
+            }
+        }
+
+        .tab img {
+            width: 14px;
+            height: 14px
+        }
+
+        .tab b {
+            flex: 1;
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .tab i {
+            font-style: normal;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 10px
+        }
+
+            .tab i:hover {
+                background: var(--surf2)
             }
 
-            .tab i {
-                font-style: normal;
-                width: 18px;
-                height: 18px;
-                border-radius: 50%;
-                display: grid;
-                place-items: center;
-                font-size: 10px
+        .tab.pinned {
+            min-width: 0;
+            flex: 0 0 46px;
+            padding: 9px 0;
+            justify-content: center;
+            box-shadow: inset 0 -2px 0 var(--acc)
+        }
+
+            .tab.pinned.on {
+                box-shadow: 0 -4px 16px var(--glow),inset 0 -2px 0 var(--acc)
             }
 
-                .tab i:hover {
-                    background: var(--surf2)
-                }
+            .tab.pinned b, .tab.pinned i {
+                display: none
+            }
+
+        .pb {
+            opacity: 0;
+            transition: opacity .15s
+        }
+
+        .tab:hover .pb, .tab.on .pb {
+            opacity: .85
+        }
 
         .bar {
             display: flex;
             gap: 6px;
             align-items: center;
-            padding: 8px 10px
+            padding: 10px 14px
         }
 
         .ib {
             width: 36px;
             height: 36px;
-            border-radius: 10px;
+            border-radius: 8px;
             display: grid;
             place-items: center;
             flex: none;
@@ -157,7 +228,7 @@
         }
 
             .ib:hover {
-                background: var(--surf2)
+                background: var(--bg)
             }
 
             .ib:active {
@@ -172,14 +243,14 @@
             gap: 8px;
             background: var(--bg);
             border: 1px solid var(--bd);
-            border-radius: 999px;
+            border-radius: 10px;
             padding: 0 14px;
             transition: border-color .15s,box-shadow .15s
         }
 
             .omni:focus-within {
                 border-color: var(--acc);
-                box-shadow: 0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)
+                box-shadow: 0 0 0 3px var(--glow)
             }
 
             .omni img {
@@ -206,13 +277,68 @@
         #bg {
             position: absolute;
             inset: 0;
-            background: linear-gradient(160deg,var(--bg),var(--surf2)) center/cover;
+            background: radial-gradient(circle at center,var(--surf) 0%,var(--bg) 70%) center/cover;
+            overflow: hidden;
             transition: filter .35s var(--ease),transform .35s var(--ease)
         }
 
         .blur #bg {
             filter: blur(18px);
             transform: scale(1.1)
+        }
+
+        #bgi {
+            position: absolute;
+            inset: -30px;
+            background: center/cover no-repeat;
+            will-change: transform
+        }
+
+        #bgo {
+            position: absolute;
+            inset: 0;
+            will-change: transform;
+            pointer-events: none
+        }
+
+            #bgo:before, #bgo:after {
+                content: "";
+                position: absolute;
+                width: 55vmax;
+                height: 55vmax;
+                border-radius: 50%;
+                pointer-events: none;
+                will-change: transform;
+                animation: drift 22s ease-in-out infinite alternate
+            }
+
+            #bgo:before {
+                left: -15vmax;
+                top: -20vmax;
+                background: radial-gradient(circle,var(--glow),transparent 65%)
+            }
+
+            #bgo:after {
+                right: -20vmax;
+                bottom: -25vmax;
+                background: radial-gradient(circle,rgba(217,70,239,.16),transparent 65%);
+                animation-duration: 29s;
+                animation-direction: alternate-reverse
+            }
+
+        @keyframes drift {
+            to {
+                transform: translate3d(12vmax,8vmax,0) scale(1.12)
+            }
+        }
+
+        .blur #bgo:before, .blur #bgo:after {
+            animation-play-state: paused;
+            opacity: .5
+        }
+
+        body.idle #bgo:before, body.idle #bgo:after, body.idle .home .word {
+            animation-play-state: paused
         }
 
         #prog {
@@ -283,27 +409,43 @@
         .home {
             max-width: 640px;
             margin: 0 auto;
-            padding-top: 10vh;
+            padding-top: 15vh;
             text-align: center;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 22px
+            gap: 14px
         }
 
             .home .word {
                 width: min(420px,80vw);
-                filter: drop-shadow(0 4px 18px rgba(147,51,234,.25))
+                filter: drop-shadow(0 0 26px var(--glow));
+                animation: flt 6s ease-in-out infinite alternate
             }
 
+        @keyframes flt {
+            to {
+                transform: translateY(-8px)
+            }
+        }
+
+        .sub {
+            color: var(--mu);
+            font-size: 14px;
+            letter-spacing: 1.5px;
+            margin-bottom: 16px
+        }
+
         .sb {
+            position: relative;
             width: 100%;
             display: flex;
             background: var(--surf);
             border: 1px solid var(--bd);
-            border-radius: 999px;
+            border-radius: 30px;
             box-shadow: var(--sh);
-            padding: 4px 4px 4px 20px
+            padding: 5px 5px 5px 22px;
+            transition: transform .2s var(--ease),border-color .15s
         }
 
             .sb input {
@@ -315,12 +457,40 @@
                 font-size: 16px
             }
 
+            .sb:focus-within {
+                transform: translateY(-2px);
+                border-color: var(--acc)
+            }
+
+            .sb:after {
+                content: "";
+                position: absolute;
+                inset: -1px;
+                border-radius: inherit;
+                box-shadow: 0 0 0 3px var(--glow),0 0 30px var(--glow);
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity .2s
+            }
+
+            .sb:focus-within:after {
+                opacity: 1;
+                animation: gp 1.8s ease-in-out infinite alternate
+            }
+
+        @keyframes gp {
+            to {
+                opacity: .45
+            }
+        }
+
         .go {
             background: var(--acc);
             color: #fff;
             border-radius: 999px;
             padding: 10px 20px;
-            font-weight: 600
+            font-weight: 600;
+            box-shadow: 0 0 18px var(--glow)
         }
 
         .quick {
@@ -333,8 +503,8 @@
         .chip {
             background: var(--surf);
             border: 1px solid var(--bd);
-            border-radius: 999px;
-            padding: 7px 14px;
+            border-radius: 20px;
+            padding: 8px 18px;
             font-size: 13px;
             color: var(--mu);
             transition: color .15s,background-color .15s,border-color .15s,transform .15s var(--ease),box-shadow .15s
@@ -346,6 +516,35 @@
                 border-color: var(--acc);
                 transform: translateY(-2px)
             }
+
+            .chip.on {
+                box-shadow: 0 0 20px var(--glow)
+            }
+
+            .chip:hover {
+                box-shadow: 0 0 14px var(--glow)
+            }
+
+            .chip.pop {
+                animation: cpop .4s var(--spring)
+            }
+
+        @keyframes cpop {
+            40% {
+                transform: scale(.86);
+                box-shadow: 0 0 0 6px var(--glow)
+            }
+        }
+
+        .ib.pop {
+            animation: hb .4s var(--spring)
+        }
+
+        @keyframes hb {
+            40% {
+                transform: scale(1.35) translateY(-3px)
+            }
+        }
 
         .quote {
             background: var(--surf);
@@ -404,39 +603,60 @@
             }
 
         .card {
+            position: relative;
             display: block;
             background: var(--surf);
             border: 1px solid var(--bd);
             border-radius: 14px;
-            padding: 16px 18px;
+            padding: 20px 24px;
             margin-bottom: 12px;
             cursor: pointer;
             content-visibility: auto;
             contain-intrinsic-size: auto 110px;
-            transition: transform .2s var(--ease),box-shadow .2s,border-color .15s
+            transition: transform .2s var(--ease),box-shadow .2s,border-color .15s;
+            animation: rise .3s var(--ease) backwards;
+            animation-delay: calc(var(--i,0)*30ms)
         }
 
             .card:hover {
-                transform: translateY(-2px);
+                transform: translateY(-3px);
+                background: var(--surf2);
                 box-shadow: var(--sh);
                 border-color: var(--acc)
+            }
+
+            .card:before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(110deg,transparent 30%,var(--glow) 50%,transparent 70%);
+                opacity: .4;
+                transform: translateX(-120%);
+                transition: transform .6s var(--ease);
+                pointer-events: none
+            }
+
+            .card:hover:before {
+                transform: translateX(120%)
             }
 
             .card u {
                 text-decoration: none;
                 font-size: 12px;
                 color: var(--acc);
-                word-break: break-all
+                word-break: break-all;
+                font-weight: 500
             }
 
             .card h3 {
                 font-size: 17px;
-                margin: 2px 0
+                margin: 2px 0;
+                font-weight: 600
             }
 
             .card p {
                 color: var(--mu);
-                font-size: 14px
+                font-size: 13.5px
             }
 
         .tag {
@@ -465,6 +685,12 @@
             contain-intrinsic-size: auto 190px;
             transition: transform .2s var(--ease),border-color .15s,box-shadow .2s
         }
+
+            .img:hover {
+                transform: translateY(-4px);
+                border-color: var(--acc);
+                box-shadow: 0 10px 25px var(--glow)
+            }
 
             .img img {
                 width: 100%;
@@ -533,6 +759,59 @@
             }
         }
 
+        .orb {
+            position: relative;
+            width: 46px;
+            height: 46px
+        }
+
+            .orb:before, .orb:after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                border-radius: 50%;
+                border: 3px solid transparent;
+                border-top-color: var(--acc);
+                animation: sp .8s linear infinite
+            }
+
+            .orb:after {
+                inset: 9px;
+                border-top-color: var(--acc2);
+                animation-duration: 1.3s;
+                animation-direction: reverse
+            }
+
+        @keyframes sp {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .bl {
+            width: 170px;
+            height: 3px;
+            border-radius: 3px;
+            background: rgba(255,255,255,.1);
+            overflow: hidden;
+            position: relative
+        }
+
+            .bl:after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(90deg,var(--acc),var(--acc2));
+                transform: translateX(-100%);
+                animation: ldb .3s var(--ease) forwards
+            }
+
+        @keyframes ldb {
+            to {
+                transform: none
+            }
+        }
+
         .sw {
             position: relative;
             width: 44px;
@@ -548,10 +827,6 @@
                 z-index: 1;
                 cursor: pointer
             }
-
-                .sw input:disabled {
-                    cursor: not-allowed
-                }
 
             .sw span {
                 position: absolute;
@@ -582,10 +857,6 @@
                     transform: translateX(18px)
                 }
 
-            .sw input:disabled + span {
-                opacity: .5
-            }
-
         .set {
             display: grid;
             grid-template-columns: 190px 1fr;
@@ -606,8 +877,9 @@
         .panel {
             background: var(--surf);
             border: 1px solid var(--bd);
-            border-radius: 16px;
-            padding: 6px 20px
+            border-radius: 20px;
+            padding: 10px 26px;
+            box-shadow: 0 20px 50px rgba(0,0,0,.15)
         }
 
         .row {
@@ -662,6 +934,43 @@
             border: 1px solid var(--bd);
             border-radius: 14px
         }
+
+        .seg {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end
+        }
+
+        .wc {
+            display: flex;
+            gap: 2px
+        }
+
+        .wb {
+            width: 34px;
+            height: 28px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            color: var(--mu);
+            font-size: 13px;
+            transition: background .15s,color .15s,transform .15s var(--ease)
+        }
+
+            .wb:hover {
+                background: var(--surf2);
+                color: var(--tx)
+            }
+
+            .wb:active {
+                transform: scale(.86)
+            }
+
+            .wb.x:hover {
+                background: #ef4444;
+                color: #fff
+            }
 
         #pw {
             position: absolute;
@@ -741,383 +1050,6 @@
             color: #f87171
         }
 
-        @media(max-width:720px) {
-            .set {
-                grid-template-columns: 1fr
-            }
-
-            .snav {
-                flex-direction: row;
-                overflow-x: auto
-            }
-
-            .hs {
-                display: none
-            }
-
-            .home {
-                padding-top: 5vh
-            }
-
-            .pane {
-                padding: 14px 12px 64px
-            }
-        }
-
-        :root {
-            --bg: #f1f5f9;
-            --surf: #fff;
-            --surf2: rgba(147,51,234,.07);
-            --acc: #9333ea;
-            --acc2: #7c3aed;
-            --tx: #0f172a;
-            --mu: #64748b;
-            --bd: rgba(0,0,0,.08);
-            --glow: rgba(147,51,234,.25);
-            --sh: 0 8px 30px rgba(147,51,234,.15);
-            --spring: cubic-bezier(.34,1.56,.64,1)
-        }
-
-        .dark {
-            --bg: #050507;
-            --surf: #0d0d12;
-            --surf2: rgba(168,85,247,.1);
-            --acc: #a855f7;
-            --tx: #f8fafc;
-            --mu: #94a3b8;
-            --bd: rgba(255,255,255,.08);
-            --glow: rgba(168,85,247,.45);
-            --sh: 0 8px 30px rgba(168,85,247,.2)
-        }
-
-        body {
-            font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
-        }
-
-        #boot {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            align-items: center;
-            justify-content: center;
-            background: #030305;
-            color: #94a3b8;
-            font-size: 12px;
-            letter-spacing: .5px
-        }
-
-            #boot img {
-                width: 96px;
-                filter: drop-shadow(0 0 28px var(--glow));
-                animation: pop .6s ease-in-out infinite alternate
-            }
-
-        @keyframes pop {
-            to {
-                transform: scale(1.08)
-            }
-        }
-
-        #tabs {
-            background: var(--bg);
-            padding: 8px 8px 0;
-            gap: 6px
-        }
-
-        .tab {
-            background: var(--surf);
-            border: 1px solid var(--bd);
-            border-bottom: 0;
-            border-radius: 10px 10px 0 0;
-            padding: 9px 14px;
-            min-width: 150px;
-            max-width: 210px;
-            cursor: grab
-        }
-
-            .tab.new {
-                animation: tin .28s var(--spring)
-            }
-
-        @keyframes tin {
-            from {
-                opacity: 0;
-                transform: translateY(6px) scale(.96)
-            }
-        }
-
-        .tab.on {
-            color: var(--tx);
-            box-shadow: 0 -4px 16px var(--glow);
-            border-top: 2px solid var(--acc)
-        }
-
-        .tab.pinned {
-            min-width: 0;
-            flex: 0 0 46px;
-            padding: 9px 0;
-            justify-content: center;
-            box-shadow: inset 0 -2px 0 var(--acc)
-        }
-
-            .tab.pinned.on {
-                box-shadow: 0 -4px 16px var(--glow),inset 0 -2px 0 var(--acc)
-            }
-
-            .tab.pinned b, .tab.pinned i {
-                display: none
-            }
-
-        .pb {
-            opacity: 0;
-            transition: opacity .15s
-        }
-
-        .tab:hover .pb, .tab.on .pb {
-            opacity: .85
-        }
-
-        .bar {
-            padding: 10px 14px
-        }
-
-        .omni {
-            background: var(--bg);
-            border-radius: 10px
-        }
-
-            .omni:focus-within {
-                box-shadow: 0 0 0 3px var(--glow)
-            }
-
-        .ib {
-            border-radius: 8px
-        }
-
-            .ib:hover {
-                background: var(--bg)
-            }
-
-        #bg {
-            background: radial-gradient(circle at center,var(--surf) 0%,var(--bg) 70%) center/cover;
-            overflow: hidden
-        }
-
-        #bgi {
-            position: absolute;
-            inset: -30px;
-            background: center/cover no-repeat;
-            will-change: transform
-        }
-
-        #bgo {
-            position: absolute;
-            inset: 0;
-            will-change: transform;
-            pointer-events: none
-        }
-
-            #bgo:before, #bgo:after {
-                content: "";
-                position: absolute;
-                width: 55vmax;
-                height: 55vmax;
-                border-radius: 50%;
-                pointer-events: none;
-                will-change: transform;
-                animation: drift 22s ease-in-out infinite alternate
-            }
-
-            #bgo:before {
-                left: -15vmax;
-                top: -20vmax;
-                background: radial-gradient(circle,var(--glow),transparent 65%)
-            }
-
-            #bgo:after {
-                right: -20vmax;
-                bottom: -25vmax;
-                background: radial-gradient(circle,rgba(217,70,239,.16),transparent 65%);
-                animation-duration: 29s;
-                animation-direction: alternate-reverse
-            }
-
-        @keyframes drift {
-            to {
-                transform: translate3d(12vmax,8vmax,0) scale(1.12)
-            }
-        }
-
-        .blur #bgo:before, .blur #bgo:after {
-            animation-play-state: paused;
-            opacity: .5
-        }
-
-        body.idle #bgo:before, body.idle #bgo:after, body.idle .home .word {
-            animation-play-state: paused
-        }
-
-        .home {
-            padding-top: 15vh;
-            gap: 14px
-        }
-
-            .home .word {
-                filter: drop-shadow(0 0 26px var(--glow));
-                animation: flt 6s ease-in-out infinite alternate
-            }
-
-        @keyframes flt {
-            to {
-                transform: translateY(-8px)
-            }
-        }
-
-        .sub {
-            color: var(--mu);
-            font-size: 14px;
-            letter-spacing: 1.5px;
-            margin-bottom: 16px
-        }
-
-        .sb {
-            position: relative;
-            border-radius: 30px;
-            padding: 5px 5px 5px 22px;
-            transition: transform .2s var(--ease),border-color .15s
-        }
-
-            .sb:focus-within {
-                transform: translateY(-2px);
-                border-color: var(--acc)
-            }
-
-            .sb:after {
-                content: "";
-                position: absolute;
-                inset: -1px;
-                border-radius: inherit;
-                box-shadow: 0 0 0 3px var(--glow),0 0 30px var(--glow);
-                opacity: 0;
-                pointer-events: none;
-                transition: opacity .2s
-            }
-
-            .sb:focus-within:after {
-                opacity: 1;
-                animation: gp 1.8s ease-in-out infinite alternate
-            }
-
-        @keyframes gp {
-            to {
-                opacity: .45
-            }
-        }
-
-        .go {
-            box-shadow: 0 0 18px var(--glow)
-        }
-
-        .chip {
-            border-radius: 20px;
-            padding: 8px 18px
-        }
-
-            .chip.on {
-                box-shadow: 0 0 20px var(--glow)
-            }
-
-            .chip:hover {
-                box-shadow: 0 0 14px var(--glow)
-            }
-
-        .card {
-            position: relative;
-            border-radius: 14px;
-            padding: 20px 24px;
-            animation: rise .3s var(--ease) backwards;
-            animation-delay: calc(var(--i,0)*30ms)
-        }
-
-            .card:hover {
-                transform: translateY(-3px);
-                background: var(--surf2);
-                box-shadow: var(--sh)
-            }
-
-            .card:before {
-                content: "";
-                position: absolute;
-                inset: 0;
-                background: linear-gradient(110deg,transparent 30%,var(--glow) 50%,transparent 70%);
-                opacity: .4;
-                transform: translateX(-120%);
-                transition: transform .6s var(--ease);
-                pointer-events: none
-            }
-
-            .card:hover:before {
-                transform: translateX(120%)
-            }
-
-            .card u {
-                font-weight: 500
-            }
-
-            .card h3 {
-                font-weight: 600
-            }
-
-            .card p {
-                font-size: 13.5px
-            }
-
-        .img {
-            border-radius: 12px
-        }
-
-            .img:hover {
-                transform: translateY(-4px);
-                border-color: var(--acc);
-                box-shadow: 0 10px 25px var(--glow)
-            }
-
-        .panel {
-            border-radius: 20px;
-            padding: 10px 26px;
-            box-shadow: 0 20px 50px rgba(0,0,0,.15)
-        }
-
-        .wc {
-            display: flex;
-            gap: 2px
-        }
-
-        .wb {
-            width: 34px;
-            height: 28px;
-            border-radius: 8px;
-            display: grid;
-            place-items: center;
-            color: var(--mu);
-            font-size: 13px;
-            transition: background .15s,color .15s,transform .15s var(--ease)
-        }
-
-            .wb:hover {
-                background: var(--surf2);
-                color: var(--tx)
-            }
-
-            .wb:active {
-                transform: scale(.86)
-            }
-
-            .wb.x:hover {
-                background: #ef4444;
-                color: #fff
-            }
-
         body > header {
             -webkit-app-region: drag
         }
@@ -1132,7 +1064,8 @@
 
             body[data-dock=bottom] > header {
                 border-bottom: 0;
-                border-top: 1px solid var(--bd)
+                border-top: 1px solid var(--bd);
+                flex-direction: column-reverse
             }
 
         body:is([data-dock=top],[data-dock=bottom]) > header {
@@ -1230,120 +1163,6 @@
             flex: none
         }
 
-        .dk > header {
-            animation: dockin .3s var(--ease)
-        }
-
-        @keyframes dockin {
-            from {
-                opacity: 0;
-                transform: scale(.96)
-            }
-        }
-
-        .seg {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-            justify-content: flex-end
-        }
-
-        .tab.out {
-            animation: tout .14s var(--ease) forwards
-        }
-
-        @keyframes tout {
-            to {
-                opacity: 0;
-                transform: scale(.9)
-            }
-        }
-
-        .orb {
-            position: relative;
-            width: 46px;
-            height: 46px
-        }
-
-            .orb:before, .orb:after {
-                content: "";
-                position: absolute;
-                inset: 0;
-                border-radius: 50%;
-                border: 3px solid transparent;
-                border-top-color: var(--acc);
-                animation: sp .8s linear infinite
-            }
-
-            .orb:after {
-                inset: 9px;
-                border-top-color: var(--acc2);
-                animation-duration: 1.3s;
-                animation-direction: reverse
-            }
-
-        @keyframes sp {
-            to {
-                transform: rotate(360deg)
-            }
-        }
-
-        .bl {
-            width: 170px;
-            height: 3px;
-            border-radius: 3px;
-            background: rgba(255,255,255,.1);
-            overflow: hidden;
-            position: relative
-        }
-
-            .bl:after {
-                content: "";
-                position: absolute;
-                inset: 0;
-                background: linear-gradient(90deg,var(--acc),var(--acc2));
-                transform: translateX(-100%);
-                animation: ldb .3s var(--ease) forwards
-            }
-
-        @keyframes ldb {
-            to {
-                transform: none
-            }
-        }
-
-        #toast {
-            position: absolute;
-            left: 50%;
-            bottom: 54px;
-            transform: translate(-50%,20px);
-            background: var(--surf);
-            border: 1px solid var(--acc);
-            border-radius: 20px;
-            padding: 8px 16px;
-            opacity: 0;
-            pointer-events: none;
-            z-index: 9;
-            transition: opacity .2s,transform .25s var(--ease);
-            box-shadow: var(--sh);
-            font-size: 13px
-        }
-
-            #toast.on {
-                opacity: 1;
-                transform: translate(-50%,0)
-            }
-
-        @media(max-width:720px) {
-            body:is([data-dock=top],[data-dock=bottom]) #tabs {
-                padding-right: 44px
-            }
-        }
-
-        body[data-dock=bottom] > header {
-            flex-direction: column-reverse
-        }
-
         body[data-dock=bottom] #tabs {
             padding-top: 0;
             padding-bottom: 8px;
@@ -1386,24 +1205,14 @@
             }
         }
 
-        .chip.pop {
-            animation: cpop .4s var(--spring)
+        .dk > header {
+            animation: dockin .3s var(--ease)
         }
 
-        @keyframes cpop {
-            40% {
-                transform: scale(.86);
-                box-shadow: 0 0 0 6px var(--glow)
-            }
-        }
-
-        .ib.pop {
-            animation: hb .4s var(--spring)
-        }
-
-        @keyframes hb {
-            40% {
-                transform: scale(1.35) translateY(-3px)
+        @keyframes dockin {
+            from {
+                opacity: 0;
+                transform: scale(.96)
             }
         }
 
@@ -1433,15 +1242,27 @@
             color: #facc15
         }
 
-        #star.burst {
-            animation: burst .5s var(--spring)
+        #toast {
+            position: absolute;
+            left: 50%;
+            bottom: 54px;
+            transform: translate(-50%,20px);
+            background: var(--surf);
+            border: 1px solid var(--acc);
+            border-radius: 20px;
+            padding: 8px 16px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9;
+            transition: opacity .2s,transform .25s var(--ease);
+            box-shadow: var(--sh);
+            font-size: 13px
         }
 
-        @keyframes burst {
-            30% {
-                transform: scale(1.6) rotate(-18deg)
+            #toast.on {
+                opacity: 1;
+                transform: translate(-50%,0)
             }
-        }
 
         #lib {
             position: absolute;
@@ -1560,15 +1381,6 @@
             font-size: 14px
         }
 
-        .lbn {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            color: var(--mu);
-            font-size: 12px
-        }
-
         #ctx {
             position: fixed;
             display: none;
@@ -1627,9 +1439,341 @@
             margin: 5px 4px
         }
 
+        #gate {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            display: grid;
+            place-items: center;
+            padding: 16px;
+            overflow: auto;
+            background: radial-gradient(circle at 15% 10%,var(--glow),transparent 55%),radial-gradient(circle at 88% 92%,rgba(217,70,239,.2),transparent 55%),var(--bg);
+            transition: opacity .3s,transform .3s var(--ease)
+        }
+
+            #gate[hidden] {
+                display: none
+            }
+
+            #gate.out {
+                opacity: 0;
+                transform: scale(1.03);
+                pointer-events: none
+            }
+
+        .gc {
+            width: min(400px,100%);
+            background: var(--surf);
+            border: 1px solid var(--bd);
+            border-radius: 24px;
+            padding: 30px 26px;
+            box-shadow: var(--sh),0 0 60px var(--glow);
+            text-align: center;
+            animation: rise .35s var(--ease)
+        }
+
+            .gc h1 {
+                font-size: 22px;
+                margin: 12px 0 2px
+            }
+
+            .gc p {
+                color: var(--mu);
+                font-size: 13px;
+                margin-bottom: 18px
+            }
+
+        .gt {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+            padding: 10px 12px;
+            border: 1px solid var(--bd);
+            border-radius: 14px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: transform .2s var(--ease),border-color .15s,background .15s
+        }
+
+            .gt:hover {
+                border-color: var(--acc);
+                background: var(--surf2);
+                transform: translateX(3px)
+            }
+
+            .gt div {
+                flex: 1;
+                min-width: 0
+            }
+
+            .gt b {
+                display: block;
+                font-size: 14px
+            }
+
+            .gt small {
+                display: block;
+                color: var(--mu);
+                font-size: 12px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap
+            }
+
+            .gt i {
+                font-style: normal;
+                color: var(--mu);
+                width: 24px;
+                height: 24px;
+                display: grid;
+                place-items: center;
+                border-radius: 50%;
+                font-size: 11px
+            }
+
+                .gt i:hover {
+                    background: rgba(239,68,68,.15);
+                    color: #ef4444
+                }
+
+        .av {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-weight: 700;
+            flex: none
+        }
+
+        .gk {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            font-size: 13px;
+            color: var(--mu);
+            margin: 8px 0 12px;
+            text-align: left
+        }
+
+        .gm {
+            background: rgba(239,68,68,.12);
+            color: #ef4444;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 13px;
+            margin-bottom: 10px;
+            text-align: left
+        }
+
+        .gl {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 14px;
+            font-size: 13px
+        }
+
+            .gl a {
+                color: var(--acc);
+                cursor: pointer
+            }
+
+        .sl {
+            width: auto;
+            min-width: 130px;
+            margin: 0
+        }
+
+        .rg {
+            accent-color: var(--acc);
+            width: 150px
+        }
+
+        .swc {
+            display: flex;
+            gap: 8px
+        }
+
+            .swc button {
+                width: 26px;
+                height: 26px;
+                border-radius: 50%;
+                border: 2px solid transparent
+            }
+
+                .swc button.on {
+                    border-color: var(--tx)
+                }
+
+        .xo {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            z-index: 3;
+            opacity: .85;
+            font-size: 12px;
+            padding: 6px 12px
+        }
+
+        .av {
+            overflow: hidden
+        }
+
+            .av img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover
+            }
+
+        #me .av {
+            width: 28px;
+            height: 28px;
+            font-size: 13px
+        }
+
+        .aog {
+            display: grid;
+            grid-template-columns: repeat(auto-fill,minmax(250px,1fr));
+            gap: 14px
+        }
+
+        .aoc {
+            background: var(--surf);
+            border: 1px solid var(--bd);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: transform .2s var(--ease),border-color .15s
+        }
+
+            .aoc:hover {
+                transform: translateY(-3px);
+                border-color: var(--acc)
+            }
+
+            .aoc p {
+                color: var(--mu);
+                font-size: 13px;
+                flex: 1
+            }
+
+        .aof {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px
+        }
+
+        .aoi {
+            font-size: 30px
+        }
+
+        #aow {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: min(300px,92%);
+            z-index: 8;
+            background: var(--surf);
+            border: 1px solid var(--bd);
+            border-radius: 16px;
+            box-shadow: var(--sh);
+            padding: 14px;
+            animation: cin .15s var(--ease)
+        }
+
+            #aow[hidden] {
+                display: none
+            }
+
+        .aot2 {
+            font-size: 44px;
+            font-weight: 700;
+            margin: 6px 0
+        }
+
+        .aor {
+            font-size: 20px;
+            font-weight: 600;
+            margin-top: 6px;
+            word-break: break-all
+        }
+
+        .clk b {
+            display: block;
+            font-size: 44px;
+            font-weight: 700;
+            letter-spacing: -1px
+        }
+
+        .clk small {
+            color: var(--mu)
+        }
+
+        body.noanim *, body.noanim *:before, body.noanim *:after {
+            animation: none !important;
+            transition: none !important
+        }
+
+        body.nofx #bgo {
+            display: none
+        }
+
+        body.noblur .blur #bg {
+            filter: none;
+            transform: none
+        }
+
+        body.noglow * {
+            box-shadow: none !important;
+            filter: none !important
+        }
+
+        body.compact .tab {
+            padding: 5px 10px;
+            font-size: 12px
+        }
+
+        body.compact .bar {
+            padding: 5px 10px
+        }
+
+        body.noquote #qt {
+            display: none !important
+        }
+
         @media(max-width:720px) {
+            .set {
+                grid-template-columns: 1fr
+            }
+
+            .snav {
+                flex-direction: row;
+                overflow-x: auto
+            }
+
+            .hs {
+                display: none
+            }
+
+            .home {
+                padding-top: 5vh
+            }
+
+            .pane {
+                padding: 14px 12px 64px
+            }
+
             .tab {
                 min-width: 120px
+            }
+
+            body:is([data-dock=top],[data-dock=bottom]) #tabs {
+                padding-right: 44px
             }
         }
 
@@ -1642,12 +1786,8 @@
     </style>
 </head>
 <body>
-    <div id="boot">
-    <img src="QUANTUMFavicon.png" alt="">
-    <span id="bootStatus">Starting Quantum…</span>
-    <small id="bootElapsed">0.0s</small>
-    <i class="bl"><b id="bootFill"></b></i>
-</div>
+    <div id="boot"><img src="QUANTUMFavicon.png" alt=""><span id="bootStatus">Starting Quantum…</span><small id="bootElapsed">0.0s</small><i class="bl"><b id="bootFill"></b></i></div>
+    <div id="gate" hidden></div>
     <header>
         <div id="tabs"><button class="ib" id="addtab" onclick="newTab()" aria-label="New tab">+</button></div>
         <div class="wc"><button class="wb hs" onclick="winAct('minimize')" title="Minimize" aria-label="Minimize">−</button><button class="wb hs" id="maxb" onclick="winAct('maximize')" title="Maximize" aria-label="Maximize">▢</button><button class="wb x" onclick="winAct('close')" title="Close" aria-label="Close">✕</button></div>
@@ -1660,6 +1800,8 @@
             <button class="ib" id="star" onclick="toggleBm()" title="Bookmark this page" aria-label="Bookmark">☆</button>
             <button class="ib hs" onclick="toggleDev()" title="DevTools (F12)" aria-label="DevTools">&lt;/&gt;</button>
             <button class="ib" onclick="togglePanel()" title="Library" aria-label="Library">☰</button>
+            <button class="ib" id="storeb" onclick="go(cur(),'quantum://store')" title="Add-on Store" aria-label="Add-on Store">🧩</button>
+            <button class="ib" id="me" onclick="openProfile()" title="Account" aria-label="Account"></button>
             <button class="ib" onclick="go(cur(),'quantum://settings')" title="Settings" aria-label="Settings">⚙</button>
         </div>
     </header>
@@ -1674,86 +1816,62 @@
     <script>
         const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const POWERED_BY = 'QUANTUM Index';
-        const ACCOUNTS_ENABLED = true;
         const SENS = /\b(porn\w*|nsfw|nude\w*|sex\w*|xxx|gore|nsfl|explicit|hentai|erotic\w*)\b/i;
         const CAP = /captcha|unusual traffic|verify you are (a )?human|not a robot|are you a robot|security check|max challenge attempts/i;
         const DEF = [['Wikipedia', 'https://en.wikipedia.org'], ['GitHub', 'https://github.com'], ['Reddit', 'https://reddit.com'], ['YouTube', 'https://youtube.com']];
         const MODES = [['all', 'Full Index'], ['images', 'Images'], ['rec', 'Recommended'], ['shop', 'Shop'], ['map', 'Map']];
+        const ACCENTS = ['#9333ea', '#c026d3', '#2563eb', '#0891b2', '#059669', '#d97706', '#e11d48'];
         const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { qlog('w', 'Storage full or blocked: ' + k) } };
-        let S = Object.assign({ dark: true, dock: 'top', safe: false, loc: false, dev: false }, ld('q_set2', {})), H = ld('q_hist', []), B = ld('q_bm', []), tabs = [], active = null, LOC = null;
-        const view = $('view'), stage = $('stage'), ctx = $('ctx');
-        let libTab = 'bm';
+        let S = Object.assign({ dock: 'top', safe: false, loc: false, dev: false }, ld('q_set2', {})), H = ld('q_hist', []), B = ld('q_bm', []), tabs = [], active = null, LOC = null, ACC = null, accts = ld('q_accts', []);
+        if (!S.theme) S.theme = S.dark === false ? 'light' : 'dark';
+        const on = k => S[k] !== false;
+        const view = $('view'), stage = $('stage'), ctx = $('ctx'), gateEl = $('gate');
+        let libTab = 'bm', panelOpen = false, tt;
 
-function updStar() {
-    const star = $('star');
-    const t = cur();
-
-    if (!star) return;
-
-    const bookmarked = !!t && B.some(item => item.url === t.url);
-    star.textContent = bookmarked ? '★' : '☆';
-    star.classList.toggle('on', bookmarked);
-}
-
-function goHome() {
-    const t = cur();
-
-    if (!t) {
-        newTab();
-        return;
-    }
-
-    go(t, 'quantum://home');
-}
-
-function toggleBm() {
-    const t = cur();
-
-    if (!t || t.url === 'quantum://home' || t.url.startsWith('quantum://settings')) {
-        return toast('Open a page before bookmarking it');
-    }
-
-    const index = B.findIndex(item => item.url === t.url);
-
-    if (index >= 0) {
-        B.splice(index, 1);
-        toast('Bookmark removed');
-    } else {
-        B.unshift({
-            title: t.title || t.url,
-            url: t.url,
-            t: Date.now()
-        });
-        toast('Bookmarked');
-    }
-
-    sv('q_bm', B);
-    updStar();
-}
-
-let panelOpen = false;
-
-function togglePanel(force) {
-    panelOpen = force ?? !panelOpen;
-    document.body.classList.toggle('lib-open', panelOpen);
-
-    if (panelOpen) {
-        const panel = $('lb');
-        if (panel) {
-            panel.innerHTML = B.length
-                ? B.map(item => `<div class="li" data-nav="${esc(item.url)}"><b>${esc(item.title || item.url)}</b></div>`).join('')
-                : '<div class="em">No bookmarks yet.</div>';
-        }
-    }
-}
-
+        const ini = n => (n || '?')[0].toUpperCase();
+        const avc = s => ACCENTS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % ACCENTS.length];
+        const cp = s => navigator.clipboard.writeText(s).then(() => toast('Copied'), () => toast('Copy failed'));
+        function toast(m) { const e = $('toast'); e.textContent = m; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2200) }
+        function winAct(a) { const q = window.quantumWindow; if (q && q[a]) return q[a](); if (a === 'maximize') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }) }
         function qlog(t, m) { const el = document.createElement('div'); el.className = 'l-' + t; el.textContent = `[${new Date().toLocaleTimeString()}] ${m}`; const l = $('log'); l.appendChild(el); while (l.childElementCount > 250) l.firstChild.remove(); l.scrollTop = 1e9 }
         function toggleDev(f) { S.dev = f ?? !S.dev; $('dev').classList.toggle('on', S.dev); sv('q_set2', S) }
         addEventListener('error', e => qlog('e', e.message));
+
+        function updStar() { const star = $('star'), t = cur(); if (!star) return; const b = !!t && B.some(i => i.url === t.url); star.textContent = b ? '★' : '☆'; star.classList.toggle('on', b) }
+        function goHome() { const t = cur(); if (!t) { newTab(); return } go(t, 'quantum://home') }
+        function toggleBm() {
+            const t = cur();
+            if (!t || t.url === 'quantum://home' || t.url.startsWith('quantum://settings') || t.url.startsWith('quantum://store')) return toast('Open a page before bookmarking it');
+            const i = B.findIndex(x => x.url === t.url);
+            if (i >= 0) { B.splice(i, 1); toast('Bookmark removed') } else { B.unshift({ title: t.title || t.url, url: t.url, t: Date.now() }); toast('Bookmarked') }
+            sv('q_bm', B); updStar(); if (panelOpen) renderLib()
+        }
+        function renderLib() {
+            document.querySelectorAll('#lib [data-lt]').forEach(c => c.classList.toggle('on', c.dataset.lt === libTab));
+            const L = libTab === 'bm' ? B : H.map(h => ({ title: h.q, url: qurl(h.q), t: h.t }));
+            $('lb').innerHTML = L.length ? L.map((x, i) => `<div class="li" style="--i:${Math.min(i, 8)}" data-nav="${esc(x.url)}"><div><b>${esc(x.title || x.url)}</b><small>${esc(libTab === 'bm' ? x.url : new Date(x.t).toLocaleString())}</small></div><i data-del="${i}" title="Remove">✕</i></div>`).join('') : `<div class="em">${libTab === 'bm' ? 'No bookmarks yet.' : 'No history yet.'}</div>`
+        }
+        function togglePanel(f) { panelOpen = f ?? !panelOpen; document.body.classList.toggle('lib-open', panelOpen); if (panelOpen) renderLib() }
+        $('lib').addEventListener('click', e => {
+            const c = e.target.closest('[data-lt]'); if (c) { libTab = c.dataset.lt; return renderLib() }
+            const d = e.target.closest('[data-del]');
+            if (d) { e.stopPropagation(); if (libTab === 'bm') { B.splice(+d.dataset.del, 1); sv('q_bm', B); updStar() } else { H.splice(+d.dataset.del, 1); sv('q_hist', H) } return renderLib() }
+            const n = e.target.closest('[data-nav]'); if (n) { go(cur(), n.dataset.nav); if (innerWidth < 720) togglePanel(false) }
+        });
+
         addEventListener('keydown', e => {
+            const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
             if (e.key === 'F12') { e.preventDefault(); toggleDev() }
-            if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'i') { const w = pwv(cur()); if (w) { e.preventDefault(); w.openDevTools() } }
-            if (e.key === '/' && !/INPUT/.test(document.activeElement.tagName)) { e.preventDefault(); $('omni').focus() }
+            if (e.key === 'Escape') closeCtx();
+            if (e.ctrlKey && e.shiftKey && k === 'i') { const w = pwv(cur()); if (w) { e.preventDefault(); w.openDevTools() } }
+            if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('omni').focus() }
+            if (e.altKey && k === 'home') { e.preventDefault(); goHome() }
+            if (mod && !e.shiftKey) {
+                if (k === 't') { e.preventDefault(); newTab() }
+                else if (k === 'w') { e.preventDefault(); closeTab(active) }
+                else if (k === 'l') { e.preventDefault(); $('omni').focus(); $('omni').select() }
+                else if (k === 'd') { e.preventDefault(); toggleBm() }
+            }
         });
 
         const PX = { x: 0, y: 0, tx: 0, ty: 0, raf: 0, home: true, ok: !matchMedia('(prefers-reduced-motion:reduce)').matches }, bgi = $('bgi'), bgo = $('bgo');
@@ -1780,7 +1898,8 @@ function togglePanel(force) {
         }
         function switchTab(id) { active = id; drawTabs(); show(cur()) }
         function closeTab(id, now) {
-            const t = tabs.find(x => x.id === id); if (!t) return; if (!now && t.tel) { t.tel.classList.add('out'); return setTimeout(() => closeTab(id, true), 150) }
+            const t = tabs.find(x => x.id === id); if (!t) return;
+            if (!now && t.tel) { t.tel.classList.add('out'); return setTimeout(() => closeTab(id, true), 150) }
             const i = tabs.indexOf(t); tabs.splice(i, 1); t.tel && t.tel.remove(); t.el && t.el.remove();
             if (!tabs.length) return newTab();
             if (active === id) { active = tabs[Math.max(0, i - 1)].id; drawTabs(); show(cur()) } else drawTabs()
@@ -1790,7 +1909,8 @@ function togglePanel(force) {
         $('tabs').addEventListener('dblclick', e => { const t = e.target.closest('[data-tab]'); if (t) togglePin(t.dataset.tab) });
         $('tabs').addEventListener('auxclick', e => { if (e.button !== 1) return; const t = e.target.closest('[data-tab]'); if (t) { e.preventDefault(); closeTab(t.dataset.tab) } });
         $('tabs').addEventListener('contextmenu', e => {
-            const el = e.target.closest('[data-tab]'); if (!el) return; e.preventDefault(); e.stopPropagation(); const t = tabs.find(x => x.id === el.dataset.tab); if (!t) return;
+            const el = e.target.closest('[data-tab]'); if (!el) return; e.preventDefault(); e.stopPropagation();
+            const t = tabs.find(x => x.id === el.dataset.tab); if (!t) return;
             openCtx([[t.pin ? 'Unpin tab' : 'Pin tab', () => togglePin(t.id)], ['Reload tab', () => { const w = pwv(t); w ? w.reload() : render(t) }], ['Duplicate tab', () => newTab(t.url)], '-', ['Close tab', () => closeTab(t.id), { bad: 1 }], ['Close other tabs', () => closeOthers(t), { bad: 1, off: tabs.length < 2 }]], e.clientX, e.clientY)
         });
         let lp, drag = null;
@@ -1801,8 +1921,36 @@ function togglePanel(force) {
         $('tabs').addEventListener('drop', e => { e.preventDefault(); const o = e.target.closest('[data-tab]'); if (!drag || !o || o.dataset.tab === drag) return; const a = tabs.findIndex(x => x.id === drag), ob = tabs.findIndex(x => x.id === o.dataset.tab), [m] = tabs.splice(a, 1), b = tabs.findIndex(x => x.id === o.dataset.tab); tabs.splice(a < ob ? b + 1 : b, 0, m); drag = null; drawTabs() });
         $('tabs').addEventListener('dragend', () => { drag = null; drawTabs() });
 
+        function closeCtx() { ctx.classList.remove('on') }
+        function openCtx(items, x, y) {
+            ctx.innerHTML = '';
+            items.forEach(it => { if (it === '-') return ctx.appendChild(document.createElement('hr')); const b = document.createElement('button'), o = it[2] || {}; b.textContent = it[0]; if (o.bad) b.className = 'bad'; b.disabled = !!o.off; b.onclick = () => { closeCtx(); it[1]() }; ctx.appendChild(b) });
+            ctx.classList.add('on'); const r = ctx.getBoundingClientRect();
+            ctx.style.left = Math.max(4, Math.min(x, innerWidth - r.width - 4)) + 'px'; ctx.style.top = Math.max(4, Math.min(y, innerHeight - r.height - 4)) + 'px'
+        }
+        const baseMenu = () => [['Back', () => nav(-1)], ['Forward', () => nav(1)], ['Reload', () => nav(0)], '-', ['Bookmark this page', toggleBm], ['Home', goHome], ['New tab', () => newTab()], '-', ['Library', () => togglePanel()], ['Developer console', () => toggleDev()], ['Add-on store', () => go(cur(), 'quantum://store')], ['Settings', () => go(cur(), 'quantum://settings')]].concat(has('zoom') && pwv(cur()) ? ['-', ['Zoom in', () => zoomBy(.1)], ['Zoom out', () => zoomBy(-.1)], ['Reset zoom', () => zoomBy(0)]] : []);
+        function webMenu(t, wv, p, x, y) {
+            let it = [];
+            if (p.link) it.push(['Open link in new tab', () => newTab(p.link)], ['Copy link address', () => cp(p.link)], '-');
+            if (p.img) it.push(['Open image in new tab', () => newTab(p.img)], ['Copy image address', () => cp(p.img)], '-');
+            if (p.edit) it.push(['Cut', () => wv.cut()], ['Copy', () => wv.copy()], ['Paste', () => wv.paste()], '-');
+            else if (p.sel) it.push(['Copy', () => wv.copy()], ['Search for “' + p.sel.slice(0, 22) + '”', () => newTab(qurl(p.sel))], '-');
+            openCtx(it.concat(baseMenu(), ['-', ['Inspect element', () => wv.inspectElement(Math.round(p.x), Math.round(p.y))]]), x, y)
+        }
+        document.addEventListener('contextmenu', e => {
+            if (e.target.closest('#ctx,#tabs,webview,iframe,#gate')) return;
+            e.preventDefault();
+            const a = e.target.closest('[data-nav]'), i = e.target.closest('input,textarea'), s = String(getSelection()).trim(); let it = [];
+            if (a) it.push(['Open in new tab', () => newTab(a.dataset.nav)], ['Open in this tab', () => go(cur(), a.dataset.nav)], ['Copy link', () => cp(a.dataset.nav)], '-');
+            if (i) it.push(['Cut', () => document.execCommand('cut')], ['Copy', () => document.execCommand('copy')], ['Paste', () => navigator.clipboard.readText().then(t => { i.focus(); document.execCommand('insertText', false, t) })], '-');
+            else if (s) it.push(['Copy', () => cp(s)], ['Search for “' + s.slice(0, 22) + '”', () => newTab(qurl(s))], '-');
+            openCtx(it.concat(baseMenu()), e.clientX, e.clientY)
+        });
+        addEventListener('mousedown', e => { if (!e.target.closest('#ctx')) closeCtx() });
+        addEventListener('blur', closeCtx);
+
         function qurl(q, m = 'all') { return `quantum://search?q=${encodeURIComponent(q)}&mode=${m}` }
-        function parse(v) { v = v.trim(); if (/^(https?|quantum):\/\//i.test(v)) return v; if (v.includes('.') && !v.includes(' ')) return 'https://' + v; return qurl(v) }
+        function parse(v) { v = v.trim(); if (has('bangs')) { const m = v.match(/^!(\w+)\s+(.+)/); if (m && BANGS[m[1]]) return BANGS[m[1]](encodeURIComponent(m[2])) } if (/^(https?|quantum):\/\//i.test(v)) return v; if (v.includes('.') && !v.includes(' ')) return 'https://' + v; return qurl(v) }
         function go(t, url, push = true) { if (push) { t.h = t.h.slice(0, t.i + 1); t.h.push(url); t.i = t.h.length - 1 } t.url = url; render(t) }
         function nav(d) {
             const t = cur(), w = pwv(t);
@@ -1811,8 +1959,10 @@ function togglePanel(force) {
         }
         $('omni').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value.trim()) { go(cur(), parse(e.target.value)); e.target.blur() } });
 
-        let pt = []; function prog(on) {
-            pt.forEach(clearTimeout); pt = []; const p = $('prog'); if (!on) { p.style.transform = 'scaleX(1)'; pt.push(setTimeout(() => { p.style.opacity = 0 }, 300), setTimeout(() => { p.style.transform = 'scaleX(0)'; p.style.opacity = 1 }, 650)); return }
+        let pt = [];
+        function prog(on) {
+            pt.forEach(clearTimeout); pt = []; const p = $('prog');
+            if (!on) { p.style.transform = 'scaleX(1)'; pt.push(setTimeout(() => { p.style.opacity = 0 }, 300), setTimeout(() => { p.style.transform = 'scaleX(0)'; p.style.opacity = 1 }, 650)); return }
             p.style.opacity = 1; p.style.transform = 'scaleX(.15)';[[300, .4], [900, .65], [1800, .85]].forEach(([ms, v]) => pt.push(setTimeout(() => p.style.transform = `scaleX(${v})`, ms)))
         }
 
@@ -1832,11 +1982,37 @@ function togglePanel(force) {
             addEventListener('mousedown', function () { L('__QCLOSE__') }, true)
         } + ')()';
 
+        function embedUrl(u) {
+            try {
+                const x = new URL(u), h = x.hostname.replace(/^(www|m)\./, ''); let id;
+                if (h === 'youtu.be') id = x.pathname.slice(1);
+                else if (h.endsWith('youtube.com')) {
+                    if (x.pathname === '/watch') id = x.searchParams.get('v');
+                    else { const m = x.pathname.match(/^\/(shorts|embed|live|v)\/([\w-]{6,})/); if (m) id = m[2] }
+                    const pl = x.searchParams.get('list');
+                    if (!id && x.pathname === '/playlist' && pl) return { url: 'https://www.youtube-nocookie.com/embed/videoseries?list=' + encodeURIComponent(pl) }
+                }
+                if (id) { const s = parseInt(x.searchParams.get('t')); return { url: 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id.slice(0, 20)) + '?rel=0&playsinline=1' + (s ? '&start=' + s : '') } }
+                if (h === 'vimeo.com') { const m = x.pathname.match(/^\/(\d+)/); if (m) return { url: 'https://player.vimeo.com/video/' + m[1] } }
+                return { url: u, host: h, block: /(^|\.)(youtube\.com|google\.com|facebook\.com|instagram\.com|x\.com|twitter\.com|netflix\.com|reddit\.com|github\.com|twitch\.tv|tiktok\.com|linkedin\.com|amazon\.com)$/.test(h) }
+            } catch { return { url: u } }
+        }
+
         function mountPage(v, t, u) {
             const inApp = window.quantumWindow || /Electron/i.test(navigator.userAgent);
-            v.innerHTML = inApp ? `<webview src="${esc(u)}" allowpopups></webview>` : `<iframe src="${esc(u)}" referrerpolicy="no-referrer"></iframe>`;
             t.title = u.replace(/^https?:\/\//, '');
-            qlog('i', (inApp ? 'Webview ' : 'Iframe ') + 'navigate ' + u);
+            if (!inApp) {
+                const eu = embedUrl(u); qlog('i', 'Iframe navigate ' + eu.url);
+                if (eu.block) {
+                    const yt = /youtube/.test(eu.host);
+                    v.innerHTML = `<div style="position:absolute;inset:0;overflow:auto;display:grid;place-items:center;padding:20px"><div class="gc"><h1>${esc(eu.host)} can’t open inside a browser tab</h1><p>This site forbids being embedded. ${yt ? 'Individual videos (watch links) do play here. Search for one below.' : 'Open it in a real window instead.'}</p><button class="btn" style="width:100%;margin-bottom:8px" data-act="ext" data-u="${esc(u)}">Open in a new window ↗</button>${yt ? '<button class="btn ghost" style="width:100%" data-q="youtube videos">Find videos in Quantum</button>' : ''}</div></div>`;
+                    return
+                }
+                v.innerHTML = `<iframe src="${esc(eu.url)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><button class="btn ghost xo" data-act="ext" data-u="${esc(u)}">Open externally ↗</button>`;
+                return
+            }
+            qlog('i', 'Webview navigate ' + u);
+            v.innerHTML = `<webview src="${esc(u)}" useragent="${esc(UA)}" allowpopups></webview>`;
             const wv = v.querySelector('webview');
             if (!wv) return;
             const act = () => t.id === active;
@@ -1855,32 +2031,40 @@ function togglePanel(force) {
             wv.addEventListener('did-fail-load', e => { if (e.isMainFrame && e.errorCode !== -3) { qlog('e', 'Load failed ' + e.errorCode + ' ' + e.errorDescription + ': ' + e.validatedURL); v.insertAdjacentHTML('beforeend', `<div class="note warn" style="position:absolute;top:12px;left:12px;right:12px;z-index:2"><span>Couldn’t load this page: ${esc(e.errorDescription)}</span></div>`) } });
             wv.addEventListener('dom-ready', async () => {
                 try { wv.executeJavaScript(GUEST) } catch (err) { qlog('e', err.message) }
+                pageAddons(wv);
                 try {
                     const txt = (await wv.executeJavaScript('document.title+" | "+(document.body?document.body.innerText.slice(0,400):"")')).replace(/\s+/g, ' ');
                     qlog('i', 'Page text: ' + txt);
                     if (CAP.test(txt)) { toast('This site is asking for verification'); qlog('w', 'Captcha or verification page detected') }
                 } catch (err) { qlog('e', err.message) }
-            });
+            })
         }
 
         const sw = (k, c, d = '') => `<label class="sw"><input type="checkbox" data-set="${k}" ${c ? 'checked' : ''} ${d}><span></span></label>`;
-        const omniVal = t => { const u = t.url; return u === 'quantum://home' || u.startsWith('quantum://settings') ? '' : u.startsWith('quantum://search') ? new URLSearchParams(u.split('?')[1]).get('q') : t.live || u };
+        const omniVal = t => { const u = t.url; return u === 'quantum://home' || u.startsWith('quantum://settings') || u.startsWith('quantum://store') ? '' : u.startsWith('quantum://search') ? new URLSearchParams(u.split('?')[1]).get('q') : t.live || u };
         function sync(t) { if (t.id !== active) return; const home = t.url === 'quantum://home'; stage.classList.toggle('blur', !home); PX.home = home; $('omni').value = omniVal(t); updStar() }
         function show(t) { if (!t) return; prog(false); tabs.forEach(x => x.el && x.el.classList.toggle('hid', x !== t)); if (!t.built) return render(t); sync(t); drawTabs() }
+        function greet() {
+            if (!on('greet')) return 'The Legend Of Apple';
+            const h = new Date().getHours(), p = h < 5 ? 'Burning the midnight oil' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+            return ACC && !ACC.guest ? p + ', ' + ACC.name : p
+        }
         async function render(t) {
             if (!t) return; const v = paneFor(t), u = t.url, home = u === 'quantum://home'; t.built = true; t.live = '';
             v.classList.remove('in', 'web'); v.classList.toggle('hid', t.id !== active); v.scrollTop = 0;
             if (home) {
-                t.title = 'StartPage'; v.innerHTML = `<div class="home"><img class="word" src="QUANTUMTextIcon.png" alt="Quantum"><div class="sub">The Legend Of Apple</div><form class="sb" onsubmit="event.preventDefault();var q=this.q.value.trim();q&&go(cur(),parse(q))"><input name="q" placeholder="Search the web" aria-label="Search" autofocus><button class="go">Search</button></form>
-     <div class="quick">${(B.length ? B.slice(0, 8).map(b => [b.title.length > 22 ? b.title.slice(0, 21) + '…' : b.title, b.url]) : DEF).map(a => `<button class="chip" data-nav="${esc(a[1])}">${esc(a[0])}</button>`).join('')}</div><div class="quote" id="qt" hidden></div></div>`;
-                quote().then(q => { const e = v.querySelector('#qt'); if (e) { e.hidden = false; e.innerHTML = `<p>“${esc(q.q)}”</p><small>${esc(q.a)} · Quote of the day · zenquotes.io</small>` } })
+                t.title = 'StartPage'; v.innerHTML = `<div class="home"><img class="word" src="QUANTUMTextIcon.png" alt="Quantum"><div class="sub">${esc(greet())}</div><form class="sb" onsubmit="event.preventDefault();var q=this.q.value.trim();q&&go(cur(),parse(q))"><input name="q" placeholder="Search the web" aria-label="Search" autofocus><button class="go">Search</button></form>
+<div class="quick">${(B.length ? B.slice(0, 8).map(b => [b.title.length > 22 ? b.title.slice(0, 21) + '…' : b.title, b.url]) : DEF).map(a => `<button class="chip" data-nav="${esc(a[1])}">${esc(a[0])}</button>`).join('')}</div><div class="quote" id="qt" hidden></div></div>`;
+                if (has('clock')) startClock(v);
+                if (on('quote')) quote().then(q => { const e = v.querySelector('#qt'); if (e) { e.hidden = false; e.innerHTML = `<p>“${esc(q.q)}”</p><small>${esc(q.a)} · Quote of the day · zenquotes.io</small>` } })
             }
+            else if (u.startsWith('quantum://store')) storePage(t);
             else if (u.startsWith('quantum://settings')) settingsPage(t);
             else if (u.startsWith('quantum://search')) {
                 const p = new URLSearchParams(u.split('?')[1]), q = p.get('q') || '', m = p.get('mode') || 'all'; t.title = q;
-                if (m === 'all' && (!H.length || H[0].q !== q)) { H.unshift({ q, t: Date.now() }); H = H.slice(0, 200); sv('q_hist', H) }
+                if (m === 'all' && !S.nohist && (!H.length || H[0].q !== q)) { H.unshift({ q, t: Date.now() }); H = H.slice(0, 200); sv('q_hist', H) }
                 v.innerHTML = `<div class="wrap"><div class="rhead"><img class="hs" src="QUANTUMTextIcon.png" alt=""><form class="sb" onsubmit="event.preventDefault();var q=this.q.value.trim();q&&go(cur(),qurl(q,'${m}'))"><input name="q" value="${esc(q)}" aria-label="Search"><button class="go">Search</button></form></div>
-      <div class="pills">${MODES.map(x => `<button class="chip ${x[0] === m ? 'on' : ''}" data-q="${esc(q)}" data-mode="${x[0]}">${x[1]}</button>`).join('')}</div><div id="res"></div></div>`; search(t, q, m)
+<div class="pills">${MODES.map(x => `<button class="chip ${x[0] === m ? 'on' : ''}" data-q="${esc(q)}" data-mode="${x[0]}">${x[1]}</button>`).join('')}</div><div id="res"></div></div>`; search(t, q, m)
             }
             else mountPage(v, t, u);
             if (/^quantum:/i.test(u)) { void v.offsetWidth; v.classList.add('in') } else v.classList.add('web');
@@ -1895,9 +2079,11 @@ function togglePanel(force) {
             const iv = setInterval(() => { const e = box.querySelector('#lt'); if (e) e.textContent = steps[++i % 3] }, 700); const alive = () => t.url === n && box.isConnected;
             try {
                 if (m === 'map') {
-                    clearInterval(iv); pg(false); const l = await getLoc(); if (!alive()) return; if (!S.loc) box.innerHTML = `<div class="note"><span>Maps use your approximate location from your IP address. It’s off by default.</span><button class="btn" data-act="locon">Turn on location</button></div>`;
+                    clearInterval(iv); pg(false); const l = await getLoc(); if (!alive()) return;
+                    if (!S.loc) box.innerHTML = `<div class="note"><span>Maps use your approximate location from your IP address. It’s off by default.</span><button class="btn" data-act="locon">Turn on location</button></div>`;
                     else if (!l) box.innerHTML = `<div class="note warn">Couldn’t work out your location. Check your connection and try again.</div>`;
-                    else { const d = .04; box.innerHTML = `<div class="note"><span>Showing approximate area for <b>${esc(l.city)}, ${esc(l.region)}</b></span></div><iframe class="map" style="position:static" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${l.lon - d},${l.lat - d * .6},${l.lon + d},${l.lat + d * .6}&layer=mapnik&marker=${l.lat},${l.lon}"></iframe>` } return
+                    else { const d = .04; box.innerHTML = `<div class="note"><span>Showing approximate area for <b>${esc(l.city)}, ${esc(l.region)}</b></span></div><iframe class="map" style="position:static" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${l.lon - d},${l.lat - d * .6},${l.lon + d},${l.lat + d * .6}&layer=mapnik&marker=${l.lat},${l.lon}"></iframe>` }
+                    return
                 }
                 const res = await api(m === 'images' ? 'images' : 'search', m === 'rec' ? q + ' best recommended' : m === 'shop' ? q + ' buy price' : q);
                 if (!alive()) return; let h = '';
@@ -1912,270 +2098,323 @@ function togglePanel(force) {
             finally { clearInterval(iv); if (m !== 'map') pg(false) }
         }
 
-        const SECS = ['Appearance', 'Search & privacy', 'History', 'Account', 'Developer', 'About'];
-        function settingsBody(s) {
-            let b = '';
-            if (s === 0) b = `<div class="row"><div>Dark mode<small>Light is the default</small></div>${sw('dark', S.dark)}</div><div class="row"><div>Bar position<small>Top, bottom or a sidebar. Sidebars switch to top on small screens.</small></div><div class="seg">${['top', 'bottom', 'left', 'right'].map(d => `<button class="chip ${S.dock === d ? 'on' : ''}" data-act="dock" data-v="${d}">${d[0].toUpperCase() + d.slice(1)}</button>`).join('')}</div></div><div class="row"><div>Background image<small>Sharp on StartPage, blurred while searching</small></div><div style="display:flex;gap:8px"><button class="btn" data-act="bgpick">Choose</button><button class="btn ghost" data-act="bgrm">Remove</button></div></div><input type="file" id="bgf" accept="image/*" hidden>`;
-            if (s === 1) b = `<div class="row"><div>SafeSearch<small>Hides explicit images and results</small></div>${sw('safe', S.safe)}</div><div class="row"><div>Location-based results<small>Uses your approximate IP location to find nearby results. Required for Map. Off by default.</small></div>${sw('loc', S.loc)}</div><div class="row"><div>Site data<small>Clears cookies and cache for all sites</small></div><button class="btn ghost" data-act="cleardata">Clear</button></div>`;
-            if (s === 2) b = `<div class="row"><div>Search history<small>${H.length} saved on this device</small></div><button class="btn ghost" data-act="clr">Clear all</button></div>${H.slice(0, 50).map(x => `<div class="row"><button data-q="${esc(x.q)}" style="text-align:left;flex:1">${esc(x.q)}</button><small>${new Date(x.t).toLocaleString()}</small></div>`).join('') || '<div class="row"><small>No searches yet.</small></div>'}`;
-            if (s === 3) {
-                b = `<div class="row" style="display:block">
-        <b>${ACCOUNTS_ENABLED ? 'Sign in or create an account' : 'Accounts are coming soon'}</b>
-        <small>Use your Supabase account to synchronize your profile and settings.</small>
-        <input class="fld" id="em" type="email" placeholder="Email" ${ACCOUNTS_ENABLED ? '' : 'disabled'}>
-        <input class="fld" id="pw2" type="password" placeholder="Password" ${ACCOUNTS_ENABLED ? '' : 'disabled'}>
-        <button class="btn" data-act="login" ${ACCOUNTS_ENABLED ? '' : 'disabled'}>Sign in</button>
-        <button class="btn ghost" data-act="signup" ${ACCOUNTS_ENABLED ? '' : 'disabled'}>Create account</button>
-        <div id="accountStatus" class="note" role="status" hidden></div>
-    </div>`;
+        const AO = ld('q_addons', {}), has = id => AO[id] === true, ao = id => ADDONS.find(a => a.id === id), IN_APP = !!window.quantumWindow || /Electron/i.test(navigator.userAgent);
+        const AOCATS = ['All', 'Installed', 'Productivity', 'Search', 'Appearance', 'Page tools'];
+        const EXTRA = ['#f97316', '#ef4444', '#14b8a6', '#84cc16', '#ec4899', '#64748b', '#facc15', '#06b6d4'];
+        const accentList = () => ACCENTS.concat(has('themes') ? EXTRA : []);
+        const BANGS = { yt: q => 'https://www.youtube.com/results?search_query=' + q, w: q => 'https://en.wikipedia.org/w/index.php?search=' + q, gh: q => 'https://github.com/search?q=' + q, r: q => 'https://www.reddit.com/search/?q=' + q, maps: q => 'https://www.openstreetmap.org/search?query=' + q, a: q => 'https://www.amazon.com/s?k=' + q };
+        const CLEAN = 'ins.adsbygoogle,.adsbygoogle,[id^="google_ads"],[id^="div-gpt-ad"],[class*="ad-banner"],[class*="adbox"],[class*="cookie-banner"],[id*="cookie-banner"],[class*="cookie-consent"],[id*="cookie-consent"],iframe[src*="doubleclick"],iframe[src*="googlesyndication"]{display:none!important}';
+        const ADCSS = CLEAN.replace(/\{display:none!important\}$/, '') + ',#masthead-ad,#player-ads,.ytp-ad-module,.ytp-ad-overlay-container,.ytp-ad-image-overlay,ytd-ad-slot-renderer,ytd-in-feed-ad-layout-renderer,ytd-banner-promo-renderer,ytd-statement-banner-renderer,ytd-display-ad-renderer,ytd-promoted-sparkles-web-renderer,ytd-companion-slot-renderer,ytd-merch-shelf-renderer,[class*="sponsored-ad"],[id*="sponsored-ad"],[aria-label="Advertisement"]{display:none!important}';
+        const YTAD = '(' + function () {
+            if (window.__qad) return; window.__qad = 1; var skipped = false;
+            setInterval(function () {
+                var p = document.querySelector('.html5-video-player'), v = document.querySelector('video.html5-main-video');
+                if (p && p.classList.contains('ad-showing')) {
+                    if (v && isFinite(v.duration) && v.duration > 0) { v.muted = true; v.playbackRate = 16; v.currentTime = v.duration; skipped = true }
+                    var b = document.querySelector('.ytp-skip-ad-button,.ytp-ad-skip-button,.ytp-ad-skip-button-modern'); if (b) b.click()
+                }
+                else if (skipped && v) { v.muted = false; v.playbackRate = 1; skipped = false }
+                var o = document.querySelector('.ytp-ad-overlay-close-button'); if (o) o.click()
+            }, 250)
+        } + ')()';
+        const UA = navigator.userAgent.replace(/\s(Electron|Quantum)\/[\d.]+/gi, '');
+        const NIGHT = 'html{background:#fff;filter:invert(1) hue-rotate(180deg)!important}img,video,picture,canvas,iframe{filter:invert(1) hue-rotate(180deg)!important}';
+        const ADDONS = [
+            { id: 'bangs', icon: '❗', name: 'Search Bangs', cat: 'Search', desc: 'Jump straight to a site from the address bar: !yt, !w, !gh, !r, !maps or !a followed by your search.' },
+            { id: 'clock', icon: '🕒', name: 'StartPage Clock', cat: 'Appearance', desc: 'A big clock and date on your StartPage.' },
+            { id: 'themes', icon: '🎨', name: 'Theme Pack', cat: 'Appearance', desc: 'Eight extra accent colors in Settings, Appearance.' },
+            { id: 'notes', icon: '📝', name: 'Quick Notes', cat: 'Productivity', tool: 1, desc: 'A notepad one click away in the toolbar. Saved on this device.' },
+            { id: 'calc', icon: '🧮', name: 'Calculator', cat: 'Productivity', tool: 1, desc: 'Type a sum in the toolbar popup and see the answer instantly.' },
+            { id: 'timer', icon: '⏱', name: 'Focus Timer', cat: 'Productivity', tool: 1, desc: 'Pomodoro timer: 25 minutes of focus, then a 5 minute break.' },
+            { id: 'clean', icon: '🧹', name: 'Page Cleaner', cat: 'Page tools', desc: 'Hides ads and cookie banners on the sites you visit.', desk: 1 },
+            { id: 'night', icon: '🌙', name: 'Night Pages', cat: 'Page tools', desc: 'Dark mode for any website.', desk: 1 },
+            { id: 'zoom', icon: '🔍', name: 'Zoom Controls', cat: 'Page tools', desc: 'Zoom in, out and reset from the right-click menu.', desk: 1 }];
+        let popId = null;
+        const aow = document.createElement('div'); aow.id = 'aow'; aow.hidden = true; stage.appendChild(aow);
+        const TM = { left: 1500, run: false, mode: 'focus', iv: 0 };
+        const mmss = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+        function stopTimer() { clearInterval(TM.iv); TM.run = false }
+        function drawTimer() { if (popId !== 'timer') return; aow.innerHTML = `<b>Focus timer</b><div class="aot2">${mmss(TM.left)}</div><small>${TM.mode === 'focus' ? 'Focus' : 'Break'}</small><div class="seg" style="justify-content:flex-start;margin-top:10px"><button class="btn" data-ao-t="go">${TM.run ? 'Pause' : 'Start'}</button><button class="btn ghost" data-ao-t="reset">Reset</button><button class="btn ghost" data-ao-t="mode">${TM.mode === 'focus' ? 'Break' : 'Focus'}</button></div>` }
+        function tick() {
+            TM.left--;
+            if (TM.left <= 0) { TM.mode = TM.mode === 'focus' ? 'break' : 'focus'; TM.left = TM.mode === 'focus' ? 1500 : 300; toast(TM.mode === 'break' ? 'Focus session done. Take a break!' : 'Break over. Back to it!') }
+            drawTimer(); const b = $('aot-timer'); if (b) b.title = 'Focus Timer ' + mmss(TM.left)
+        }
+        aow.addEventListener('click', e => {
+            const a = e.target.dataset.aoT; if (!a) return;
+            if (a === 'go') { if (TM.run) stopTimer(); else { TM.run = true; TM.iv = setInterval(tick, 1000) } }
+            else { stopTimer(); if (a === 'mode') TM.mode = TM.mode === 'focus' ? 'break' : 'focus'; TM.left = TM.mode === 'focus' ? 1500 : 300 }
+            drawTimer()
+        });
+        aow.addEventListener('input', e => {
+            if (e.target.id === 'aon') sv('q_notes', e.target.value);
+            if (e.target.id === 'aoc') {
+                const v = e.target.value.replace(/\^/g, '**'), r = $('aor'); let o = '=';
+                if (v.trim() && /^[\d+\-*/().%\s]+$/.test(v)) { try { const n = Function('"use strict";return(' + v + ')')(); if (Number.isFinite(n)) o = '= ' + (+n.toFixed(10)) } catch { } }
+                r.textContent = o
             }
-            if (s === 4) b = `<div class="row"><div>DevTools console<small>Watch index requests live. Shortcut: F12</small></div>${sw('dev', S.dev)}</div>`;
-            if (s === 5) b = `<div class="row"><div>Quantum<small>Powered by ${esc(POWERED_BY)}</small></div><img src="QUANTUMFavicon.png" width="36" alt=""></div>`;
-            return b
+        });
+        function aoPop(id) {
+            if (!id || id === popId) { popId = null; aow.hidden = true; return }
+            popId = id; aow.hidden = false;
+            if (id === 'notes') aow.innerHTML = `<b>Quick notes</b><textarea id="aon" class="fld" rows="10" placeholder="Jot something down…">${esc(ld('q_notes', ''))}</textarea>`;
+            if (id === 'calc') aow.innerHTML = '<b>Calculator</b><input id="aoc" class="fld" placeholder="12*(3+4)" autocomplete="off"><div id="aor" class="aor">=</div>';
+            if (id === 'timer') drawTimer();
+            const f = aow.querySelector('input,textarea'); if (f) f.focus()
+        }
+        function syncTools() {
+            document.querySelectorAll('.aot').forEach(b => b.remove());
+            ADDONS.filter(a => a.tool && has(a.id)).forEach(a => { const b = document.createElement('button'); b.className = 'ib aot'; b.id = 'aot-' + a.id; b.textContent = a.icon; b.title = a.name; b.onclick = () => aoPop(a.id); $('storeb').parentNode.insertBefore(b, $('storeb')) });
+            if (!has('timer')) stopTimer();
+            if (popId && !has(popId)) aoPop(null)
+        }
+        function aoSave(id, t) {
+            sv('q_addons', AO); syncTools(); aoGrid(t);
+            if (ao(id).desk) { const w = pwv(cur()); if (w) try { w.reload() } catch { } }
+        }
+        function aoToggle(id, on) { AO[id] = on; aoSave(id, cur()); toast((on ? 'Enabled ' : 'Disabled ') + ao(id).name) }
+        function storePage(t) {
+            t.title = 'Add-ons'; t.aocat = t.aocat || 'All'; t.aoq = t.aoq || '';
+            t.el.innerHTML = `<div class="wrap"><h2 style="margin-bottom:4px">Add-on Store</h2><div class="sub" style="margin-bottom:14px;letter-spacing:0">Built in. Everything runs on your device.</div><div class="sb" style="margin-bottom:12px"><input id="aoq" placeholder="Search add-ons" value="${esc(t.aoq)}" aria-label="Search add-ons"></div><div class="pills">${AOCATS.map(c => `<button class="chip ${c === t.aocat ? 'on' : ''}" data-act="aocat" data-v="${c}">${c}</button>`).join('')}</div><div class="aog" id="aogrid"></div></div>`;
+            aoGrid(t)
+        }
+        function aoGrid(t) {
+            const g = t.el && t.el.querySelector('#aogrid'); if (!g) return;
+            const q = (t.aoq || '').toLowerCase(), L = ADDONS.filter(a => (t.aocat === 'All' || (t.aocat === 'Installed' ? a.id in AO : a.cat === t.aocat)) && (a.name + ' ' + a.desc).toLowerCase().includes(q));
+            g.innerHTML = L.length ? L.map(a => `<div class="aoc"><div class="aof"><span class="aoi">${a.icon}</span><span><span class="tag">${a.cat}</span>${a.desk ? '<span class="tag" style="background:var(--mu)">Desktop app</span>' : ''}</span></div><b>${a.name}</b><p>${a.desc}${a.desk && !IN_APP ? ' <i>Works in the desktop app only.</i>' : ''}</p><div class="aof">${a.id in AO ? `<label class="sw"><input type="checkbox" data-ao="${a.id}" ${AO[a.id] ? 'checked' : ''}><span></span></label><button class="btn ghost" data-act="aorm" data-id="${a.id}">Remove</button>` : `<button class="btn" style="width:100%" data-act="aoinst" data-id="${a.id}">Install</button>`}</div></div>`).join('') : '<div class="em">No add-ons found.</div>'
+        }
+        function startClock(v) {
+            const s = v.querySelector('.sub'); if (!s) return;
+            s.insertAdjacentHTML('afterend', '<div class="clk" id="clk"></div>');
+            let iv;
+            const f = () => { const e = v.querySelector('#clk'); if (!e || !v.isConnected) return clearInterval(iv); const d = new Date(); e.innerHTML = `<b>${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</b><small>${d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</small>` };
+            f(); iv = setInterval(f, 1000)
+        }
+        function pageAddons(wv) { try { if (on('adblock')) { wv.insertCSS(ADCSS); if (/(^|\.)youtube\.com/.test(new URL(wv.getURL()).hostname)) wv.executeJavaScript(YTAD) } if (has('clean')) wv.insertCSS(CLEAN); if (has('night')) wv.insertCSS(NIGHT); if (has('zoom') && wv.__z) wv.setZoomFactor(wv.__z) } catch (e) { qlog('e', e.message) } }
+        function zoomBy(d) { const w = pwv(cur()); if (!w) return; try { const f = d ? Math.max(.3, Math.min(3, w.getZoomFactor() + d)) : 1; w.setZoomFactor(f); w.__z = f; toast('Zoom ' + Math.round(f * 100) + '%') } catch (e) { qlog('e', e.message) } }
+
+        const SECS = ['Profile', 'Appearance', 'Performance', 'Search & privacy', 'Library', 'Shortcuts', 'Data', 'Developer', 'About'];
+        const rw = (t, s, c) => `<div class="row"><div>${t}<small>${s}</small></div>${c}</div>`;
+        const sel = (k, o) => `<select class="fld sl" data-set="${k}">${o.map(x => `<option value="${x[0]}" ${String(S[k]) === x[0] ? 'selected' : ''}>${x[1]}</option>`).join('')}</select>`;
+        const rng = (k, mn, mx, st) => `<input type="range" class="rg" data-set="${k}" min="${mn}" max="${mx}" step="${st}" value="${S[k] || 15}">`;
+        function settingsBody(s) {
+            if (s === 0) {
+                const g = ACC || { guest: true, name: 'Guest' };
+                return `<div class="row">${avHtml(g)}<div style="flex:1"><b>${esc(g.name)}</b><small>${g.guest ? 'Browsing as guest. Nothing is tied to an account.' : esc(g.email)}</small></div></div>`
+                    + (g.guest ? '' : rw('Profile picture', 'Square photos look best', '<div style="display:flex;gap:8px"><button class="btn" data-act="avpick">Upload</button><button class="btn ghost" data-act="avrm">Remove</button></div><input type="file" id="avf" accept="image/*" hidden>') + rw('Display name', 'Used in your StartPage greeting', `<span style="display:flex;gap:6px"><input class="fld" id="pn" value="${esc(g.name)}" style="width:140px;margin:0"><button class="btn" data-act="saveprof">Save</button></span>`)
+                        + rw('Stay signed in', 'Skip the account picker on this device', `<button class="btn ghost" data-act="stay">${localStorage.getItem('q_sess') ? 'On' : 'Off'}</button>`))
+                    + rw('Switch account', 'Pick another account, add one, or use guest', '<button class="btn" data-act="switchacct">Switch</button>')
+                    + rw('Sign out', 'Ends this session', '<button class="btn ghost" data-act="signout">Sign out</button>')
+                    + (g.guest ? '' : rw('Remove from this device', 'Forgets this account here', '<button class="btn ghost" data-act="forget">Remove</button>'))
+            }
+            if (s === 1) return rw('Theme', 'Dark, light, or follow your device', sel('theme', [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']]))
+                + rw('Accent color', 'Buttons, highlights and glow', `<div class="swc">${accentList().map(c => `<button style="background:${c}" class="${(S.accent || ACCENTS[0]) === c ? 'on' : ''}" data-act="accent" data-v="${c}" aria-label="${c}"></button>`).join('')}</div>`)
+                + rw('Text size', 'Drag to resize the interface', rng('fs', 13, 19, 1))
+                + rw('Compact layout', 'Smaller tab strip and toolbar', sw('compact', S.compact))
+                + rw('Bar position', 'Top, bottom or a sidebar. Sidebars switch to top on small screens.', `<div class="seg">${['top', 'bottom', 'left', 'right'].map(d => `<button class="chip ${S.dock === d ? 'on' : ''}" data-act="dock" data-v="${d}">${d[0].toUpperCase() + d.slice(1)}</button>`).join('')}</div>`)
+                + rw('Background image', 'Sharp on StartPage, blurred while searching', '<div style="display:flex;gap:8px"><button class="btn" data-act="bgpick">Choose</button><button class="btn ghost" data-act="bgrm">Remove</button></div><input type="file" id="bgf" accept="image/*" hidden>')
+                + rw('Greeting', 'Time-based hello on StartPage', sw('greet', on('greet')))
+                + rw('Quote of the day', 'Shown under the search box', sw('quote', on('quote')));
+            if (s === 2) return rw('Quick presets', 'Low-power turns everything below off', '<div class="seg"><button class="btn" data-act="lowpower">Low-power</button><button class="btn ghost" data-act="fullpower">Full effects</button></div>')
+                + rw('Animations', 'Transitions, pop-ins, loading effects', sw('anim', on('anim')))
+                + rw('Parallax', 'Background moves with your mouse', sw('px', on('px')))
+                + rw('Floating glow orbs', 'Animated light behind the page', sw('fx', on('fx')))
+                + rw('Glow & shadows', 'Neon glow around controls', sw('glow', on('glow')))
+                + rw('Blur background in search', 'Disabling is much lighter on weak GPUs', sw('blurbg', on('blurbg')));
+            if (s === 3) return rw('Ad blocker', 'Hides ads on websites and skips YouTube ads. Desktop app only.', sw('adblock', on('adblock')))
+                + rw('SafeSearch', 'Hides explicit images and results', sw('safe', S.safe))
+                + rw('Location-based results', 'Uses approximate IP location. Required for Map.', sw('loc', S.loc))
+                + rw('Don’t save search history', 'New searches won’t be recorded', sw('nohist', !!S.nohist))
+                + rw('Site data', 'Clears cookies and cache for all sites', '<button class="btn ghost" data-act="cleardata">Clear</button>');
+            if (s === 4) return rw('Search history', `${H.length} saved on this device`, '<button class="btn ghost" data-act="clr">Clear all</button>')
+                + rw('Bookmarks', `${B.length} saved`, '<button class="btn ghost" data-act="clrbm">Clear all</button>')
+                + H.slice(0, 30).map(x => `<div class="row"><button data-q="${esc(x.q)}" style="text-align:left;flex:1">${esc(x.q)}</button><small>${new Date(x.t).toLocaleString()}</small></div>`).join('');
+            if (s === 5) return [['New tab', 'Ctrl+T'], ['Close tab', 'Ctrl+W'], ['Focus address bar', 'Ctrl+L or /'], ['Bookmark page', 'Ctrl+D'], ['StartPage', 'Alt+Home'], ['DevTools', 'F12'], ['Close menus', 'Esc']].map(r => rw(r[0], '', `<kbd class="chip">${r[1]}</kbd>`)).join('');
+            if (s === 6) return rw('Export backup', 'Settings, bookmarks and history as a file', '<button class="btn" data-act="export">Export</button>')
+                + rw('Import backup', 'Restore from a Quantum backup file', '<button class="btn ghost" data-act="import">Import</button><input type="file" id="imp" accept="application/json" hidden>')
+                + rw('Reset settings', 'Back to defaults. Bookmarks are kept.', '<button class="btn ghost" data-act="reset">Reset</button>');
+            if (s === 7) return rw('DevTools console', 'Watch index requests live. Shortcut: F12', sw('dev', S.dev));
+            return rw('Quantum', 'Powered by ' + esc(POWERED_BY), '<img src="QUANTUMFavicon.png" width="36" alt="">')
         }
         function settingsPage(t) { t.title = 'Settings'; t.sec = t.sec || 0; t.el.innerHTML = `<div class="wrap"><h2 style="margin-bottom:14px">Settings</h2><div class="set"><nav class="snav">${SECS.map((x, i) => `<button class="chip ${i === t.sec ? 'on' : ''}" data-act="sec" data-i="${i}">${x}</button>`).join('')}</nav><div class="panel" id="sp">${settingsBody(t.sec)}</div></div></div>`; bindBg(t) }
-        function bindBg(t) { const f = t.el.querySelector('#bgf'); if (f) f.onchange = () => f.files[0] && setBg(f.files[0]) }
+        function bindBg(t) {
+            const f = t.el.querySelector('#bgf'); if (f) f.onchange = () => f.files[0] && setBg(f.files[0]);
+            const av = t.el.querySelector('#avf'); if (av) av.onchange = () => av.files[0] && setAvatar(av.files[0], t);
+            const i = t.el.querySelector('#imp');
+            if (i) i.onchange = async () => { try { const j = JSON.parse(await i.files[0].text()); if (j.settings) { Object.assign(S, j.settings); sv('q_set2', S) } if (Array.isArray(j.bookmarks)) { B = j.bookmarks; sv('q_bm', B) } if (Array.isArray(j.history)) { H = j.history; sv('q_hist', H) } if (j.addons) { Object.keys(AO).forEach(k => delete AO[k]); Object.assign(AO, j.addons); sv('q_addons', AO); syncTools() } applyTheme(); applyDock(); toast('Imported'); refreshPanel(t) } catch { toast('Invalid backup file') } }
+        }
         function refreshPanel(t) { const p = t.el.querySelector('#sp'); if (p) { p.innerHTML = settingsBody(t.sec); bindBg(t) } }
         function pop(b) { if (!b) return; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop') }
         function showSec(t, i, btn) { if (i === t.sec) return; t.sec = i; t.el.querySelectorAll('.snav .chip').forEach((c, n) => c.classList.toggle('on', n === i)); pop(btn); const p = t.el.querySelector('#sp'); p.classList.add('swo'); setTimeout(() => { refreshPanel(t); p.classList.remove('swo', 'swi'); void p.offsetWidth; p.classList.add('swi') }, 120) }
         function clearSiteData() { const W = window.quantumWindow; if (W && W.clearData) W.clearData().then(() => toast('Site data cleared')); else toast('Clearing site data works in the desktop app') }
+
+        function avHtml(a) { return a.guest ? '<span class="av" style="background:var(--mu)">👤</span>' : `<span class="av" style="background:${a.color}">${a.avatar ? `<img src="${esc(a.avatar)}" alt="">` : ini(a.name)}</span>` }
+        function updMe() { const b = $('me'); if (b) b.innerHTML = ACC ? avHtml(ACC) : '' }
+        function openProfile() { const t = cur(); t.sec = 0; if (t.url.startsWith('quantum://settings')) render(t); else go(t, 'quantum://settings') }
+        function setAvatar(f, t) {
+            const r = new FileReader();
+            r.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), s = Math.min(im.width, im.height); c.width = c.height = 192; c.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 192, 192); ACC.avatar = c.toDataURL('image/jpeg', .85); saveAccts(); updMe(); refreshPanel(t); toast('Profile picture updated') }; im.onerror = () => toast('Could not read that image'); im.src = r.result };
+            r.readAsDataURL(f)
+        }
+        function clearSess() { try { localStorage.removeItem('q_sess'); sessionStorage.removeItem('q_sess') } catch { } ACC = null; updMe() }
+        function setSession(a, remember) { clearSess(); ACC = a; try { (remember && !a.guest ? localStorage : sessionStorage).setItem('q_sess', a.guest ? '__guest' : a.email) } catch { } updMe() }
+        const saveAccts = () => sv('q_accts', accts);
+        const saveApply = () => { sv('q_set2', S); applyTheme() };
+        const ACTS = {
+            sec: (d, t, el) => showSec(t, +d.i, el),
+            dock: (d, t) => { setDock(d.v); refreshPanel(t); pop(t.el.querySelector('[data-act=dock][data-v="' + d.v + '"]')) },
+            bgpick: (d, t) => t.el.querySelector('#bgf').click(),
+            bgrm: () => { applyBg(''); localStorage.removeItem('q_bg') },
+            clr: (d, t) => { H = []; sv('q_hist', H); refreshPanel(t) },
+            cleardata: () => clearSiteData(),
+            locon: (d, t) => { S.loc = true; sv('q_set2', S); render(t) },
+            ext: d => window.open(d.u, '_blank', 'noopener'),
+            accent: (d, t) => { S.accent = d.v; saveApply(); refreshPanel(t) },
+            lowpower: (d, t) => { Object.assign(S, { anim: false, px: false, fx: false, glow: false, blurbg: false }); saveApply(); refreshPanel(t); toast('Low-power mode on') },
+            fullpower: (d, t) => { Object.assign(S, { anim: true, px: true, fx: true, glow: true, blurbg: true }); saveApply(); refreshPanel(t); toast('Full effects on') },
+            switchacct: () => showGate('pick'),
+            signout: () => { clearSess(); showGate('pick') },
+            forget: () => { const m = ACC && ACC.email; accts = accts.filter(x => x.email !== m); saveAccts(); clearSess(); showGate('pick') },
+            stay: (d, t) => { if (ACC && !ACC.guest) { const was = !!localStorage.getItem('q_sess'); setSession(ACC, !was); refreshPanel(t); toast(was ? 'You’ll be asked next time' : 'You’ll stay signed in') } },
+            saveprof: (d, t) => { const n = t.el.querySelector('#pn').value.trim(); if (n && ACC) { ACC.name = n; const x = accts.find(y => y.email === ACC.email); if (x) { x.name = n; saveAccts() } toast('Saved') } },
+            export: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ settings: S, bookmarks: B, history: H, addons: AO }, null, 2)], { type: 'application/json' })); a.download = 'quantum-backup.json'; a.click() },
+            import: (d, t) => t.el.querySelector('#imp').click(),
+            reset: (d, t) => { if (confirm('Reset all settings to default?')) { S = { dock: 'top', safe: false, loc: false, dev: false, theme: 'dark' }; sv('q_set2', S); applyTheme(); applyDock(); toggleDev(false); refreshPanel(t) } },
+            clrbm: (d, t) => { B = []; sv('q_bm', B); updStar(); refreshPanel(t) },
+            aoinst: (d, t) => { AO[d.id] = true; aoSave(d.id, t); toast('Installed ' + ao(d.id).name) },
+            aorm: (d, t) => { delete AO[d.id]; aoSave(d.id, t); toast('Removed ' + ao(d.id).name) },
+            aocat: (d, t) => { t.aocat = d.v; storePage(t) },
+            avpick: (d, t) => t.el.querySelector('#avf').click(),
+            avrm: (d, t) => { if (ACC && !ACC.guest) { delete ACC.avatar; saveAccts(); updMe(); refreshPanel(t); toast('Profile picture removed') } }
+        };
         view.addEventListener('click', e => {
             const el = e.target.closest('[data-nav],[data-q],[data-act]'); if (!el) return; const t = cur(), d = el.dataset;
-            if (d.act) { if (d.act === 'sec') showSec(t, +d.i, el); else if (d.act === 'dock') { setDock(d.v); refreshPanel(t); pop(t.el.querySelector('[data-act=dock][data-v="' + d.v + '"]')) } else if (d.act === 'bgpick') t.el.querySelector('#bgf').click(); else if (d.act === 'bgrm') { applyBg(''); localStorage.removeItem('q_bg') } else if (d.act === 'clr') { H = []; sv('q_hist', H); refreshPanel(t) } else if (d.act === 'cleardata') clearSiteData(); else if (d.act === 'locon') { S.loc = true; sv('q_set2', S); render(t) } else if (d.act === 'login') auth('login'); else if (d.act === 'signup') auth('signup'); return }
+            if (d.act) { const f = ACTS[d.act]; if (f) f(d, t, el); return }
             if (d.q !== undefined) go(t, qurl(d.q, d.mode || 'all')); else go(t, d.nav)
         });
         view.addEventListener('auxclick', e => { if (e.button !== 1) return; const el = e.target.closest('[data-nav]'); if (el) { e.preventDefault(); newTab(el.dataset.nav) } });
+        view.addEventListener('input', e => { if (e.target.id === 'aoq') { const t = cur(); t.aoq = e.target.value; aoGrid(t); return } if (e.target.type === 'range' && e.target.dataset.set) { S[e.target.dataset.set] = +e.target.value; applyTheme() } });
         view.addEventListener('change', e => {
-            const k = e.target.dataset.set; if (!k) return; S[k] = e.target.checked; sv('q_set2', S); applyTheme(); if (k === 'dev') toggleDev(S.dev); if (k === 'loc') S.loc ? getLoc() : (LOC = null);
+            const el = e.target, k = el.dataset.set; if (el.dataset.ao) return aoToggle(el.dataset.ao, el.checked); if (!k) return;
+            S[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value; saveApply();
+            if (k === 'dev') toggleDev(S.dev);
+            if (k === 'adblock') tabs.forEach(x => { const w = pwv(x); if (w) try { w.reload() } catch { } });
+            if (k === 'loc') S.loc ? getLoc() : (LOC = null);
             const t = cur(); if (k === 'safe' && t.url.startsWith('quantum://search')) render(t)
         });
+
         function applyTheme() {
-            document.body.classList.toggle('dark', S.dark);
+            const b = document.body, d = S.theme === 'system' ? matchMedia('(prefers-color-scheme:dark)').matches : S.theme !== 'light';
+            b.classList.toggle('dark', d); b.classList.toggle('noanim', !on('anim')); b.classList.toggle('nofx', !on('fx')); b.classList.toggle('noblur', !on('blurbg')); b.classList.toggle('noglow', !on('glow')); b.classList.toggle('compact', !!S.compact); b.classList.toggle('noquote', !on('quote'));
+            b.style.fontSize = (S.fs || 15) + 'px';
+            const a = S.accent;
+            if (a) { const n = parseInt(a.slice(1), 16); b.style.setProperty('--acc', a); b.style.setProperty('--acc2', a); b.style.setProperty('--glow', `rgba(${n >> 16},${n >> 8 & 255},${n & 255},.35)`) }
+            else['--acc', '--acc2', '--glow'].forEach(k => b.style.removeProperty(k));
+            PX.ok = on('px') && on('anim') && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+            if (!PX.ok) pxAim(0, 0)
+        }
+        function applyBg(value) { bgi.style.backgroundImage = value ? `url(${value})` : '' }
+        function applyDock() { document.body.dataset.dock = innerWidth < 720 && /left|right/.test(S.dock) ? 'top' : S.dock }
+        function setDock(dock) { S.dock = dock; sv('q_set2', S); applyDock() }
+        function setBg(f) {
+            const r = new FileReader();
+            r.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), k = Math.min(1, 1920 / im.width); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const u = c.toDataURL('image/jpeg', .82); applyBg(u); try { localStorage.setItem('q_bg', u) } catch { toast('Image too large to save') } }; im.src = r.result };
+            r.readAsDataURL(f)
         }
 
-        function applyBg(value) {
-            bgi.style.backgroundImage = value ? `url(${value})` : '';
+        function showGate(mode, pre, msg) {
+            mode = mode || 'pick'; gateEl.hidden = false; gateEl.classList.remove('out');
+            const tile = (a, i) => `<div class="gt" data-g="pick" data-i="${i}">${avHtml(a)}<div><b>${esc(a.name)}</b><small>${esc(a.email)}</small></div><i data-g="rm" data-i="${i}" title="Remove from this device">✕</i></div>`;
+            const head = { pick: 'Choose an account', in: 'Sign in', up: 'Create your account' }[mode];
+            gateEl.innerHTML = `<div class="gc"><img src="QUANTUMFavicon.png" width="56" alt=""><h1>${head}</h1><p>to continue to Quantum</p>` + (mode === 'pick'
+                ? accts.map(tile).join('') + '<div class="gt" data-g="guest"><span class="av" style="background:var(--mu)">👤</span><div><b>Use as guest</b><small>Nothing is remembered after you close it</small></div></div><div class="gt" data-g="add"><span class="av" style="background:var(--surf2);color:var(--acc)">+</span><div><b>Add account</b></div></div>'
+                : `<div class="gm" id="gm" ${msg ? '' : 'hidden'}>${esc(msg || '')}</div><input class="fld" id="ge" type="email" placeholder="Email" value="${esc(pre || '')}" autocomplete="username"><input class="fld" id="gp" type="password" placeholder="Password" autocomplete="${mode === 'up' ? 'new-password' : 'current-password'}"><label class="gk"><input type="checkbox" id="gs" checked> Stay signed in on this device</label><button class="btn" id="gb" data-g="${mode === 'up' ? 'signup' : 'login'}" style="width:100%">${mode === 'up' ? 'Create account' : 'Sign in'}</button><div class="gl"><a data-g="${mode === 'up' ? 'add' : 'up'}">${mode === 'up' ? 'Have an account? Sign in' : 'Create account'}</a><a data-g="back">Back</a></div>`) + '</div>';
+            const f = $(pre ? 'gp' : 'ge'); if (f) f.focus()
         }
-
-        function applyDock() {
-            const dock = innerWidth < 720 && /left|right/.test(S.dock)
-                ? 'top'
-                : S.dock;
-
-            document.body.dataset.dock = dock;
-        }
-
-        function setDock(dock) {
-            S.dock = dock;
-            sv('q_set2', S);
-            applyDock();
-        }
-
-        async function auth(kind) {
-            const email = document.querySelector('#em')?.value.trim();
-            const password = document.querySelector('#pw2')?.value;
-
-            const showAccountMessage = message => {
-                const status = document.querySelector('#accountStatus');
-
-                if (status) {
-                    status.hidden = false;
-                    status.className = 'note warn';
-                    status.textContent = message;
-                }
-
-                qlog('e', message);
-            };
-
-            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                showAccountMessage('Enter a valid email address.');
-                return;
-            }
-
-            if (!password || password.length < 6) {
-                showAccountMessage('The password must be at least 6 characters.');
-                return;
-            }
-
-            if (!window.QUANTUM_SUPABASE?.url || !window.QUANTUM_SUPABASE?.key) {
-                showAccountMessage('Supabase configuration is missing.');
-                return;
-            }
-
-            const supabaseUrl = window.QUANTUM_SUPABASE.url.replace(/\/$/, '');
-            const endpoint = kind === 'signup'
-                ? `${supabaseUrl}/auth/v1/signup`
-                : `${supabaseUrl}/auth/v1/token?grant_type=password`;
-
+        async function authReq(kind, email, pw) {
+            const c = window.QUANTUM_SUPABASE; if (!c || !c.url || !c.key) return { err: 'Supabase configuration is missing.' };
+            const ep = kind === 'signup' ? '/auth/v1/signup' : kind === 'refresh' ? '/auth/v1/token?grant_type=refresh_token' : '/auth/v1/token?grant_type=password';
             try {
-                const response = await fetch(endpoint, {
-                    method: 'POST',
-                    headers: {
-                        apikey: window.QUANTUM_SUPABASE.key,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ email, password })
-                });
-
-                const text = await response.text();
-                let data = {};
-
-                try {
-                    data = text ? JSON.parse(text) : {};
-                } catch {
-                    data = { message: text };
-                }
-
-                if (!response.ok) {
-                    const message = (
-                        data.msg ||
-                        data.error_description ||
-                        data.message ||
-                        data.error ||
-                        text ||
-                        `Supabase returned HTTP ${response.status}`
-                    );
-
-                    const normalized = typeof message === 'string' ? message.toLowerCase() : '';
-
-                    if (normalized.includes('invalid login credentials')) {
-                        throw new Error('Incorrect email or password.');
-                    }
-
-                    if (normalized.includes('email not confirmed')) {
-                        throw new Error('Confirm your email address before signing in.');
-                    }
-
-                    if (normalized.includes('already registered')) {
-                        throw new Error('This email already has an account. Use Sign in.');
-                    }
-
-                    throw new Error(typeof message === 'string' ? message : 'Authentication failed.');
-                }
-
-                if (kind === 'signup') {
-                    if (data.access_token) {
-                        showAccountMessage('Account created and signed in.');
-                    } else {
-                        const status = document.querySelector('#accountStatus');
-
-                        if (status) {
-                            status.hidden = false;
-                            status.className = 'note';
-                            status.textContent = 'Account created. Check your email before signing in.';
-                        }
-                    }
-
-                    return;
-                }
-
-                localStorage.setItem('q_auth', JSON.stringify({
-                    email,
-                    access_token: data.access_token,
-                    refresh_token: data.refresh_token || ''
-                }));
-
-                const status = document.querySelector('#accountStatus');
-
-                if (status) {
-                    status.hidden = false;
-                    status.className = 'note';
-                    status.textContent = 'Signed in successfully.';
-                }
-
-                qlog('ok', 'Signed in successfully');
-            } catch (error) {
-                showAccountMessage(error.message || 'Authentication failed.');
+                const r = await fetch(c.url.replace(/\/$/, '') + ep, { method: 'POST', headers: { apikey: c.key, 'Content-Type': 'application/json' }, body: JSON.stringify(kind === 'refresh' ? { refresh_token: pw } : { email, password: pw }) });
+                const tx = await r.text(); let d = {}; try { d = tx ? JSON.parse(tx) : {} } catch { d = { message: tx } }
+                if (!r.ok) { const m = String(d.msg || d.error_description || d.message || d.error || 'Authentication failed.'), l = m.toLowerCase(); return { err: l.includes('invalid login') ? 'Incorrect email or password.' : l.includes('not confirmed') ? 'Confirm your email address before signing in.' : l.includes('already') ? 'This email already has an account. Use Sign in.' : m } }
+                return { d }
+            } catch (e) { return { err: 'Network error: ' + e.message } }
+        }
+        function enter(a, remember) {
+            setSession(a, remember); gateEl.classList.add('out'); setTimeout(() => gateEl.hidden = true, 300);
+            toast(a.guest ? 'Browsing as guest' : 'Welcome, ' + a.name);
+            const t = cur(); if (t && (t.url === 'quantum://home' || t.url.startsWith('quantum://settings'))) render(t)
+        }
+        async function gateAct(el) {
+            const a = el.dataset.g, i = +el.dataset.i;
+            if (a === 'pick') {
+                const ac = accts[i]; if (!ac) return; el.style.opacity = .6;
+                if (ac.refresh) { const r = await authReq('refresh', '', ac.refresh); if (r.d && r.d.access_token) { ac.token = r.d.access_token; ac.refresh = r.d.refresh_token || ac.refresh; saveAccts(); return enter(ac, true) } }
+                return showGate('in', ac.email, 'Session expired. Enter your password.')
             }
+            if (a === 'rm') { accts.splice(i, 1); saveAccts(); return showGate('pick') }
+            if (a === 'guest') return enter({ guest: true, name: 'Guest' }, false);
+            if (a === 'add') return showGate('in');
+            if (a === 'up') return showGate('up');
+            if (a === 'back') return showGate('pick');
+            if (a === 'login' || a === 'signup') {
+                const email = $('ge').value.trim(), pw = $('gp').value, m = $('gm'), err = s => { m.hidden = false; m.textContent = s };
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('Enter a valid email address.');
+                if (pw.length < 6) return err('The password must be at least 6 characters.');
+                const b = $('gb'), label = b.textContent; b.disabled = true; b.textContent = 'Please wait…';
+                const r = await authReq(a, email, pw); b.disabled = false; b.textContent = label;
+                if (r.err) return err(r.err);
+                if (!r.d.access_token) return showGate('in', email, 'Account created. Confirm your email, then sign in.');
+                let ac = accts.find(x => x.email === email); if (!ac) { ac = { email, name: email.split('@')[0], color: avc(email) }; accts.push(ac) }
+                ac.token = r.d.access_token; ac.refresh = r.d.refresh_token || ''; saveAccts(); enter(ac, $('gs').checked)
+            }
+        }
+        gateEl.addEventListener('click', e => { const el = e.target.closest('[data-g]'); if (el) { e.stopPropagation(); gateAct(el) } });
+        gateEl.addEventListener('keydown', e => { if (e.key === 'Enter' && $('gb')) $('gb').click() });
+        function initGate() {
+            let id = null; try { id = localStorage.getItem('q_sess') || sessionStorage.getItem('q_sess') } catch { }
+            if (id === '__guest') ACC = { guest: true, name: 'Guest' };
+            else if (accts.find(x => x.email === id)) ACC = accts.find(x => x.email === id);
+            else showGate('pick'); updMe()
         }
 
         const bootStarted = performance.now();
         let bootClock;
-
         function bootStatus(text, progress) {
-            const status = $('bootStatus');
-            const elapsed = $('bootElapsed');
-            const fill = $('bootFill');
-
-            if (status) {
-                status.textContent = text;
-            }
-
-            if (elapsed) {
-                elapsed.textContent = `${((performance.now() - bootStarted) / 1000).toFixed(1)}s`;
-            }
-
-            if (fill) {
-                fill.classList.remove('indeterminate');
-
-                if (progress === null) {
-                    fill.classList.add('indeterminate');
-                } else {
-                    fill.style.width = `${Math.max(0, Math.min(100, progress))}%`;
-                }
-            }
+            const status = $('bootStatus'), elapsed = $('bootElapsed'), fill = $('bootFill');
+            if (status) status.textContent = text;
+            if (elapsed) elapsed.textContent = `${((performance.now() - bootStarted) / 1000).toFixed(1)}s`;
+            if (fill) { fill.classList.remove('indeterminate'); if (progress === null) fill.classList.add('indeterminate'); else fill.style.width = `${Math.max(0, Math.min(100, progress))}%` }
         }
-
         function hideBoot() {
             clearInterval(bootClock);
-
-            const boot = $('boot');
-            if (!boot) return;
-
-            boot.style.opacity = '0';
-            boot.style.pointerEvents = 'none';
-
-            setTimeout(() => boot.remove(), 350);
+            const boot = $('boot'); if (!boot) return;
+            boot.style.opacity = '0'; boot.style.pointerEvents = 'none';
+            setTimeout(() => boot.remove(), 350)
         }
-
         function startQuantum() {
-            bootClock = setInterval(() => {
-                const elapsed = $('bootElapsed');
-
-                if (elapsed) {
-                    elapsed.textContent = `${((performance.now() - bootStarted) / 1000).toFixed(1)}s`;
-                }
-            }, 100);
-
+            bootClock = setInterval(() => { const e = $('bootElapsed'); if (e) e.textContent = `${((performance.now() - bootStarted) / 1000).toFixed(1)}s` }, 100);
             try {
                 bootStatus('Loading preferences…', 20);
                 $('pwt').textContent = POWERED_BY;
-                applyTheme();
-                applyDock();
-
+                applyTheme(); applyDock();
                 bootStatus('Loading background…', 35);
-
-                try {
-                    applyBg(localStorage.getItem('q_bg') || '');
-                } catch {
-                    qlog('w', 'Background could not be loaded');
-                }
-
+                try { applyBg(localStorage.getItem('q_bg') || '') } catch { qlog('w', 'Background could not be loaded') }
+                initGate();
                 bootStatus('Restoring pinned tabs…', 55);
-
-                ld('q_pins', []).forEach(item => {
-                    if (item?.url) {
-                        newTab(item.url);
-                    }
-                });
-
+                ld('q_pins', []).forEach(item => { if (item?.url) newTab(item.url) });
                 bootStatus('Creating start page…', 75);
-
-                if (!tabs.length) {
-                    newTab();
-                }
-
+                if (!tabs.length) newTab();
                 toggleDev(S.dev);
-                qlog('i', 'Quantum started');
+                syncTools(); qlog('i', 'Quantum started');
                 bootStatus('Ready', 100);
-
-                setTimeout(hideBoot, 350);
+                setTimeout(hideBoot, 350)
             } catch (error) {
                 console.error('Quantum initialization failed:', error);
-                bootStatus(`Startup failed: ${error.message}`, 100);
+                bootStatus(`Startup failed: ${error.message}`, 100)
             }
         }
-
         startQuantum();
     </script>
 </body>
