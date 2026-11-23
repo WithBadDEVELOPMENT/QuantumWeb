@@ -196,8 +196,6 @@ function openMain() {
         minHeight: 480,
         frame: false,
         show: false,
-        icon: path.join(__dirname, 'QUANTUMFavicon.png'),
-        backgroundColor: '#050507',
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
             contextIsolation: true,
@@ -255,15 +253,24 @@ function openSplash() {
         center: true,
         alwaysOnTop: true,
         skipTaskbar: false,
-        icon: path.join(__dirname, 'QUANTUMFavicon.png'),
-        backgroundColor: '#0d0d12',
-        show: false
+        webPreferences: {
+            contextIsolation: true,
+            nodeIntegration: false
+        }
     });
     splash.once('ready-to-show', () => {
         splash.show();
         setStatus('Checking for updates...', -1);
     });
     splash.loadFile(path.join(__dirname, 'updater.html'));
+
+    // Close the splash screen if the app is re-launched
+    app.on('second-instance', () => {
+        if (splash && !splash.isDestroyed()) {
+            splash.close();
+            splash = null;
+        }
+    });
 }
 
 function startUpdater() {
@@ -376,4 +383,16 @@ if (gotLock) {
 app.on('window-all-closed', () => {
     if (server) server.close();
     app.quit();
+});
+
+// Add a listener to close any existing node/electron-builder processes on startup
+app.on('ready', () => {
+    const { exec } = require('child_process');
+    exec('Get-Process node,electron-builder -ErrorAction SilentlyContinue | Stop-Process -Force', { shell: 'powershell.exe' }, (error, stdout, stderr) => {
+        if (error) {
+            log(`Error closing processes: ${stderr}`);
+        } else {
+            log('Closed existing node/electron-builder processes');
+        }
+    });
 });
