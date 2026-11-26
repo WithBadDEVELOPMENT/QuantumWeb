@@ -1,7 +1,7 @@
 {
     "name": "quantum",
     "productName": "QUANTUMweb",
-    "version": "1.3.1",
+    "version": "1.5.75",
     "main": "main.js",
     "scripts": {
         "start": "electron .",
