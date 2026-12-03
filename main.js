@@ -159,8 +159,6 @@ srv.get('/api/quote', async (req, res) => {
     }
 });
 
-// Add authentication routes here.
-
 srv.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 srv.get('/:file', (req, res, next) => {
     if (ALLOWED_FILES.has(req.params.file)) return res.sendFile(path.join(__dirname, req.params.file));
@@ -200,11 +198,16 @@ function setupSession() {
         .replace(/\sQUANTUMweb\/[\d.]+/i, '') || FALLBACK_UA;
     ses.setUserAgent(UA);
 
+    // FIX: Stripping Client Hints (sec-ch-ua) so Google doesn't detect Electron
     ses.webRequest.onBeforeSendHeaders((details, callback) => {
         const h = details.requestHeaders;
         for (const k of Object.keys(h)) {
-            if (k.toLowerCase() === 'sec-ch-ua' && typeof h[k] === 'string') {
-                h[k] = h[k].replace(/,?\s*"Electron";v="[^"]*"/i, '').replace(/^\s*,\s*/, '');
+            const lower = k.toLowerCase();
+            if (lower === 'sec-ch-ua' || lower === 'sec-ch-ua-full-version-list') {
+                if (typeof h[k] === 'string') {
+                    // Remove "Electron";v="..." and clean up commas
+                    h[k] = h[k].replace(/,?\s*"Electron";v="[^"]*"/gi, '').replace(/^\s*,\s*/, '').replace(/,\s*,/g, ',');
+                }
             }
         }
         callback({ requestHeaders: h });
@@ -242,6 +245,7 @@ function openMain() {
         webPreferences.nodeIntegration = false;
         webPreferences.contextIsolation = false;
         webPreferences.sandbox = false;
+        // Force the UA onto the webview so it doesn't send Electron's default
         params.useragent = UA;
         params.allowpopups = 'true';
     });
@@ -295,20 +299,12 @@ function startUpdater() {
         return openMain();
     }
 
-    // Do not block the application behind the update splash screen.
     openMain();
     startup = false;
 
-    autoUpdater.logger = {
-        info: log,
-        warn: log,
-        error: log,
-        debug: log
-    };
-
+    autoUpdater.logger = { info: log, warn: log, error: log, debug: log };
     autoUpdater.autoDownload = true;
     autoUpdater.autoInstallOnAppQuit = true;
-    log(`Updater started. Installed version ${app.getVersion()}`);
 
     const armStall = () => {
         clearTimeout(stallTimer);
@@ -323,7 +319,6 @@ function startUpdater() {
     autoUpdater.on('update-available', info => {
         clearTimeout(checkTimer);
         armStall();
-        log(`Update available: ${info.version}`);
         notify('Update found', `Downloading QUANTUMweb ${info.version}...`);
         setStatus(`Downloading update ${info.version}`, 0);
     });
@@ -335,21 +330,13 @@ function startUpdater() {
 
     autoUpdater.on('update-downloaded', info => {
         clearTimeout(stallTimer);
-        log(`Update downloaded: ${info.version}`);
         if (startup) {
-            notify('Update downloaded', `Installing QUANTUMweb ${info.version} now.`);
             setStatus('Installing update...', 100);
             setTimeout(() => autoUpdater.quitAndInstall(false, true), 2000);
-        } else {
-            notify('Update downloaded', `QUANTUMweb ${info.version} will install when you close the app.`);
         }
     });
 
-    autoUpdater.on('update-not-available', info => {
-        log(`No update. Latest published version is ${info && info.version}`);
-        finishStartup();
-    });
-
+    autoUpdater.on('update-not-available', () => finishStartup());
     autoUpdater.on('error', err => {
         log(`Error: ${(err && err.stack) || err}`);
         if (!startup) return;
@@ -357,16 +344,8 @@ function startUpdater() {
         setTimeout(finishStartup, 2500);
     });
 
-    checkTimer = setTimeout(() => {
-        log('Update check timed out');
-        finishStartup();
-    }, 15000);
-
-    autoUpdater.checkForUpdates().catch(err => {
-        log(`Check failed: ${err}`);
-        finishStartup();
-    });
-
+    checkTimer = setTimeout(() => finishStartup(), 15000);
+    autoUpdater.checkForUpdates().catch(err => finishStartup());
     setInterval(() => autoUpdater.checkForUpdates().catch(() => { }), 60 * 60 * 1000);
 }
 
@@ -408,11 +387,8 @@ function listen(p) {
 }
 
 async function startServer() {
-    try {
-        return await listen(PREFERRED_PORT);
-    } catch {
-        return listen(0);
-    }
+    try { return await listen(PREFERRED_PORT); }
+    catch { return listen(0); }
 }
 
 if (gotLock) {
