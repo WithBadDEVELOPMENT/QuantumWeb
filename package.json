@@ -1,58 +1,32 @@
 {
-    "name": "quantum",
-    "productName": "QUANTUMweb",
-    "version": "1.5.75",
-    "main": "main.js",
-    "scripts": {
-        "start": "electron .",
-        "release": "electron-builder --win nsis --publish always",
-        "dev": "npm start"
-    },
-    "build": {
-        "appId": "com.quantum.browser",
-        "productName": "QUANTUMweb",
-        "files": [
-            "main.js",
-            "preload.js",
-            "webview-preload.js",
-            "index.html",
-            "updater.html",
-            "supabase-config.js",
-            "QUANTUMFavicon.png",
-            "QUANTUMFavicon.ico",
-            "QUANTUMTextIcon.png",
-            "QUANTUMwebFavicon.png",
-            "package.json"
-        ],
-        "win": {
-            "target": "nsis",
-            "icon": "QUANTUMFavicon.ico"
-        },
-        "nsis": {
-            "oneClick": true,
-            "perMachine": false,
-            "createDesktopShortcut": true,
-            "artifactName": "QUANTUMweb-Installer.exe",
-            "installerIcon": "QUANTUMFavicon.ico",
-            "uninstallerIcon": "QUANTUMFavicon.ico",
-            "differentialPackage": false
-        },
-        "publish": [
-            {
-                "provider": "github",
-                "owner": "WithBadDEVELOPMENT",
-                "repo": "QuantumWeb",
-                "releaseType": "release"
-            }
-        ]
-    },
-    "dependencies": {
-        "cheerio": "^1.0.0-rc.12",
-        "electron-updater": "^6.0.0",
-        "express": "^4.18.2"
-    },
-    "devDependencies": {
-        "electron": "^45.4.1",
-        "electron-builder": "^26.18.0"
-    }
+  "name": "quantum-browser",
+  "productName": "QUANTUMweb",
+  "version": "2.0.0",
+  "description": "Quantum, a web-based browser with its own search index",
+  "main": "server.js",
+  "icon": "QUANTUMFavicon.ico",
+  "files": [
+    "server.js",
+    "index.html",
+    "QUANTUMFavicon.png",
+    "QUANTUMFavicon.ico",
+    "QUANTUMTextIcon.png",
+    "QUANTUMwebFavicon.png"
+  ],
+  "homepage": "https://github.com/WithBadDEVELOPMENT/QuantumWeb#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WithBadDEVELOPMENT/QuantumWeb.git"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0-rc.12",
+    "express": "^4.19.2"
+  }
 }
