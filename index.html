@@ -127,7 +127,9 @@
             cursor: grab;
             background: var(--surf);
             border: 1px solid var(--bd);
-            border-bottom: 0
+            border-bottom: 0;
+            overflow: hidden;
+            transition: color .2s,background-color .2s,box-shadow .25s,transform .2s var(--ease)
         }
 
             .tab.on {
@@ -136,25 +138,109 @@
                 border-top: 2px solid var(--acc)
             }
 
+            .tab:not(.on):not(.out):hover {
+                transform: translateY(-1px);
+                background: var(--surf2)
+            }
+
             .tab.new {
-                animation: tin .28s var(--spring)
+                animation: tin .36s var(--ease) backwards
+            }
+
+            .tab.pinpop {
+                animation: tpop .4s var(--spring)
+            }
+
+            .tab.out {
+                pointer-events: none;
+                animation: tout .26s var(--ease) forwards
+            }
+
+            .tab.dragging {
+                opacity: .4
+            }
+
+            .tab.over {
+                box-shadow: inset 3px 0 0 var(--acc)
             }
 
         @keyframes tin {
             from {
                 opacity: 0;
-                transform: translateY(6px) scale(.96)
+                transform: translateY(10px) scale(.88);
+                min-width: 0;
+                max-width: 0;
+                flex-basis: 0;
+                padding-left: 0;
+                padding-right: 0;
+                margin-right: -6px
             }
         }
 
-        .tab.out {
-            animation: tout .14s var(--ease) forwards
+        @keyframes tinb {
+            from {
+                opacity: 0;
+                transform: translateY(-10px) scale(.88);
+                min-width: 0;
+                max-width: 0;
+                flex-basis: 0;
+                padding-left: 0;
+                padding-right: 0;
+                margin-right: -6px
+            }
         }
 
         @keyframes tout {
             to {
                 opacity: 0;
-                transform: scale(.9)
+                transform: translateY(8px) scale(.85);
+                min-width: 0;
+                max-width: 0;
+                flex-basis: 0;
+                padding-left: 0;
+                padding-right: 0;
+                margin-right: -6px
+            }
+        }
+
+        @keyframes tinv {
+            from {
+                opacity: 0;
+                transform: translateX(-16px);
+                max-height: 0;
+                padding-top: 0;
+                padding-bottom: 0;
+                margin-bottom: -6px
+            }
+        }
+
+        @keyframes toutv {
+            to {
+                opacity: 0;
+                transform: translateX(-16px);
+                max-height: 0;
+                padding-top: 0;
+                padding-bottom: 0;
+                margin-bottom: -6px
+            }
+        }
+
+        @keyframes tpop {
+            40% {
+                transform: scale(1.1)
+            }
+        }
+
+        @keyframes tfade {
+            from {
+                opacity: 0;
+                transform: translateY(6px)
+            }
+        }
+
+        @keyframes tfadew {
+            from {
+                opacity: 0
             }
         }
 
@@ -278,13 +364,7 @@
             position: absolute;
             inset: 0;
             background: radial-gradient(circle at center,var(--surf) 0%,var(--bg) 70%) center/cover;
-            overflow: hidden;
-            transition: filter .35s var(--ease),transform .35s var(--ease)
-        }
-
-        .blur #bg {
-            filter: blur(18px);
-            transform: scale(1.1)
+            overflow: hidden
         }
 
         #bgi {
@@ -294,37 +374,60 @@
             will-change: transform
         }
 
+        #bgb {
+            position: absolute;
+            inset: -30px;
+            background: center/cover no-repeat;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .3s ease;
+            will-change: opacity
+        }
+
+        .blur #bgb {
+            opacity: 1
+        }
+
+        body.noblur .blur #bgb {
+            opacity: 0
+        }
+
         #bgo {
             position: absolute;
             inset: 0;
             will-change: transform;
-            pointer-events: none
+            pointer-events: none;
+            transition: opacity .3s
         }
 
-            #bgo:before, #bgo:after {
-                content: "";
-                position: absolute;
-                width: 55vmax;
-                height: 55vmax;
-                border-radius: 50%;
-                pointer-events: none;
-                will-change: transform;
-                animation: drift 22s ease-in-out infinite alternate
-            }
+        .blur #bgo {
+            opacity: 0
+        }
 
-            #bgo:before {
-                left: -15vmax;
-                top: -20vmax;
-                background: radial-gradient(circle,var(--glow),transparent 65%)
-            }
+        #bgo:before, #bgo:after {
+            content: "";
+            position: absolute;
+            width: 55vmax;
+            height: 55vmax;
+            border-radius: 50%;
+            pointer-events: none;
+            will-change: transform;
+            animation: drift 22s ease-in-out infinite alternate
+        }
 
-            #bgo:after {
-                right: -20vmax;
-                bottom: -25vmax;
-                background: radial-gradient(circle,rgba(217,70,239,.16),transparent 65%);
-                animation-duration: 29s;
-                animation-direction: alternate-reverse
-            }
+        #bgo:before {
+            left: -15vmax;
+            top: -20vmax;
+            background: radial-gradient(circle,var(--glow),transparent 65%)
+        }
+
+        #bgo:after {
+            right: -20vmax;
+            bottom: -25vmax;
+            background: radial-gradient(circle,rgba(217,70,239,.16),transparent 65%);
+            animation-duration: 29s;
+            animation-direction: alternate-reverse
+        }
 
         @keyframes drift {
             to {
@@ -333,8 +436,7 @@
         }
 
         .blur #bgo:before, .blur #bgo:after {
-            animation-play-state: paused;
-            opacity: .5
+            animation-play-state: paused
         }
 
         body.idle #bgo:before, body.idle #bgo:after, body.idle .home .word {
@@ -390,6 +492,14 @@
                 animation: rise .25s var(--ease)
             }
 
+            .pane.tfade {
+                animation: tfade .24s var(--ease)
+            }
+
+            .pane.web.tfade {
+                animation-name: tfadew
+            }
+
         @keyframes rise {
             from {
                 opacity: 0;
@@ -404,6 +514,15 @@
             height: 100%;
             border: 0;
             background: #fff
+        }
+
+        .ext {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            overflow: auto
         }
 
         .home {
@@ -467,22 +586,15 @@
                 position: absolute;
                 inset: -1px;
                 border-radius: inherit;
-                box-shadow: 0 0 0 3px var(--glow),0 0 30px var(--glow);
+                box-shadow: 0 0 0 3px var(--glow);
                 opacity: 0;
                 pointer-events: none;
                 transition: opacity .2s
             }
 
             .sb:focus-within:after {
-                opacity: 1;
-                animation: gp 1.8s ease-in-out infinite alternate
+                opacity: 1
             }
-
-        @keyframes gp {
-            to {
-                opacity: .45
-            }
-        }
 
         .go {
             background: var(--acc);
@@ -789,6 +901,7 @@
         }
 
         .bl {
+            display: block;
             width: 170px;
             height: 3px;
             border-radius: 3px;
@@ -797,18 +910,28 @@
             position: relative
         }
 
-            .bl:after {
-                content: "";
+            .bl b {
                 position: absolute;
                 inset: 0;
+                display: block;
+                width: 0;
+                border-radius: 3px;
                 background: linear-gradient(90deg,var(--acc),var(--acc2));
-                transform: translateX(-100%);
-                animation: ldb .3s var(--ease) forwards
+                transition: width .3s var(--ease)
             }
 
-        @keyframes ldb {
+                .bl b.indeterminate {
+                    width: 40%;
+                    animation: bind 1s ease-in-out infinite alternate
+                }
+
+        @keyframes bind {
+            from {
+                transform: translateX(-100%)
+            }
+
             to {
-                transform: none
+                transform: translateX(150%)
             }
         }
 
@@ -1138,10 +1261,19 @@
             flex: none;
             max-width: none;
             min-width: 0;
+            max-height: 64px;
             border: 1px solid var(--bd);
             border-radius: 10px;
             padding: 10px 12px
         }
+
+            body:is([data-dock=left],[data-dock=right]) .tab.new {
+                animation-name: tinv
+            }
+
+            body:is([data-dock=left],[data-dock=right]) .tab.out {
+                animation-name: toutv
+            }
 
             body:is([data-dock=left],[data-dock=right]) .tab.on {
                 border-top: 1px solid var(--bd);
@@ -1196,13 +1328,6 @@
         body[data-dock=bottom] .wc {
             top: auto;
             bottom: 5px
-        }
-
-        @keyframes tinb {
-            from {
-                opacity: 0;
-                transform: translateY(-6px) scale(.96)
-            }
         }
 
         .dk > header {
@@ -1545,8 +1670,15 @@
             place-items: center;
             color: #fff;
             font-weight: 700;
-            flex: none
+            flex: none;
+            overflow: hidden
         }
+
+            .av img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover
+            }
 
         .gk {
             display: flex;
@@ -1616,16 +1748,6 @@
             font-size: 12px;
             padding: 6px 12px
         }
-
-        .av {
-            overflow: hidden
-        }
-
-            .av img {
-                width: 100%;
-                height: 100%;
-                object-fit: cover
-            }
 
         #me .av {
             width: 28px;
@@ -1723,11 +1845,6 @@
             display: none
         }
 
-        body.noblur .blur #bg {
-            filter: none;
-            transform: none
-        }
-
         body.noglow * {
             box-shadow: none !important;
             filter: none !important
@@ -1806,7 +1923,7 @@
         </div>
     </header>
     <main id="stage">
-        <div id="bg"><div id="bgi"></div><div id="bgo"></div></div><div id="prog"></div>
+        <div id="bg"><div id="bgi"></div><div id="bgb"></div><div id="bgo"></div></div><div id="prog"></div>
         <div id="view"></div>
         <aside id="lib" aria-label="Library"><div class="lh"><div class="seg"><button class="chip on" data-lt="bm">Bookmarks</button><button class="chip" data-lt="hi">History</button></div><button class="ib" onclick="togglePanel(false)" aria-label="Close">✕</button></div><div id="lb"></div></aside><div id="toast"></div><div id="pw"><img src="QUANTUMFavicon.png" alt="">Powered by <b id="pwt"></b></div>
         <section id="dev"><header><b>DevTools · Console</b><span><button onclick="$('log').innerHTML=''" style="color:#fff">Clear</button> <button onclick="toggleDev()" style="color:#fff">✕</button></span></header><div id="log"></div></section>
@@ -1814,225 +1931,246 @@
     <div id="ctx" role="menu"></div>
     <script src="supabase-config.js"></script>
     <script>
-                const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-                const POWERED_BY = 'QUANTUM Index';
-                const IN_APP = !!(window.quantumWindow || window.process?.versions?.electron);
-                const SENS = /\b(porn\w*|nsfw|nude\w*|sex\w*|xxx|gore|nsfl|explicit|hentai|erotic\w*)\b/i;
-                const CAP = /captcha|unusual traffic|verify you are (a )?human|not a robot|are you a robot|security check|max challenge attempts/i;
-                const DEF = [['Wikipedia', 'https://en.wikipedia.org'], ['GitHub', 'https://github.com'], ['Reddit', 'https://reddit.com'], ['YouTube', 'https://youtube.com']];
-                const MODES = [['all', 'Full Index'], ['images', 'Images'], ['rec', 'Recommended'], ['shop', 'Shop'], ['map', 'Map']];
-                const ACCENTS = ['#9333ea', '#c026d3', '#2563eb', '#0891b2', '#059669', '#d97706', '#e11d48'];
-                const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { qlog('w', 'Storage full or blocked: ' + k) } };
-                let S = Object.assign({ dock: 'top', safe: false, loc: false, dev: false }, ld('q_set2', {})), H = ld('q_hist', []), B = ld('q_bm', []), tabs = [], active = null, LOC = null, ACC = null, accts = ld('q_accts', []);
-                if (!S.theme) S.theme = S.dark === false ? 'light' : 'dark';
-                const on = k => S[k] !== false;
-                const view = $('view'), stage = $('stage'), ctx = $('ctx'), gateEl = $('gate');
-                let libTab = 'bm', panelOpen = false, tt;
+        const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const POWERED_BY = 'QUANTUM Index';
+        const SENS = /\b(porn\w*|nsfw|nude\w*|sex\w*|xxx|gore|nsfl|explicit|hentai|erotic\w*)\b/i;
+        const CAP = /captcha|unusual traffic|verify you are (a )?human|not a robot|are you a robot|security check|max challenge attempts/i;
+        const DEF = [['Wikipedia', 'https://en.wikipedia.org'], ['GitHub', 'https://github.com'], ['Reddit', 'https://reddit.com'], ['YouTube', 'https://youtube.com']];
+        const MODES = [['all', 'Full Index'], ['images', 'Images'], ['rec', 'Recommended'], ['shop', 'Shop'], ['map', 'Map']];
+        const ACCENTS = ['#9333ea', '#c026d3', '#2563eb', '#0891b2', '#059669', '#d97706', '#e11d48'];
+        const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { qlog('w', 'Storage full or blocked: ' + k) } };
+        let S = Object.assign({ dock: 'top', safe: false, loc: false, dev: false }, ld('q_set2', {})), H = ld('q_hist', []), B = ld('q_bm', []), tabs = [], active = null, LOC = null, ACC = null, accts = ld('q_accts', []);
+        if (!S.theme) S.theme = S.dark === false ? 'light' : 'dark';
+        const on = k => S[k] !== false;
+        const view = $('view'), stage = $('stage'), ctx = $('ctx'), gateEl = $('gate');
+        let libTab = 'bm', panelOpen = false, tt;
 
-                const ini = n => (n || '?')[0].toUpperCase();
-                const avc = s => ACCENTS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % ACCENTS.length];
-                const cp = s => navigator.clipboard.writeText(s).then(() => toast('Copied'), () => toast('Copy failed'));
-                function toast(m) { const e = $('toast'); e.textContent = m; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2200) }
-                function winAct(a) { const q = window.quantumWindow; if (q && q[a]) return q[a](); if (a === 'maximize') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }) }
-                function qlog(t, m) { const el = document.createElement('div'); el.className = 'l-' + t; el.textContent = `[${new Date().toLocaleTimeString()}] ${m}`; const l = $('log'); l.appendChild(el); while (l.childElementCount > 250) l.firstChild.remove(); l.scrollTop = 1e9 }
-                function toggleDev(f) { S.dev = f ?? !S.dev; $('dev').classList.toggle('on', S.dev); sv('q_set2', S) }
-                addEventListener('error', e => qlog('e', e.message));
+        const ini = n => (n || '?')[0].toUpperCase();
+        const avc = s => ACCENTS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % ACCENTS.length];
+        const cp = s => navigator.clipboard.writeText(s).then(() => toast('Copied'), () => toast('Copy failed'));
+        function toast(m) { const e = $('toast'); e.textContent = m; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2200) }
+        function winAct(a) { const q = window.quantumWindow; if (q && q[a]) return q[a](); if (a === 'maximize') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }) }
+        function qlog(t, m) { const el = document.createElement('div'); el.className = 'l-' + t; el.textContent = `[${new Date().toLocaleTimeString()}] ${m}`; const l = $('log'); l.appendChild(el); while (l.childElementCount > 250) l.firstChild.remove(); l.scrollTop = 1e9 }
+        function toggleDev(f) { S.dev = f ?? !S.dev; $('dev').classList.toggle('on', S.dev); sv('q_set2', S) }
+        addEventListener('error', e => qlog('e', e.message));
 
-                function updStar() { const star = $('star'), t = cur(); if (!star) return; const b = !!t && B.some(i => i.url === t.url); star.textContent = b ? '★' : '☆'; star.classList.toggle('on', b) }
-                function goHome() { const t = cur(); if (!t) { newTab(); return } go(t, 'quantum://home') }
-                function toggleBm() {
-                    const t = cur();
-                    if (!t || t.url === 'quantum://home' || t.url.startsWith('quantum://settings') || t.url.startsWith('quantum://store')) return toast('Open a page before bookmarking it');
-                    const i = B.findIndex(x => x.url === t.url);
-                    if (i >= 0) { B.splice(i, 1); toast('Bookmark removed') } else { B.unshift({ title: t.title || t.url, url: t.url, t: Date.now() }); toast('Bookmarked') }
-                    sv('q_bm', B); updStar(); if (panelOpen) renderLib()
+        function updStar() { const star = $('star'), t = cur(); if (!star) return; const b = !!t && B.some(i => i.url === t.url); star.textContent = b ? '★' : '☆'; star.classList.toggle('on', b) }
+        function goHome() { const t = cur(); if (!t) { newTab(); return } go(t, 'quantum://home') }
+        function toggleBm() {
+            const t = cur();
+            if (!t || t.url === 'quantum://home' || t.url.startsWith('quantum://settings') || t.url.startsWith('quantum://store')) return toast('Open a page before bookmarking it');
+            const i = B.findIndex(x => x.url === t.url);
+            if (i >= 0) { B.splice(i, 1); toast('Bookmark removed') } else { B.unshift({ title: t.title || t.url, url: t.url, t: Date.now() }); toast('Bookmarked') }
+            sv('q_bm', B); updStar(); if (panelOpen) renderLib()
+        }
+        function renderLib() {
+            document.querySelectorAll('#lib [data-lt]').forEach(c => c.classList.toggle('on', c.dataset.lt === libTab));
+            const L = libTab === 'bm' ? B : H.map(h => ({ title: h.q, url: qurl(h.q), t: h.t }));
+            $('lb').innerHTML = L.length ? L.map((x, i) => `<div class="li" style="--i:${Math.min(i, 8)}" data-nav="${esc(x.url)}"><div><b>${esc(x.title || x.url)}</b><small>${esc(libTab === 'bm' ? x.url : new Date(x.t).toLocaleString())}</small></div><i data-del="${i}" title="Remove">✕</i></div>`).join('') : `<div class="em">${libTab === 'bm' ? 'No bookmarks yet.' : 'No history yet.'}</div>`
+        }
+        function togglePanel(f) { panelOpen = f ?? !panelOpen; document.body.classList.toggle('lib-open', panelOpen); if (panelOpen) renderLib() }
+        $('lib').addEventListener('click', e => {
+            const c = e.target.closest('[data-lt]'); if (c) { libTab = c.dataset.lt; return renderLib() }
+            const d = e.target.closest('[data-del]');
+            if (d) { e.stopPropagation(); if (libTab === 'bm') { B.splice(+d.dataset.del, 1); sv('q_bm', B); updStar() } else { H.splice(+d.dataset.del, 1); sv('q_hist', H) } return renderLib() }
+            const n = e.target.closest('[data-nav]'); if (n) { go(cur(), n.dataset.nav); if (innerWidth < 720) togglePanel(false) }
+        });
+
+        addEventListener('keydown', e => {
+            const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+            if (e.key === 'F12') { e.preventDefault(); toggleDev() }
+            if (e.key === 'Escape') closeCtx();
+            if (e.ctrlKey && e.shiftKey && k === 'i') { const w = pwv(cur()); if (w) { e.preventDefault(); w.openDevTools() } }
+            if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('omni').focus() }
+            if (e.altKey && k === 'home') { e.preventDefault(); goHome() }
+            if (mod && !e.shiftKey) {
+                if (k === 't') { e.preventDefault(); newTab() }
+                else if (k === 'w') { e.preventDefault(); closeTab(active) }
+                else if (k === 'l') { e.preventDefault(); $('omni').focus(); $('omni').select() }
+                else if (k === 'd') { e.preventDefault(); toggleBm() }
+            }
+        });
+
+        const PX = { x: 0, y: 0, tx: 0, ty: 0, raf: 0, home: true, ok: !matchMedia('(prefers-reduced-motion:reduce)').matches }, bgi = $('bgi'), bgo = $('bgo');
+        function pxTick() { PX.x += (PX.tx - PX.x) * .12; PX.y += (PX.ty - PX.y) * .12; bgi.style.transform = `translate3d(${(-PX.x * 20).toFixed(2)}px,${(-PX.y * 20).toFixed(2)}px,0)`; bgo.style.transform = `translate3d(${(PX.x * 38).toFixed(2)}px,${(PX.y * 38).toFixed(2)}px,0)`; PX.raf = Math.abs(PX.tx - PX.x) + Math.abs(PX.ty - PX.y) > .002 ? requestAnimationFrame(pxTick) : 0 }
+        function pxAim(x, y) { PX.tx = x; PX.ty = y; if (!PX.raf) PX.raf = requestAnimationFrame(pxTick) }
+        addEventListener('pointermove', e => { if (PX.ok && PX.home && e.pointerType !== 'touch') pxAim(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1) }, { passive: true });
+        document.documentElement.addEventListener('mouseleave', () => PX.home && pxAim(0, 0));
+        const idle = () => document.body.classList.toggle('idle', document.hidden || !document.hasFocus());
+        addEventListener('blur', idle); addEventListener('focus', idle); document.addEventListener('visibilitychange', idle);
+
+        const cur = () => tabs.find(t => t.id === active);
+        const pwv = t => t && t.el && t.el.querySelector('webview');
+        const paneFor = t => { if (!t.el) { t.el = document.createElement('div'); t.el.className = 'pane hid'; view.appendChild(t.el) } return t.el };
+        function newTab(url) { const u = url || 'quantum://home', t = { id: 't' + Math.random().toString(36).slice(2, 8), url: u, title: u === 'quantum://home' ? 'StartPage' : u.replace(/^https?:\/\//, ''), h: [u], i: 0 }; tabs.push(t); drawTabs(); switchTab(t.id) }
+        function sortTabs() { tabs.sort((a, b) => !!b.pin - !!a.pin) }
+        function togglePin(id) { const t = tabs.find(x => x.id === id); if (!t) return; t.pin = !t.pin; drawTabs(); qlog('i', (t.pin ? 'Pinned: ' : 'Unpinned: ') + t.title) }
+        function tabEl(t) { const el = document.createElement('div'); el.dataset.tab = t.id; el.draggable = true; el.className = 'tab new'; el.innerHTML = '<img src="QUANTUMFavicon.png" alt=""><b></b><i class="pb" title="Pin tab">📌</i><i class="cb">✕</i>'; el.querySelector('.pb').dataset.pin = t.id; el.querySelector('.cb').dataset.close = t.id; el.addEventListener('animationend', () => el.classList.remove('new'), { once: true }); return el }
+        let pinSig = '';
+        function drawTabs() {
+            sortTabs(); updStar(); const box = $('tabs');
+            tabs.forEach(t => { const el = t.tel || (t.tel = tabEl(t)), b = el.children[1], ti = t.title + (t.pin ? ' (pinned, double-click to unpin)' : ''); el.classList.toggle('on', t.id === active); el.classList.toggle('pinned', !!t.pin); if (b.textContent !== t.title) b.textContent = t.title; if (el.title !== ti) el.title = ti });
+            let ref = box.firstChild; tabs.forEach(t => { if (t.tel === ref) ref = ref.nextSibling; else box.insertBefore(t.tel, ref) });
+            const pins = tabs.filter(t => t.pin && !t.url.startsWith('quantum://settings')).map(t => ({ url: t.url, title: t.title })), sig = JSON.stringify(pins); if (sig !== pinSig) { pinSig = sig; sv('q_pins', pins) }
+        }
+        function switchTab(id) { active = id; drawTabs(); show(cur()) }
+        function closeTab(id, now) {
+            const t = tabs.find(x => x.id === id); if (!t) return;
+            if (!now && t.tel) { t.tel.classList.add('out'); return setTimeout(() => closeTab(id, true), 150) }
+            const i = tabs.indexOf(t); tabs.splice(i, 1); t.tel && t.tel.remove(); t.el && t.el.remove();
+            if (!tabs.length) return newTab();
+            if (active === id) { active = tabs[Math.max(0, i - 1)].id; drawTabs(); show(cur()) } else drawTabs()
+        }
+        function closeOthers(t) { switchTab(t.id); tabs.filter(x => x !== t && !x.pin).forEach(x => closeTab(x.id, true)) }
+        $('tabs').addEventListener('click', e => { const p = e.target.closest('[data-pin]'); if (p) return togglePin(p.dataset.pin); const c = e.target.closest('[data-close]'); if (c) return closeTab(c.dataset.close); const t = e.target.closest('[data-tab]'); if (t && t.dataset.tab !== active) switchTab(t.dataset.tab) });
+        $('tabs').addEventListener('dblclick', e => { const t = e.target.closest('[data-tab]'); if (t) togglePin(t.dataset.tab) });
+        $('tabs').addEventListener('auxclick', e => { if (e.button !== 1) return; const t = e.target.closest('[data-tab]'); if (t) { e.preventDefault(); closeTab(t.dataset.tab) } });
+        $('tabs').addEventListener('contextmenu', e => {
+            const el = e.target.closest('[data-tab]'); if (!el) return; e.preventDefault(); e.stopPropagation();
+            const t = tabs.find(x => x.id === el.dataset.tab); if (!t) return;
+            openCtx([[t.pin ? 'Unpin tab' : 'Pin tab', () => togglePin(t.id)], ['Reload tab', () => { const w = pwv(t); w ? w.reload() : render(t) }], ['Duplicate tab', () => newTab(t.url)], '-', ['Close tab', () => closeTab(t.id), { bad: 1 }], ['Close other tabs', () => closeOthers(t), { bad: 1, off: tabs.length < 2 }]], e.clientX, e.clientY)
+        });
+        let lp, drag = null;
+        $('tabs').addEventListener('touchstart', e => { const t = e.target.closest('[data-tab]'); if (t && !e.target.closest('[data-close],[data-pin]')) lp = setTimeout(() => togglePin(t.dataset.tab), 550) }, { passive: true });
+        ['touchend', 'touchmove', 'touchcancel'].forEach(n => $('tabs').addEventListener(n, () => clearTimeout(lp), { passive: true }));
+        $('tabs').addEventListener('dragstart', e => { const t = e.target.closest('[data-tab]'); drag = t && t.dataset.tab; if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', drag || '') } });
+        $('tabs').addEventListener('dragover', e => { if (drag) e.preventDefault() });
+        $('tabs').addEventListener('drop', e => { e.preventDefault(); const o = e.target.closest('[data-tab]'); if (!drag || !o || o.dataset.tab === drag) return; const a = tabs.findIndex(x => x.id === drag), ob = tabs.findIndex(x => x.id === o.dataset.tab), [m] = tabs.splice(a, 1), b = tabs.findIndex(x => x.id === o.dataset.tab); tabs.splice(a < ob ? b + 1 : b, 0, m); drag = null; drawTabs() });
+        $('tabs').addEventListener('dragend', () => { drag = null; drawTabs() });
+
+        function closeCtx() { ctx.classList.remove('on') }
+        function openCtx(items, x, y) {
+            ctx.innerHTML = '';
+            items.forEach(it => { if (it === '-') return ctx.appendChild(document.createElement('hr')); const b = document.createElement('button'), o = it[2] || {}; b.textContent = it[0]; if (o.bad) b.className = 'bad'; b.disabled = !!o.off; b.onclick = () => { closeCtx(); it[1]() }; ctx.appendChild(b) });
+            ctx.classList.add('on'); const r = ctx.getBoundingClientRect();
+            ctx.style.left = Math.max(4, Math.min(x, innerWidth - r.width - 4)) + 'px'; ctx.style.top = Math.max(4, Math.min(y, innerHeight - r.height - 4)) + 'px'
+        }
+        const baseMenu = () => [['Back', () => nav(-1)], ['Forward', () => nav(1)], ['Reload', () => nav(0)], '-', ['Bookmark this page', toggleBm], ['Home', goHome], ['New tab', () => newTab()], '-', ['Library', () => togglePanel()], ['Developer console', () => toggleDev()], ['Add-on store', () => go(cur(), 'quantum://store')], ['Settings', () => go(cur(), 'quantum://settings')]].concat(has('zoom') && pwv(cur()) ? ['-', ['Zoom in', () => zoomBy(.1)], ['Zoom out', () => zoomBy(-.1)], ['Reset zoom', () => zoomBy(0)]] : []);
+        function webMenu(t, wv, p, x, y) {
+            let it = [];
+            if (p.link) it.push(['Open link in new tab', () => newTab(p.link)], ['Copy link address', () => cp(p.link)], '-');
+            if (p.img) it.push(['Open image in new tab', () => newTab(p.img)], ['Copy image address', () => cp(p.img)], '-');
+            if (p.edit) it.push(['Cut', () => wv.cut()], ['Copy', () => wv.copy()], ['Paste', () => wv.paste()], '-');
+            else if (p.sel) it.push(['Copy', () => wv.copy()], ['Search for “' + p.sel.slice(0, 22) + '”', () => newTab(qurl(p.sel))], '-');
+            openCtx(it.concat(baseMenu(), ['-', ['Inspect element', () => wv.inspectElement(Math.round(p.x), Math.round(p.y))]]), x, y)
+        }
+        document.addEventListener('contextmenu', e => {
+            if (e.target.closest('#ctx,#tabs,webview,iframe,#gate')) return;
+            e.preventDefault();
+            const a = e.target.closest('[data-nav]'), i = e.target.closest('input,textarea'), s = String(getSelection()).trim(); let it = [];
+            if (a) it.push(['Open in new tab', () => newTab(a.dataset.nav)], ['Open in this tab', () => go(cur(), a.dataset.nav)], ['Copy link', () => cp(a.dataset.nav)], '-');
+            if (i) it.push(['Cut', () => document.execCommand('cut')], ['Copy', () => document.execCommand('copy')], ['Paste', () => navigator.clipboard.readText().then(t => { i.focus(); document.execCommand('insertText', false, t) })], '-');
+            else if (s) it.push(['Copy', () => cp(s)], ['Search for “' + s.slice(0, 22) + '”', () => newTab(qurl(s))], '-');
+            openCtx(it.concat(baseMenu()), e.clientX, e.clientY)
+        });
+        addEventListener('mousedown', e => { if (!e.target.closest('#ctx')) closeCtx() });
+        addEventListener('blur', closeCtx);
+
+        function qurl(q, m = 'all') { return `quantum://search?q=${encodeURIComponent(q)}&mode=${m}` }
+        function parse(v) { v = v.trim(); if (has('bangs')) { const m = v.match(/^!(\w+)\s+(.+)/); if (m && BANGS[m[1]]) return BANGS[m[1]](encodeURIComponent(m[2])) } if (/^(https?|quantum):\/\//i.test(v)) return v; if (v.includes('.') && !v.includes(' ')) return 'https://' + v; return qurl(v) }
+        function go(t, url, push = true) { if (push) { t.h = t.h.slice(0, t.i + 1); t.h.push(url); t.i = t.h.length - 1 } t.url = url; render(t) }
+        function nav(d) {
+            const t = cur(), w = pwv(t);
+            if (w) { try { if (d === 0) return w.reload(); if (d < 0 && w.canGoBack()) return w.goBack(); if (d > 0 && w.canGoForward()) return w.goForward() } catch { } }
+            if (d === 0) return render(t); const n = t.i + d; if (n < 0 || n >= t.h.length) return; t.i = n; t.url = t.h[n]; render(t)
+        }
+        $('omni').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value.trim()) { go(cur(), parse(e.target.value)); e.target.blur() } });
+
+        let pt = [];
+        function prog(on) {
+            pt.forEach(clearTimeout); pt = []; const p = $('prog');
+            if (!on) { p.style.transform = 'scaleX(1)'; pt.push(setTimeout(() => { p.style.opacity = 0 }, 300), setTimeout(() => { p.style.transform = 'scaleX(0)'; p.style.opacity = 1 }, 650)); return }
+            p.style.opacity = 1; p.style.transform = 'scaleX(.15)';[[300, .4], [900, .65], [1800, .85]].forEach(([ms, v]) => pt.push(setTimeout(() => p.style.transform = `scaleX(${v})`, ms)))
+        }
+
+        async function getLoc() { if (!S.loc) return null; if (LOC) return LOC; try { const r = await fetch('https://ipapi.co/json/'); const d = await r.json(); LOC = { city: d.city, region: d.region, lat: d.latitude, lon: d.longitude }; qlog('ok', `Approx. location resolved: ${d.city}, ${d.region}`) } catch (e) { qlog('e', 'Location lookup failed: ' + e.message) } return LOC }
+        async function api(path, q) { const l = await getLoc(); const u = `/api/${path}?q=${encodeURIComponent(q)}&safe=${S.safe ? 1 : 0}` + (l ? `&near=${encodeURIComponent(l.city + ', ' + l.region)}` : ''); qlog('i', 'GET ' + u); const t0 = performance.now(); const r = await fetch(u), d = await r.json(); if (!r.ok) throw new Error(d.error || 'Request failed'); qlog('ok', `${(d.results || []).length} results in ${Math.round(performance.now() - t0)}ms`); return d.results || [] }
+        async function quote() { const k = new Date().toDateString(), c = ld('q_quote', {}); if (c.k === k) return c; let q = { q: 'The secret of getting ahead is getting started.', a: 'Mark Twain' }; try { const r = await fetch('/api/quote'); const d = await r.json(); q = { q: d.q || d.quote, a: d.a || d.author } } catch { qlog('w', '/api/quote unavailable, using fallback') } q.k = k; sv('q_quote', q); return q }
+
+        const GUEST = '(' + function () {
+            if (window.__qx) return; window.__qx = 1; var L = console.log.bind(console);
+            addEventListener('contextmenu', function (e) {
+                var t = e.target, els = document.elementsFromPoint(e.clientX, e.clientY).slice(0, 6), img = '', link = '', k, a, s = String(getSelection()).trim(), ed = !!(t.isContentEditable || /^(INPUT|TEXTAREA)$/.test(t.tagName));
+                for (k = 0; k < els.length; k++) { if (!img && els[k].tagName === 'IMG') img = els[k].currentSrc || els[k].src; if (!link) { a = els[k].closest('a[href]'); if (a) link = a.href } }
+                if (ed && t.value != null && t.selectionStart != null) s = t.value.slice(t.selectionStart, t.selectionEnd);
+                e.preventDefault();
+                L('__QCTX__' + JSON.stringify({ x: e.clientX, y: e.clientY, link: link, img: img, sel: s.slice(0, 200), edit: ed }))
+            }, true);
+            addEventListener('mousedown', function () { L('__QCLOSE__') }, true)
+        } + ')()';
+
+        function embedUrl(u) {
+            try {
+                const x = new URL(u), h = x.hostname.replace(/^(www|m)\./, ''); let id;
+                if (h === 'youtu.be') id = x.pathname.slice(1);
+                else if (h.endsWith('youtube.com')) {
+                    if (x.pathname === '/watch') id = x.searchParams.get('v');
+                    else { const m = x.pathname.match(/^\/(shorts|embed|live|v)\/([\w-]{6,})/); if (m) id = m[2] }
+                    const pl = x.searchParams.get('list');
+                    if (!id && x.pathname === '/playlist' && pl) return { url: 'https://www.youtube-nocookie.com/embed/videoseries?list=' + encodeURIComponent(pl) }
                 }
-                function renderLib() {
-                    document.querySelectorAll('#lib [data-lt]').forEach(c => c.classList.toggle('on', c.dataset.lt === libTab));
-                    const L = libTab === 'bm' ? B : H.map(h => ({ title: h.q, url: qurl(h.q), t: h.t }));
-                    $('lb').innerHTML = L.length ? L.map((x, i) => `<div class="li" style="--i:${Math.min(i, 8)}" data-nav="${esc(x.url)}"><div><b>${esc(x.title || x.url)}</b><small>${esc(libTab === 'bm' ? x.url : new Date(x.t).toLocaleString())}</small></div><i data-del="${i}" title="Remove">✕</i></div>`).join('') : `<div class="em">${libTab === 'bm' ? 'No bookmarks yet.' : 'No history yet.'}</div>`
+                if (id) { const s = parseInt(x.searchParams.get('t')); return { url: 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id.slice(0, 20)) + '?rel=0&playsinline=1' + (s ? '&start=' + s : '') } }
+                if (h === 'vimeo.com') { const m = x.pathname.match(/^\/(\d+)/); if (m) return { url: 'https://player.vimeo.com/video/' + m[1] } }
+                return { url: u, host: h, block: /(^|\.)(youtube\.com|google\.com|facebook\.com|instagram\.com|x\.com|twitter\.com|netflix\.com|reddit\.com|github\.com|twitch\.tv|tiktok\.com|linkedin\.com|amazon\.com)$/.test(h) }
+            } catch { return { url: u } }
+        }
+
+        function mountPage(v, t, u) {
+            const inApp = window.quantumWindow || /Electron/i.test(navigator.userAgent);
+            t.title = u.replace(/^https?:\/\//, '');
+            if (!inApp) {
+                const eu = embedUrl(u); qlog('i', 'Iframe navigate ' + eu.url);
+                if (eu.block) {
+                    const yt = /youtube/.test(eu.host);
+                    v.innerHTML = `<div style="position:absolute;inset:0;overflow:auto;display:grid;place-items:center;padding:20px"><div class="gc"><h1>${esc(eu.host)} can’t open inside a browser tab</h1><p>This site forbids being embedded. ${yt ? 'Individual videos (watch links) do play here. Search for one below.' : 'Open it in a real window instead.'}</p><button class="btn" style="width:100%;margin-bottom:8px" data-act="ext" data-u="${esc(u)}">Open in a new window ↗</button>${yt ? '<button class="btn ghost" style="width:100%" data-q="youtube videos">Find videos in Quantum</button>' : ''}</div></div>`;
+                    return
                 }
-                function togglePanel(f) { panelOpen = f ?? !panelOpen; document.body.classList.toggle('lib-open', panelOpen); if (panelOpen) renderLib() }
-                $('lib').addEventListener('click', e => {
-                    const c = e.target.closest('[data-lt]'); if (c) { libTab = c.dataset.lt; return renderLib() }
-                    const d = e.target.closest('[data-del]');
-                    if (d) { e.stopPropagation(); if (libTab === 'bm') { B.splice(+d.dataset.del, 1); sv('q_bm', B); updStar() } else { H.splice(+d.dataset.del, 1); sv('q_hist', H) } return renderLib() }
-                    const n = e.target.closest('[data-nav]'); if (n) { go(cur(), n.dataset.nav); if (innerWidth < 720) togglePanel(false) }
-                });
+                v.innerHTML = `<iframe src="${esc(eu.url)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><button class="btn ghost xo" data-act="ext" data-u="${esc(u)}">Open externally ↗</button>`;
+                return
+            }
+            qlog('i', 'Webview navigate ' + u);
+            v.innerHTML = `<webview src="${esc(u)}" useragent="${esc(UA)}" allowpopups></webview>`;
+            const wv = v.querySelector('webview');
+            if (!wv) return;
+            const act = () => t.id === active;
+            wv.addEventListener('did-start-loading', () => act() && prog(true));
+            wv.addEventListener('did-stop-loading', () => act() && prog(false));
+            wv.addEventListener('page-title-updated', e => { if (t.url === u) { t.title = e.title; drawTabs() } });
+            const live = e => { if (e.isMainFrame === false) return; t.live = e.url; if (act()) $('omni').value = e.url };
+            wv.addEventListener('did-navigate', e => { qlog('i', 'Reached ' + e.url); live(e) });
+            wv.addEventListener('did-navigate-in-page', live);
+            wv.addEventListener('console-message', e => {
+                const m = e.message || '';
+                if (m.startsWith('__QCTX__')) { try { const p = JSON.parse(m.slice(8)), r = wv.getBoundingClientRect(); webMenu(t, wv, p, r.left + p.x, r.top + p.y) } catch (err) { qlog('e', err.message) } return }
+                if (m === '__QCLOSE__') return closeCtx();
+                if (e.level >= 2) qlog('w', 'Page: ' + m)
+            });
+            wv.addEventListener('did-fail-load', e => { if (e.isMainFrame && e.errorCode !== -3) { qlog('e', 'Load failed ' + e.errorCode + ' ' + e.errorDescription + ': ' + e.validatedURL); v.insertAdjacentHTML('beforeend', `<div class="note warn" style="position:absolute;top:12px;left:12px;right:12px;z-index:2"><span>Couldn’t load this page: ${esc(e.errorDescription)}</span></div>`) } });
+            wv.addEventListener('dom-ready', async () => {
+                try { wv.executeJavaScript(GUEST) } catch (err) { qlog('e', err.message) }
+                pageAddons(wv);
+                try {
+                    const txt = (await wv.executeJavaScript('document.title+" | "+(document.body?document.body.innerText.slice(0,400):"")')).replace(/\s+/g, ' ');
+                    qlog('i', 'Page text: ' + txt);
+                    if (CAP.test(txt)) { toast('This site is asking for verification'); qlog('w', 'Captcha or verification page detected') }
+                } catch (err) { qlog('e', err.message) }
+            })
+        }
 
-                addEventListener('keydown', e => {
-                    const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
-                    if (e.key === 'F12') { e.preventDefault(); toggleDev() }
-                    if (e.key === 'Escape') closeCtx();
-                    if (e.ctrlKey && e.shiftKey && k === 'i') { const w = pwv(cur()); if (w) { e.preventDefault(); w.openDevTools() } }
-                    if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('omni').focus() }
-                    if (e.altKey && k === 'home') { e.preventDefault(); goHome() }
-                    if (mod && !e.shiftKey) {
-                        if (k === 't') { e.preventDefault(); newTab() }
-                        else if (k === 'w') { e.preventDefault(); closeTab(active) }
-                        else if (k === 'l') { e.preventDefault(); $('omni').focus(); $('omni').select() }
-                        else if (k === 'd') { e.preventDefault(); toggleBm() }
-                    }
-                });
-
-                const PX = { x: 0, y: 0, tx: 0, ty: 0, raf: 0, home: true, ok: !matchMedia('(prefers-reduced-motion:reduce)').matches }, bgi = $('bgi'), bgo = $('bgo');
-                function pxTick() { PX.x += (PX.tx - PX.x) * .12; PX.y += (PX.ty - PX.y) * .12; bgi.style.transform = `translate3d(${(-PX.x * 20).toFixed(2)}px,${(-PX.y * 20).toFixed(2)}px,0)`; bgo.style.transform = `translate3d(${(PX.x * 38).toFixed(2)}px,${(PX.y * 38).toFixed(2)}px,0)`; PX.raf = Math.abs(PX.tx - PX.x) + Math.abs(PX.ty - PX.y) > .002 ? requestAnimationFrame(pxTick) : 0 }
-                function pxAim(x, y) { PX.tx = x; PX.ty = y; if (!PX.raf) PX.raf = requestAnimationFrame(pxTick) }
-                addEventListener('pointermove', e => { if (PX.ok && PX.home && e.pointerType !== 'touch') pxAim(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1) }, { passive: true });
-                document.documentElement.addEventListener('mouseleave', () => PX.home && pxAim(0, 0));
-                const idle = () => document.body.classList.toggle('idle', document.hidden || !document.hasFocus());
-                addEventListener('blur', idle); addEventListener('focus', idle); document.addEventListener('visibilitychange', idle);
-
-                const cur = () => tabs.find(t => t.id === active);
-                const pwv = t => t && t.el && t.el.querySelector('webview');
-                const paneFor = t => { if (!t.el) { t.el = document.createElement('div'); t.el.className = 'pane hid'; view.appendChild(t.el) } return t.el };
-                function newTab(url) { const u = url || 'quantum://home', t = { id: 't' + Math.random().toString(36).slice(2, 8), url: u, title: u === 'quantum://home' ? 'StartPage' : u.replace(/^https?:\/\//, ''), h: [u], i: 0 }; tabs.push(t); drawTabs(); switchTab(t.id) }
-                function sortTabs() { tabs.sort((a, b) => !!b.pin - !!a.pin) }
-                function togglePin(id) { const t = tabs.find(x => x.id === id); if (!t) return; t.pin = !t.pin; drawTabs(); qlog('i', (t.pin ? 'Pinned: ' : 'Unpinned: ') + t.title) }
-                function tabEl(t) { const el = document.createElement('div'); el.dataset.tab = t.id; el.draggable = true; el.className = 'tab new'; el.innerHTML = '<img src="QUANTUMFavicon.png" alt=""><b></b><i class="pb" title="Pin tab">📌</i><i class="cb">✕</i>'; el.querySelector('.pb').dataset.pin = t.id; el.querySelector('.cb').dataset.close = t.id; el.addEventListener('animationend', () => el.classList.remove('new'), { once: true }); return el }
-                let pinSig = '';
-                function drawTabs() {
-                    sortTabs(); updStar(); const box = $('tabs');
-                    tabs.forEach(t => { const el = t.tel || (t.tel = tabEl(t)), b = el.children[1], ti = t.title + (t.pin ? ' (pinned, double-click to unpin)' : ''); el.classList.toggle('on', t.id === active); el.classList.toggle('pinned', !!t.pin); if (b.textContent !== t.title) b.textContent = t.title; if (el.title !== ti) el.title = ti });
-                    let ref = box.firstChild; tabs.forEach(t => { if (t.tel === ref) ref = ref.nextSibling; else box.insertBefore(t.tel, ref) });
-                    const pins = tabs.filter(t => t.pin && !t.url.startsWith('quantum://settings')).map(t => ({ url: t.url, title: t.title })), sig = JSON.stringify(pins); if (sig !== pinSig) { pinSig = sig; sv('q_pins', pins) }
-                }
-                function switchTab(id) { active = id; drawTabs(); show(cur()) }
-                function closeTab(id, now) {
-                    const t = tabs.find(x => x.id === id); if (!t) return;
-                    if (!now && t.tel) { t.tel.classList.add('out'); return setTimeout(() => closeTab(id, true), 150) }
-                    const i = tabs.indexOf(t); tabs.splice(i, 1); t.tel && t.tel.remove(); t.el && t.el.remove();
-                    if (!tabs.length) return newTab();
-                    if (active === id) { active = tabs[Math.max(0, i - 1)].id; drawTabs(); show(cur()) } else drawTabs()
-                }
-                function closeOthers(t) { switchTab(t.id); tabs.filter(x => x !== t && !x.pin).forEach(x => closeTab(x.id, true)) }
-                $('tabs').addEventListener('click', e => { const p = e.target.closest('[data-pin]'); if (p) return togglePin(p.dataset.pin); const c = e.target.closest('[data-close]'); if (c) return closeTab(c.dataset.close); const t = e.target.closest('[data-tab]'); if (t && t.dataset.tab !== active) switchTab(t.dataset.tab) });
-                $('tabs').addEventListener('dblclick', e => { const t = e.target.closest('[data-tab]'); if (t) togglePin(t.dataset.tab) });
-                $('tabs').addEventListener('auxclick', e => { if (e.button !== 1) return; const t = e.target.closest('[data-tab]'); if (t) { e.preventDefault(); closeTab(t.dataset.tab) } });
-                $('tabs').addEventListener('contextmenu', e => {
-                    const el = e.target.closest('[data-tab]'); if (!el) return; e.preventDefault(); e.stopPropagation();
-                    const t = tabs.find(x => x.id === el.dataset.tab); if (!t) return;
-                    openCtx([[t.pin ? 'Unpin tab' : 'Pin tab', () => togglePin(t.id)], ['Reload tab', () => { const w = pwv(t); w ? w.reload() : render(t) }], ['Duplicate tab', () => newTab(t.url)], '-', ['Close tab', () => closeTab(t.id), { bad: 1 }], ['Close other tabs', () => closeOthers(t), { bad: 1, off: tabs.length < 2 }]], e.clientX, e.clientY)
-                });
-                let lp, drag = null;
-                $('tabs').addEventListener('touchstart', e => { const t = e.target.closest('[data-tab]'); if (t && !e.target.closest('[data-close],[data-pin]')) lp = setTimeout(() => togglePin(t.dataset.tab), 550) }, { passive: true });
-                ['touchend', 'touchmove', 'touchcancel'].forEach(n => $('tabs').addEventListener(n, () => clearTimeout(lp), { passive: true }));
-                $('tabs').addEventListener('dragstart', e => { const t = e.target.closest('[data-tab]'); drag = t && t.dataset.tab; if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', drag || '') } });
-                $('tabs').addEventListener('dragover', e => { if (drag) e.preventDefault() });
-                $('tabs').addEventListener('drop', e => { e.preventDefault(); const o = e.target.closest('[data-tab]'); if (!drag || !o || o.dataset.tab === drag) return; const a = tabs.findIndex(x => x.id === drag), ob = tabs.findIndex(x => x.id === o.dataset.tab), [m] = tabs.splice(a, 1), b = tabs.findIndex(x => x.id === o.dataset.tab); tabs.splice(a < ob ? b + 1 : b, 0, m); drag = null; drawTabs() });
-                $('tabs').addEventListener('dragend', () => { drag = null; drawTabs() });
-
-                function closeCtx() { ctx.classList.remove('on') }
-                function openCtx(items, x, y) {
-                    ctx.innerHTML = '';
-                    items.forEach(it => { if (it === '-') return ctx.appendChild(document.createElement('hr')); const b = document.createElement('button'), o = it[2] || {}; b.textContent = it[0]; if (o.bad) b.className = 'bad'; b.disabled = !!o.off; b.onclick = () => { closeCtx(); it[1]() }; ctx.appendChild(b) });
-                    ctx.classList.add('on'); const r = ctx.getBoundingClientRect();
-                    ctx.style.left = Math.max(4, Math.min(x, innerWidth - r.width - 4)) + 'px'; ctx.style.top = Math.max(4, Math.min(y, innerHeight - r.height - 4)) + 'px'
-                }
-                const baseMenu = () => [['Back', () => nav(-1)], ['Forward', () => nav(1)], ['Reload', () => nav(0)], '-', ['Bookmark this page', toggleBm], ['Home', goHome], ['New tab', () => newTab()], '-', ['Library', () => togglePanel()], ['Developer console', () => toggleDev()], ['Add-on store', () => go(cur(), 'quantum://store')], ['Settings', () => go(cur(), 'quantum://settings')]].concat(has('zoom') && pwv(cur()) ? ['-', ['Zoom in', () => zoomBy(.1)], ['Zoom out', () => zoomBy(-.1)], ['Reset zoom', () => zoomBy(0)]] : []);
-                function webMenu(t, wv, p, x, y) {
-                    let it = [];
-                    if (p.link) it.push(['Open link in new tab', () => newTab(p.link)], ['Copy link address', () => cp(p.link)], '-');
-                    if (p.img) it.push(['Open image in new tab', () => newTab(p.img)], ['Copy image address', () => cp(p.img)], '-');
-                    if (p.edit) it.push(['Cut', () => wv.cut()], ['Copy', () => wv.copy()], ['Paste', () => wv.paste()], '-');
-                    else if (p.sel) it.push(['Copy', () => wv.copy()], ['Search for “' + p.sel.slice(0, 22) + '”', () => newTab(qurl(p.sel))], '-');
-                    openCtx(it.concat(baseMenu(), ['-', ['Inspect element', () => wv.inspectElement(Math.round(p.x), Math.round(p.y))]]), x, y)
-                }
-                document.addEventListener('contextmenu', e => {
-                    if (e.target.closest('#ctx,#tabs,webview,iframe,#gate')) return;
-                    e.preventDefault();
-                    const a = e.target.closest('[data-nav]'), i = e.target.closest('input,textarea'), s = String(getSelection()).trim(); let it = [];
-                    if (a) it.push(['Open in new tab', () => newTab(a.dataset.nav)], ['Open in this tab', () => go(cur(), a.dataset.nav)], ['Copy link', () => cp(a.dataset.nav)], '-');
-                    if (i) it.push(['Cut', () => document.execCommand('cut')], ['Copy', () => document.execCommand('copy')], ['Paste', () => navigator.clipboard.readText().then(t => { i.focus(); document.execCommand('insertText', false, t) })], '-');
-                    else if (s) it.push(['Copy', () => cp(s)], ['Search for “' + s.slice(0, 22) + '”', () => newTab(qurl(s))], '-');
-                    openCtx(it.concat(baseMenu()), e.clientX, e.clientY)
-                });
-                addEventListener('mousedown', e => { if (!e.target.closest('#ctx')) closeCtx() });
-                addEventListener('blur', closeCtx);
-
-                function qurl(q, m = 'all') { return `quantum://search?q=${encodeURIComponent(q)}&mode=${m}` }
-                function parse(v) { v = v.trim(); if (has('bangs')) { const m = v.match(/^!(\w+)\s+(.+)/); if (m && BANGS[m[1]]) return BANGS[m[1]](encodeURIComponent(m[2])) } if (/^(https?|quantum):\/\//i.test(v)) return v; if (v.includes('.') && !v.includes(' ')) return 'https://' + v; return qurl(v) }
-                function go(t, url, push = true) { if (push) { t.h = t.h.slice(0, t.i + 1); t.h.push(url); t.i = t.h.length - 1 } t.url = url; render(t) }
-                function nav(d) {
-                    const t = cur(), w = pwv(t);
-                    if (w) { try { if (d === 0) return w.reload(); if (d < 0 && w.canGoBack()) return w.goBack(); if (d > 0 && w.canGoForward()) return w.goForward() } catch { } }
-                    if (d === 0) return render(t); const n = t.i + d; if (n < 0 || n >= t.h.length) return; t.i = n; t.url = t.h[n]; render(t)
-                }
-                $('omni').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value.trim()) { go(cur(), parse(e.target.value)); e.target.blur() } });
-
-                let pt = [];
-                function prog(on) {
-                    pt.forEach(clearTimeout); pt = []; const p = $('prog');
-                    if (!on) { p.style.transform = 'scaleX(1)'; pt.push(setTimeout(() => { p.style.opacity = 0 }, 300), setTimeout(() => { p.style.transform = 'scaleX(0)'; p.style.opacity = 1 }, 650)); return }
-                    p.style.opacity = 1; p.style.transform = 'scaleX(.15)';[[300, .4], [900, .65], [1800, .85]].forEach(([ms, v]) => pt.push(setTimeout(() => p.style.transform = `scaleX(${v})`, ms)))
-                }
-
-                async function getLoc() { if (!S.loc) return null; if (LOC) return LOC; try { const r = await fetch('https://ipapi.co/json/'); const d = await r.json(); LOC = { city: d.city, region: d.region, lat: d.latitude, lon: d.longitude }; qlog('ok', `Approx. location resolved: ${d.city}, ${d.region}`) } catch (e) { qlog('e', 'Location lookup failed: ' + e.message) } return LOC }
-                async function api(path, q) { const l = await getLoc(); const u = `/api/${path}?q=${encodeURIComponent(q)}&safe=${S.safe ? 1 : 0}` + (l ? `&near=${encodeURIComponent(l.city + ', ' + l.region)}` : ''); qlog('i', 'GET ' + u); const t0 = performance.now(); const r = await fetch(u), d = await r.json(); if (!r.ok) throw new Error(d.error || 'Request failed'); qlog('ok', `${(d.results || []).length} results in ${Math.round(performance.now() - t0)}ms`); return d.results || [] }
-                async function quote() { const k = new Date().toDateString(), c = ld('q_quote', {}); if (c.k === k) return c; let q = { q: 'The secret of getting ahead is getting started.', a: 'Mark Twain' }; try { const r = await fetch('/api/quote'); const d = await r.json(); q = { q: d.q || d.quote, a: d.a || d.author } } catch { qlog('w', '/api/quote unavailable, using fallback') } q.k = k; sv('q_quote', q); return q }
-
-                const GUEST = '(' + function () {
-                    if (window.__qx) return; window.__qx = 1; var L = console.log.bind(console);
-                    addEventListener('contextmenu', function (e) {
-                        var t = e.target, els = document.elementsFromPoint(e.clientX, e.clientY).slice(0, 6), img = '', link = '', k, a, s = String(getSelection()).trim(), ed = !!(t.isContentEditable || /^(INPUT|TEXTAREA)$/.test(t.tagName));
-                        for (k = 0; k < els.length; k++) { if (!img && els[k].tagName === 'IMG') img = els[k].currentSrc || els[k].src; if (!link) { a = els[k].closest('a[href]'); if (a) link = a.href } }
-                        if (ed && t.value != null && t.selectionStart != null) s = t.value.slice(t.selectionStart, t.selectionEnd);
-                        e.preventDefault();
-                        L('__QCTX__' + JSON.stringify({ x: e.clientX, y: e.clientY, link: link, img: img, sel: s.slice(0, 200), edit: ed }))
-                    }, true);
-                    addEventListener('mousedown', function () { L('__QCLOSE__') }, true)
-                } + ')()';
-
-                function mountPage(v, t, u) {
-                    if (!IN_APP) {
-                        v.innerHTML = `<div style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center"><div class="gc" style="max-width:420px"><h1>Quantum needs its desktop app</h1><p>A web page can’t load other websites — browsers block it for security. Download the app to browse for real.</p></div></div>`;
-                        t.title = u.replace(/^https?:\/\//, '');
-                        return;
-                    }
-                    t.title = u.replace(/^https?:\/\//, '');
-                    v.innerHTML = `<webview src="${esc(u)}" preload="file://${__dirname}/webview-preload.js" allowpopups partition="persist:quantum"></webview>`;
-
-                    const wv = v.querySelector('webview');
-                    if (!wv) return;
-                    const act = () => t.id === active;
-                    wv.addEventListener('did-start-loading', () => act() && prog(true));
-                    wv.addEventListener('did-stop-loading', () => act() && prog(false));
-                    wv.addEventListener('page-title-updated', e => { if (t.url === u) { t.title = e.title; drawTabs() } });
-                    const live = e => { if (e.isMainFrame === false) return; t.live = e.url; if (act()) $('omni').value = e.url };
-                    wv.addEventListener('did-navigate', e => { qlog('i', 'Reached ' + e.url); live(e) });
-                    wv.addEventListener('did-navigate-in-page', live);
-                    wv.addEventListener('console-message', e => {
-                        const m = e.message || '';
-                        if (m.startsWith('__QCTX__')) { try { const p = JSON.parse(m.slice(8)), r = wv.getBoundingClientRect(); webMenu(t, wv, p, r.left + p.x, r.top + p.y) } catch (err) { qlog('e', err.message) } return }
-                        if (m === '__QCLOSE__') return closeCtx();
-                        if (e.level >= 2) qlog('w', 'Page: ' + m)
-                    });
-                    wv.addEventListener('did-fail-load', e => { if (e.isMainFrame && e.errorCode !== -3) { qlog('e', 'Load failed ' + e.errorCode + ' ' + e.errorDescription + ': ' + e.validatedURL); v.insertAdjacentHTML('beforeend', `<div class="note warn" style="position:absolute;top:12px;left:12px;right:12px;z-index:2"><span>Couldn’t load this page: ${esc(e.errorDescription)}</span></div>`) } });
-                    wv.addEventListener('dom-ready', async () => {
-                        try { wv.executeJavaScript(GUEST) } catch (err) { qlog('e', err.message) }
-                        pageAddons(wv);
-                        try {
-                            const txt = (await wv.executeJavaScript('document.title+" | "+(document.body?document.body.innerText.slice(0,400):"")')).replace(/\s+/g, ' ');
-                            qlog('i', 'Page text: ' + txt);
-                            if (CAP.test(txt)) { toast('This site is asking for verification'); qlog('w', 'Captcha or verification page detected') }
-                        } catch (err) { qlog('e', err.message) }
-                    })
-                }
-
-                const sw = (k, c, d = '') => `<label class="sw"><input type="checkbox" data-set="${k}" ${c ? 'checked' : ''} ${d}><span></span></label>`;
-                const omniVal = t => { const u = t.url; return u === 'quantum://home' || u.startsWith('quantum://settings') || u.startsWith('quantum://store') ? '' : u.startsWith('quantum://search') ? new URLSearchParams(u.split('?')[1]).get('q') : t.live || u };
-                function sync(t) { if (t.id !== active) return; const home = t.url === 'quantum://home'; stage.classList.toggle('blur', !home); PX.home = home; $('omni').value = omniVal(t); updStar() }
-                function show(t) { if (!t) return; prog(false); tabs.forEach(x => x.el && x.el.classList.toggle('hid', x !== t)); if (!t.built) return render(t); sync(t); drawTabs() }
-                function greet() {
-                    if (!on('greet')) return 'The Legend Of Apple';
-                    const h = new Date().getHours(), p = h < 5 ? 'Burning the midnight oil' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-                    return ACC && !ACC.guest ? p + ', ' + ACC.name : p
-                }
-                async function render(t) {
-                    if (!t) return; const v = paneFor(t), u = t.url, home = u === 'quantum://home'; t.built = true; t.live = '';
-                    v.classList.remove('in', 'web'); v.classList.toggle('hid', t.id !== active); v.scrollTop = 0;
-                    if (home) {
-                        t.title = 'StartPage'; v.innerHTML = `<div class="home"><img class="word" src="QUANTUMTextIcon.png" alt="Quantum"><div class="sub">${esc(greet())}</div><form class="sb" onsubmit="event.preventDefault();var q=this.q.value.trim();q&&go(cur(),parse(q))"><input name="q" placeholder="Search the web" aria-label="Search" autofocus><button class="go">Search</button></form>
+        const sw = (k, c, d = '') => `<label class="sw"><input type="checkbox" data-set="${k}" ${c ? 'checked' : ''} ${d}><span></span></label>`;
+        const omniVal = t => { const u = t.url; return u === 'quantum://home' || u.startsWith('quantum://settings') || u.startsWith('quantum://store') ? '' : u.startsWith('quantum://search') ? new URLSearchParams(u.split('?')[1]).get('q') : t.live || u };
+        function sync(t) { if (t.id !== active) return; const home = t.url === 'quantum://home'; stage.classList.toggle('blur', !home); PX.home = home; $('omni').value = omniVal(t); updStar() }
+        function show(t) { if (!t) return; prog(false); tabs.forEach(x => x.el && x.el.classList.toggle('hid', x !== t)); if (!t.built) return render(t); sync(t); drawTabs() }
+        function greet() {
+            if (!on('greet')) return 'The Legend Of Apple';
+            const h = new Date().getHours(), p = h < 5 ? 'Burning the midnight oil' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+            return ACC && !ACC.guest ? p + ', ' + ACC.name : p
+        }
+        async function render(t) {
+            if (!t) return; const v = paneFor(t), u = t.url, home = u === 'quantum://home'; t.built = true; t.live = '';
+            v.classList.remove('in', 'web'); v.classList.toggle('hid', t.id !== active); v.scrollTop = 0;
+            if (home) {
+                t.title = 'StartPage'; v.innerHTML = `<div class="home"><img class="word" src="QUANTUMTextIcon.png" alt="Quantum"><div class="sub">${esc(greet())}</div><form class="sb" onsubmit="event.preventDefault();var q=this.q.value.trim();q&&go(cur(),parse(q))"><input name="q" placeholder="Search the web" aria-label="Search" autofocus><button class="go">Search</button></form>
 <div class="quick">${(B.length ? B.slice(0, 8).map(b => [b.title.length > 22 ? b.title.slice(0, 21) + '…' : b.title, b.url]) : DEF).map(a => `<button class="chip" data-nav="${esc(a[1])}">${esc(a[0])}</button>`).join('')}</div><div class="quote" id="qt" hidden></div></div>`;
                         if (has('clock')) startClock(v);
                         if (on('quote')) quote().then(q => { const e = v.querySelector('#qt'); if (e) { e.hidden = false; e.innerHTML = `<p>“${esc(q.q)}”</p><small>${esc(q.a)} · Quote of the day · zenquotes.io</small>` } })
@@ -2044,273 +2182,357 @@
                         if (m === 'all' && !S.nohist && (!H.length || H[0].q !== q)) { H.unshift({ q, t: Date.now() }); H = H.slice(0, 200); sv('q_hist', H) }
                         v.innerHTML = `<div class="wrap"><div class="rhead"><img class="hs" src="QUANTUMTextIcon.png" alt=""><form class="sb" onsubmit="event.preventDefault();var q=this.q.value.trim();q&&go(cur(),qurl(q,'${m}'))"><input name="q" value="${esc(q)}" aria-label="Search"><button class="go">Search</button></form></div>
 <div class="pills">${MODES.map(x => `<button class="chip ${x[0] === m ? 'on' : ''}" data-q="${esc(q)}" data-mode="${x[0]}">${x[1]}</button>`).join('')}</div><div id="res"></div></div>`; search(t, q, m)
-                    }
-                    else mountPage(v, t, u);
-                    if (/^quantum:/i.test(u)) { void v.offsetWidth; v.classList.add('in') } else v.classList.add('web');
-                    sync(t); drawTabs()
-                }
+            }
+            else mountPage(v, t, u);
+            if (/^quantum:/i.test(u)) { void v.offsetWidth; v.classList.add('in') } else v.classList.add('web');
+            sync(t); drawTabs()
+        }
 
-                const card = (r, b, k = 0) => `<div class="card" style="--i:${Math.min(k, 6)}" data-nav="${esc(r.url)}"><u>${esc(r.url)}</u><h3>${b ? `<span class="tag">${b}</span>` : ''}${esc(r.title)}</h3><p>${esc(r.snippet)}</p></div>`;
-                async function search(t, q, m) {
-                    const box = t.el.querySelector('#res'), n = t.url, pg = on => { if (t.id === active) prog(on) }; pg(true);
-                    const steps = ['Querying the index…', 'Ranking results…', 'Almost there…']; let i = 0;
-                    box.innerHTML = `<div class="ld"><div class="orb"></div><span id="lt">${steps[0]}</span></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>`;
-                    const iv = setInterval(() => { const e = box.querySelector('#lt'); if (e) e.textContent = steps[++i % 3] }, 700); const alive = () => t.url === n && box.isConnected;
-                    try {
-                        if (m === 'map') {
-                            clearInterval(iv); pg(false); const l = await getLoc(); if (!alive()) return;
-                            if (!S.loc) box.innerHTML = `<div class="note"><span>Maps use your approximate location from your IP address. It’s off by default.</span><button class="btn" data-act="locon">Turn on location</button></div>`;
-                            else if (!l) box.innerHTML = `<div class="note warn">Couldn’t work out your location. Check your connection and try again.</div>`;
-                            else { const d = .04; box.innerHTML = `<div class="note"><span>Showing approximate area for <b>${esc(l.city)}, ${esc(l.region)}</b></span></div><iframe class="map" style="position:static" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${l.lon - d},${l.lat - d * .6},${l.lon + d},${l.lat + d * .6}&layer=mapnik&marker=${l.lat},${l.lon}"></iframe>` }
-                            return
-                        }
-                        const res = await api(m === 'images' ? 'images' : 'search', m === 'rec' ? q + ' best recommended' : m === 'shop' ? q + ' buy price' : q);
-                        if (!alive()) return; let h = '';
-                        if (m === 'images') {
-                            const sens = SENS.test(q); h = `<div class="note ${sens && !S.safe ? 'warn' : ''}"><span>${sens && !S.safe ? 'This looks like a sensitive search and SafeSearch is off.' : 'SafeSearch hides explicit images.'}</span><label style="display:flex;gap:10px;align-items:center">SafeSearch ${sw('safe', S.safe)}</label></div>`;
-                            h += res.length ? `<div class="grid">${res.map(r => `<div class="img" data-nav="${esc(r.img)}"><img src="${esc(r.thumb || r.img)}" alt="${esc(r.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"><span>${esc(r.title)}</span></div>`).join('')}</div>` : '<div class="note">No images found. Try different words.</div>'
-                        }
-                        else h = res.length ? res.map((r, k) => card(r, m === 'rec' && k < 1 ? 'Top pick' : m === 'shop' ? 'Shop' : '', k)).join('') : '<div class="note">No results found. Try different words.</div>';
-                        box.innerHTML = h
-                    }
-                    catch (e) { if (alive()) { qlog('e', e.message); box.innerHTML = `<div class="note warn"><span>Search failed: ${esc(e.message)}</span><button class="btn" data-q="${esc(q)}" data-mode="${m}">Try again</button></div>` } }
-                    finally { clearInterval(iv); if (m !== 'map') pg(false) }
+        const card = (r, b, k = 0) => `<div class="card" style="--i:${Math.min(k, 6)}" data-nav="${esc(r.url)}"><u>${esc(r.url)}</u><h3>${b ? `<span class="tag">${b}</span>` : ''}${esc(r.title)}</h3><p>${esc(r.snippet)}</p></div>`;
+        async function search(t, q, m) {
+            const box = t.el.querySelector('#res'), n = t.url, pg = on => { if (t.id === active) prog(on) }; pg(true);
+            const steps = ['Querying the index…', 'Ranking results…', 'Almost there…']; let i = 0;
+            box.innerHTML = `<div class="ld"><div class="orb"></div><span id="lt">${steps[0]}</span></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>`;
+            const iv = setInterval(() => { const e = box.querySelector('#lt'); if (e) e.textContent = steps[++i % 3] }, 700); const alive = () => t.url === n && box.isConnected;
+            try {
+                if (m === 'map') {
+                    clearInterval(iv); pg(false); const l = await getLoc(); if (!alive()) return;
+                    if (!S.loc) box.innerHTML = `<div class="note"><span>Maps use your approximate location from your IP address. It’s off by default.</span><button class="btn" data-act="locon">Turn on location</button></div>`;
+                    else if (!l) box.innerHTML = `<div class="note warn">Couldn’t work out your location. Check your connection and try again.</div>`;
+                    else { const d = .04; box.innerHTML = `<div class="note"><span>Showing approximate area for <b>${esc(l.city)}, ${esc(l.region)}</b></span></div><iframe class="map" style="position:static" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${l.lon - d},${l.lat - d * .6},${l.lon + d},${l.lat + d * .6}&layer=mapnik&marker=${l.lat},${l.lon}"></iframe>` }
+                    return
                 }
+                const res = await api(m === 'images' ? 'images' : 'search', m === 'rec' ? q + ' best recommended' : m === 'shop' ? q + ' buy price' : q);
+                if (!alive()) return; let h = '';
+                if (m === 'images') {
+                    const sens = SENS.test(q); h = `<div class="note ${sens && !S.safe ? 'warn' : ''}"><span>${sens && !S.safe ? 'This looks like a sensitive search and SafeSearch is off.' : 'SafeSearch hides explicit images.'}</span><label style="display:flex;gap:10px;align-items:center">SafeSearch ${sw('safe', S.safe)}</label></div>`;
+                    h += res.length ? `<div class="grid">${res.map(r => `<div class="img" data-nav="${esc(r.img)}"><img src="${esc(r.thumb || r.img)}" alt="${esc(r.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"><span>${esc(r.title)}</span></div>`).join('')}</div>` : '<div class="note">No images found. Try different words.</div>'
+                }
+                else h = res.length ? res.map((r, k) => card(r, m === 'rec' && k < 1 ? 'Top pick' : m === 'shop' ? 'Shop' : '', k)).join('') : '<div class="note">No results found. Try different words.</div>';
+                box.innerHTML = h
+            }
+            catch (e) { if (alive()) { qlog('e', e.message); box.innerHTML = `<div class="note warn"><span>Search failed: ${esc(e.message)}</span><button class="btn" data-q="${esc(q)}" data-mode="${m}">Try again</button></div>` } }
+            finally { clearInterval(iv); if (m !== 'map') pg(false) }
+        }
 
-                const AO = ld('q_addons', {}), has = id => AO[id] === true, ao = id => ADDONS.find(a => a.id === id);
-                const AOCATS = ['All', 'Installed', 'Productivity', 'Search', 'Appearance', 'Page tools'];
-                const EXTRA = ['#f97316', '#ef4444', '#14b8a6', '#84cc16', '#ec4899', '#64748b', '#facc15', '#06b6d4'];
-                const accentList = () => ACCENTS.concat(has('themes') ? EXTRA : []);
-                const BANGS = { yt: q => 'https://www.youtube.com/results?search_query=' + q, w: q => 'https://en.wikipedia.org/w/index.php?search=' + q, gh: q => 'https://github.com/search?q=' + q, r: q => 'https://www.reddit.com/search/?q=' + q, maps: q => 'https://www.openstreetmap.org/search?query=' + q, a: q => 'https://www.amazon.com/s?k=' + q };
-                const CLEAN = 'ins.adsbygoogle,.adsbygoogle,[id^="google_ads"],[id^="div-gpt-ad"],[class*="ad-banner"],[class*="adbox"],[class*="cookie-banner"],[id*="cookie-banner"],[class*="cookie-consent"],[id*="cookie-consent"],iframe[src*="doubleclick"],iframe[src*="googlesyndication"]{display:none!important}';
-                const ADCSS = CLEAN.replace(/\{display:none!important\}$/, '') + ',#masthead-ad,#player-ads,.ytp-ad-module,.ytp-ad-overlay-container,.ytp-ad-image-overlay,ytd-ad-slot-renderer,ytd-in-feed-ad-layout-renderer,ytd-banner-promo-renderer,ytd-statement-banner-renderer,ytd-display-ad-renderer,ytd-promoted-sparkles-web-renderer,ytd-companion-slot-renderer,ytd-merch-shelf-renderer,[class*="sponsored-ad"],[id*="sponsored-ad"],[aria-label="Advertisement"]{display:none!important}';
-                const YTAD = '(' + function () {
-                    if (window.__qad) return; window.__qad = 1; var skipped = false;
-                    setInterval(function () {
-                        var p = document.querySelector('.html5-video-player'), v = document.querySelector('video.html5-main-video');
-                        if (p && p.classList.contains('ad-showing')) {
-                            if (v && isFinite(v.duration) && v.duration > 0) { v.muted = true; v.playbackRate = 16; v.currentTime = v.duration; skipped = true }
-                            var b = document.querySelector('.ytp-skip-ad-button,.ytp-ad-skip-button,.ytp-ad-skip-button-modern'); if (b) b.click()
-                        }
-                        else if (skipped && v) { v.muted = false; v.playbackRate = 1; skipped = false }
-                        var o = document.querySelector('.ytp-ad-overlay-close-button'); if (o) o.click()
-                    }, 250)
-                } + ')()';
-                const NIGHT = 'html{background:#fff;filter:invert(1) hue-rotate(180deg)!important}img,video,picture,canvas,iframe{filter:invert(1) hue-rotate(180deg)!important}';
-                const ADDONS = [
-                    { id: 'bangs', icon: '❗', name: 'Search Bangs', cat: 'Search', desc: 'Jump straight to a site from the address bar: !yt, !w, !gh, !r, !maps or !a followed by your search.' },
-                    { id: 'clock', icon: '🕒', name: 'StartPage Clock', cat: 'Appearance', desc: 'A big clock and date on your StartPage.' },
-                    { id: 'themes', icon: '🎨', name: 'Theme Pack', cat: 'Appearance', desc: 'Eight extra accent colors in Settings, Appearance.' },
-                    { id: 'notes', icon: '📝', name: 'Quick Notes', cat: 'Productivity', tool: 1, desc: 'A notepad one click away in the toolbar. Saved on this device.' },
-                    { id: 'calc', icon: '🧮', name: 'Calculator', cat: 'Productivity', tool: 1, desc: 'Type a sum in the toolbar popup and see the answer instantly.' },
-                    { id: 'timer', icon: '⏱', name: 'Focus Timer', cat: 'Productivity', tool: 1, desc: 'Pomodoro timer: 25 minutes of focus, then a 5 minute break.' },
-                    { id: 'clean', icon: '🧹', name: 'Page Cleaner', cat: 'Page tools', desc: 'Hides ads and cookie banners on the sites you visit.', desk: 1 },
-                    { id: 'night', icon: '🌙', name: 'Night Pages', cat: 'Page tools', desc: 'Dark mode for any website.', desk: 1 },
-                    { id: 'zoom', icon: '🔍', name: 'Zoom Controls', cat: 'Page tools', desc: 'Zoom in, out and reset from the right-click menu.', desk: 1 }];
-                let popId = null;
-                const aow = document.createElement('div'); aow.id = 'aow'; aow.hidden = true; stage.appendChild(aow);
-                const TM = { left: 1500, run: false, mode: 'focus', iv: 0 };
-                const mmss = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-                function stopTimer() { clearInterval(TM.iv); TM.run = false }
-                function drawTimer() { if (popId !== 'timer') return; aow.innerHTML = `<b>Focus timer</b><div class="aot2">${mmss(TM.left)}</div><small>${TM.mode === 'focus' ? 'Focus' : 'Break'}</small><div class="seg" style="justify-content:flex-start;margin-top:10px"><button class="btn" data-ao-t="go">${TM.run ? 'Pause' : 'Start'}</button><button class="btn ghost" data-ao-t="reset">Reset</button><button class="btn ghost" data-ao-t="mode">${TM.mode === 'focus' ? 'Break' : 'Focus'}</button></div>` }
-                function tick() {
-                    TM.left--;
-                    if (TM.left <= 0) { TM.mode = TM.mode === 'focus' ? 'break' : 'focus'; TM.left = TM.mode === 'focus' ? 1500 : 300; toast(TM.mode === 'break' ? 'Focus session done. Take a break!' : 'Break over. Back to it!') }
-                    drawTimer(); const b = $('aot-timer'); if (b) b.title = 'Focus Timer ' + mmss(TM.left)
+        const AO = ld('q_addons', {}), has = id => AO[id] === true, ao = id => ADDONS.find(a => a.id === id), IN_APP = !!window.quantumWindow || /Electron/i.test(navigator.userAgent);
+        const AOCATS = ['All', 'Installed', 'Productivity', 'Search', 'Appearance', 'Page tools'];
+        const EXTRA = ['#f97316', '#ef4444', '#14b8a6', '#84cc16', '#ec4899', '#64748b', '#facc15', '#06b6d4'];
+        const accentList = () => ACCENTS.concat(has('themes') ? EXTRA : []);
+        const BANGS = { yt: q => 'https://www.youtube.com/results?search_query=' + q, w: q => 'https://en.wikipedia.org/w/index.php?search=' + q, gh: q => 'https://github.com/search?q=' + q, r: q => 'https://www.reddit.com/search/?q=' + q, maps: q => 'https://www.openstreetmap.org/search?query=' + q, a: q => 'https://www.amazon.com/s?k=' + q };
+        const CLEAN = 'ins.adsbygoogle,.adsbygoogle,[id^="google_ads"],[id^="div-gpt-ad"],[class*="ad-banner"],[class*="adbox"],[class*="cookie-banner"],[id*="cookie-banner"],[class*="cookie-consent"],[id*="cookie-consent"],iframe[src*="doubleclick"],iframe[src*="googlesyndication"]{display:none!important}';
+        const ADCSS = CLEAN.replace(/\{display:none!important\}$/, '') + ',#masthead-ad,#player-ads,.ytp-ad-module,.ytp-ad-overlay-container,.ytp-ad-image-overlay,ytd-ad-slot-renderer,ytd-in-feed-ad-layout-renderer,ytd-banner-promo-renderer,ytd-statement-banner-renderer,ytd-display-ad-renderer,ytd-promoted-sparkles-web-renderer,ytd-companion-slot-renderer,ytd-merch-shelf-renderer,[class*="sponsored-ad"],[id*="sponsored-ad"],[aria-label="Advertisement"]{display:none!important}';
+        const YTAD = '(' + function () {
+            if (window.__qad) return; window.__qad = 1; var skipped = false;
+            setInterval(function () {
+                var p = document.querySelector('.html5-video-player'), v = document.querySelector('video.html5-main-video');
+                if (p && p.classList.contains('ad-showing')) {
+                    if (v && isFinite(v.duration) && v.duration > 0) { v.muted = true; v.playbackRate = 16; v.currentTime = v.duration; skipped = true }
+                    var b = document.querySelector('.ytp-skip-ad-button,.ytp-ad-skip-button,.ytp-ad-skip-button-modern'); if (b) b.click()
                 }
-                aow.addEventListener('click', e => {
-                    const a = e.target.dataset.aoT; if (!a) return;
-                    if (a === 'go') { if (TM.run) stopTimer(); else { TM.run = true; TM.iv = setInterval(tick, 1000) } }
-                    else { stopTimer(); if (a === 'mode') TM.mode = TM.mode === 'focus' ? 'break' : 'focus'; TM.left = TM.mode === 'focus' ? 1500 : 300 }
-                    drawTimer()
-                });
-                aow.addEventListener('input', e => {
-                    if (e.target.id === 'aon') sv('q_notes', e.target.value);
-                    if (e.target.id === 'aoc') {
-                        const v = e.target.value.replace(/\^/g, '**'), r = $('aor'); let o = '=';
-                        if (v.trim() && /^[\d+\-*/().%\s]+$/.test(v)) { try { const n = Function('"use strict";return(' + v + ')')(); if (Number.isFinite(n)) o = '= ' + (+n.toFixed(10)) } catch { } }
-                        r.textContent = o
-                    }
-                });
-                function aoPop(id) {
-                    if (!id || id === popId) { popId = null; aow.hidden = true; return }
-                    popId = id; aow.hidden = false;
-                    if (id === 'notes') aow.innerHTML = `<b>Quick notes</b><textarea id="aon" class="fld" rows="10" placeholder="Jot something down…">${esc(ld('q_notes', ''))}</textarea>`;
-                    if (id === 'calc') aow.innerHTML = '<b>Calculator</b><input id="aoc" class="fld" placeholder="12*(3+4)" autocomplete="off"><div id="aor" class="aor">=</div>';
-                    if (id === 'timer') drawTimer();
-                    const f = aow.querySelector('input,textarea'); if (f) f.focus()
-                }
-                function syncTools() {
-                    document.querySelectorAll('.aot').forEach(b => b.remove());
-                    ADDONS.filter(a => a.tool && has(a.id)).forEach(a => { const b = document.createElement('button'); b.className = 'ib aot'; b.id = 'aot-' + a.id; b.textContent = a.icon; b.title = a.name; b.onclick = () => aoPop(a.id); $('storeb').parentNode.insertBefore(b, $('storeb')) });
-                    if (!has('timer')) stopTimer();
-                    if (popId && !has(popId)) aoPop(null)
-                }
-                function aoSave(id, t) {
-                    sv('q_addons', AO); syncTools(); aoGrid(t);
-                    if (ao(id).desk) { const w = pwv(cur()); if (w) try { w.reload() } catch { } }
-                }
-                function aoToggle(id, on) { AO[id] = on; aoSave(id, cur()); toast((on ? 'Enabled ' : 'Disabled ') + ao(id).name) }
-                function storePage(t) {
-                    t.title = 'Add-ons'; t.aocat = t.aocat || 'All'; t.aoq = t.aoq || '';
-                    t.el.innerHTML = `<div class="wrap"><h2 style="margin-bottom:4px">Add-on Store</h2><div class="sub" style="margin-bottom:14px;letter-spacing:0">Built in. Everything runs on your device.</div><div class="sb" style="margin-bottom:12px"><input id="aoq" placeholder="Search add-ons" value="${esc(t.aoq)}" aria-label="Search add-ons"></div><div class="pills">${AOCATS.map(c => `<button class="chip ${c === t.aocat ? 'on' : ''}" data-act="aocat" data-v="${c}">${c}</button>`).join('')}</div><div class="aog" id="aogrid"></div></div>`;
-                    aoGrid(t)
-                }
-                function aoGrid(t) {
-                    const g = t.el && t.el.querySelector('#aogrid'); if (!g) return;
-                    const q = (t.aoq || '').toLowerCase(), L = ADDONS.filter(a => (t.aocat === 'All' || (t.aocat === 'Installed' ? a.id in AO : a.cat === t.aocat)) && (a.name + ' ' + a.desc).toLowerCase().includes(q));
-                    g.innerHTML = L.length ? L.map(a => `<div class="aoc"><div class="aof"><span class="aoi">${a.icon}</span><span><span class="tag">${a.cat}</span>${a.desk ? '<span class="tag" style="background:var(--mu)">Desktop app</span>' : ''}</span></div><b>${a.name}</b><p>${a.desc}${a.desk && !IN_APP ? ' <i>Works in the desktop app only.</i>' : ''}</p><div class="aof">${a.id in AO ? `<label class="sw"><input type="checkbox" data-ao="${a.id}" ${AO[a.id] ? 'checked' : ''}><span></span></label><button class="btn ghost" data-act="aorm" data-id="${a.id}">Remove</button>` : `<button class="btn" style="width:100%" data-act="aoinst" data-id="${a.id}">Install</button>`}</div></div>`).join('') : '<div class="em">No add-ons found.</div>'
-                }
-                function startClock(v) {
-                    const s = v.querySelector('.sub'); if (!s) return;
-                    s.insertAdjacentHTML('afterend', '<div class="clk" id="clk"></div>');
-                    let iv;
-                    const f = () => { const e = v.querySelector('#clk'); if (!e || !v.isConnected) return clearInterval(iv); const d = new Date(); e.innerHTML = `<b>${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</b><small>${d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</small>` };
-                    f(); iv = setInterval(f, 1000)
-                }
-                function pageAddons(wv) { try { if (on('adblock')) { wv.insertCSS(ADCSS); if (/(^|\.)youtube\.com/.test(new URL(wv.getURL()).hostname)) wv.executeJavaScript(YTAD) } if (has('clean')) wv.insertCSS(CLEAN); if (has('night')) wv.insertCSS(NIGHT); if (has('zoom') && wv.__z) wv.setZoomFactor(wv.__z) } catch (e) { qlog('e', e.message) } }
-                function zoomBy(d) { const w = pwv(cur()); if (!w) return; try { const f = d ? Math.max(.3, Math.min(3, w.getZoomFactor() + d)) : 1; w.setZoomFactor(f); w.__z = f; toast('Zoom ' + Math.round(f * 100) + '%') } catch (e) { qlog('e', e.message) } }
+                else if (skipped && v) { v.muted = false; v.playbackRate = 1; skipped = false }
+                var o = document.querySelector('.ytp-ad-overlay-close-button'); if (o) o.click()
+            }, 250)
+        } + ')()';
+        const UA = navigator.userAgent.replace(/\s(Electron|Quantum)\/[\d.]+/gi, '');
+        const NIGHT = 'html{background:#fff;filter:invert(1) hue-rotate(180deg)!important}img,video,picture,canvas,iframe{filter:invert(1) hue-rotate(180deg)!important}';
+        const ADDONS = [
+            { id: 'bangs', icon: '❗', name: 'Search Bangs', cat: 'Search', desc: 'Jump straight to a site from the address bar: !yt, !w, !gh, !r, !maps or !a followed by your search.' },
+            { id: 'clock', icon: '🕒', name: 'StartPage Clock', cat: 'Appearance', desc: 'A big clock and date on your StartPage.' },
+            { id: 'themes', icon: '🎨', name: 'Theme Pack', cat: 'Appearance', desc: 'Eight extra accent colors in Settings, Appearance.' },
+            { id: 'notes', icon: '📝', name: 'Quick Notes', cat: 'Productivity', tool: 1, desc: 'A notepad one click away in the toolbar. Saved on this device.' },
+            { id: 'calc', icon: '🧮', name: 'Calculator', cat: 'Productivity', tool: 1, desc: 'Type a sum in the toolbar popup and see the answer instantly.' },
+            { id: 'timer', icon: '⏱', name: 'Focus Timer', cat: 'Productivity', tool: 1, desc: 'Pomodoro timer: 25 minutes of focus, then a 5 minute break.' },
+            { id: 'clean', icon: '🧹', name: 'Page Cleaner', cat: 'Page tools', desc: 'Hides ads and cookie banners on the sites you visit.', desk: 1 },
+            { id: 'night', icon: '🌙', name: 'Night Pages', cat: 'Page tools', desc: 'Dark mode for any website.', desk: 1 },
+            { id: 'zoom', icon: '🔍', name: 'Zoom Controls', cat: 'Page tools', desc: 'Zoom in, out and reset from the right-click menu.', desk: 1 }];
+        let popId = null;
+        const aow = document.createElement('div'); aow.id = 'aow'; aow.hidden = true; stage.appendChild(aow);
+        const TM = { left: 1500, run: false, mode: 'focus', iv: 0 };
+        const mmss = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+        function stopTimer() { clearInterval(TM.iv); TM.run = false }
+        function drawTimer() { if (popId !== 'timer') return; aow.innerHTML = `<b>Focus timer</b><div class="aot2">${mmss(TM.left)}</div><small>${TM.mode === 'focus' ? 'Focus' : 'Break'}</small><div class="seg" style="justify-content:flex-start;margin-top:10px"><button class="btn" data-ao-t="go">${TM.run ? 'Pause' : 'Start'}</button><button class="btn ghost" data-ao-t="reset">Reset</button><button class="btn ghost" data-ao-t="mode">${TM.mode === 'focus' ? 'Break' : 'Focus'}</button></div>` }
+        function tick() {
+            TM.left--;
+            if (TM.left <= 0) { TM.mode = TM.mode === 'focus' ? 'break' : 'focus'; TM.left = TM.mode === 'focus' ? 1500 : 300; toast(TM.mode === 'break' ? 'Focus session done. Take a break!' : 'Break over. Back to it!') }
+            drawTimer(); const b = $('aot-timer'); if (b) b.title = 'Focus Timer ' + mmss(TM.left)
+        }
+        aow.addEventListener('click', e => {
+            const a = e.target.dataset.aoT; if (!a) return;
+            if (a === 'go') { if (TM.run) stopTimer(); else { TM.run = true; TM.iv = setInterval(tick, 1000) } }
+            else { stopTimer(); if (a === 'mode') TM.mode = TM.mode === 'focus' ? 'break' : 'focus'; TM.left = TM.mode === 'focus' ? 1500 : 300 }
+            drawTimer()
+        });
+        aow.addEventListener('input', e => {
+            if (e.target.id === 'aon') sv('q_notes', e.target.value);
+            if (e.target.id === 'aoc') {
+                const v = e.target.value.replace(/\^/g, '**'), r = $('aor'); let o = '=';
+                if (v.trim() && /^[\d+\-*/().%\s]+$/.test(v)) { try { const n = Function('"use strict";return(' + v + ')')(); if (Number.isFinite(n)) o = '= ' + (+n.toFixed(10)) } catch { } }
+                r.textContent = o
+            }
+        });
+        function aoPop(id) {
+            if (!id || id === popId) { popId = null; aow.hidden = true; return }
+            popId = id; aow.hidden = false;
+            if (id === 'notes') aow.innerHTML = `<b>Quick notes</b><textarea id="aon" class="fld" rows="10" placeholder="Jot something down…">${esc(ld('q_notes', ''))}</textarea>`;
+            if (id === 'calc') aow.innerHTML = '<b>Calculator</b><input id="aoc" class="fld" placeholder="12*(3+4)" autocomplete="off"><div id="aor" class="aor">=</div>';
+            if (id === 'timer') drawTimer();
+            const f = aow.querySelector('input,textarea'); if (f) f.focus()
+        }
+        function syncTools() {
+            document.querySelectorAll('.aot').forEach(b => b.remove());
+            ADDONS.filter(a => a.tool && has(a.id)).forEach(a => { const b = document.createElement('button'); b.className = 'ib aot'; b.id = 'aot-' + a.id; b.textContent = a.icon; b.title = a.name; b.onclick = () => aoPop(a.id); $('storeb').parentNode.insertBefore(b, $('storeb')) });
+            if (!has('timer')) stopTimer();
+            if (popId && !has(popId)) aoPop(null)
+        }
+        function aoSave(id, t) {
+            sv('q_addons', AO); syncTools(); aoGrid(t);
+            if (ao(id).desk) { const w = pwv(cur()); if (w) try { w.reload() } catch { } }
+        }
+        function aoToggle(id, on) { AO[id] = on; aoSave(id, cur()); toast((on ? 'Enabled ' : 'Disabled ') + ao(id).name) }
+        function storePage(t) {
+            t.title = 'Add-ons'; t.aocat = t.aocat || 'All'; t.aoq = t.aoq || '';
+            t.el.innerHTML = `<div class="wrap"><h2 style="margin-bottom:4px">Add-on Store</h2><div class="sub" style="margin-bottom:14px;letter-spacing:0">Built in. Everything runs on your device.</div><div class="sb" style="margin-bottom:12px"><input id="aoq" placeholder="Search add-ons" value="${esc(t.aoq)}" aria-label="Search add-ons"></div><div class="pills">${AOCATS.map(c => `<button class="chip ${c === t.aocat ? 'on' : ''}" data-act="aocat" data-v="${c}">${c}</button>`).join('')}</div><div class="aog" id="aogrid"></div></div>`;
+            aoGrid(t)
+        }
+        function aoGrid(t) {
+            const g = t.el && t.el.querySelector('#aogrid'); if (!g) return;
+            const q = (t.aoq || '').toLowerCase(), L = ADDONS.filter(a => (t.aocat === 'All' || (t.aocat === 'Installed' ? a.id in AO : a.cat === t.aocat)) && (a.name + ' ' + a.desc).toLowerCase().includes(q));
+            g.innerHTML = L.length ? L.map(a => `<div class="aoc"><div class="aof"><span class="aoi">${a.icon}</span><span><span class="tag">${a.cat}</span>${a.desk ? '<span class="tag" style="background:var(--mu)">Desktop app</span>' : ''}</span></div><b>${a.name}</b><p>${a.desc}${a.desk && !IN_APP ? ' <i>Works in the desktop app only.</i>' : ''}</p><div class="aof">${a.id in AO ? `<label class="sw"><input type="checkbox" data-ao="${a.id}" ${AO[a.id] ? 'checked' : ''}><span></span></label><button class="btn ghost" data-act="aorm" data-id="${a.id}">Remove</button>` : `<button class="btn" style="width:100%" data-act="aoinst" data-id="${a.id}">Install</button>`}</div></div>`).join('') : '<div class="em">No add-ons found.</div>'
+        }
+        function startClock(v) {
+            const s = v.querySelector('.sub'); if (!s) return;
+            s.insertAdjacentHTML('afterend', '<div class="clk" id="clk"></div>');
+            let iv;
+            const f = () => { const e = v.querySelector('#clk'); if (!e || !v.isConnected) return clearInterval(iv); const d = new Date(); e.innerHTML = `<b>${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</b><small>${d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</small>` };
+            f(); iv = setInterval(f, 1000)
+        }
+        function pageAddons(wv) { try { if (on('adblock')) { wv.insertCSS(ADCSS); if (/(^|\.)youtube\.com/.test(new URL(wv.getURL()).hostname)) wv.executeJavaScript(YTAD) } if (has('clean')) wv.insertCSS(CLEAN); if (has('night')) wv.insertCSS(NIGHT); if (has('zoom') && wv.__z) wv.setZoomFactor(wv.__z) } catch (e) { qlog('e', e.message) } }
+        function zoomBy(d) { const w = pwv(cur()); if (!w) return; try { const f = d ? Math.max(.3, Math.min(3, w.getZoomFactor() + d)) : 1; w.setZoomFactor(f); w.__z = f; toast('Zoom ' + Math.round(f * 100) + '%') } catch (e) { qlog('e', e.message) } }
 
-                const SECS = ['Profile', 'Appearance', 'Performance', 'Search & privacy', 'Library', 'Shortcuts', 'Data', 'Developer', 'About'];
-                const rw = (t, s, c) => `<div class="row"><div>${t}<small>${s}</small></div>${c}</div>`;
-                const sel = (k, o) => `<select class="fld sl" data-set="${k}">${o.map(x => `<option value="${x[0]}" ${String(S[k]) === x[0] ? 'selected' : ''}>${x[1]}</option>`).join('')}</select>`;
-                const rng = (k, mn, mx, st) => `<input type="range" class="rg" data-set="${k}" min="${mn}" max="${mx}" step="${st}" value="${S[k] || 15}">`;
-                function settingsBody(s) {
-                    if (s === 0) {
-                        const g = ACC || { guest: true, name: 'Guest' };
-                        return `<div class="row">${avHtml(g)}<div style="flex:1"><b>${esc(g.name)}</b><small>${g.guest ? 'Browsing as guest. Nothing is tied to an account.' : esc(g.email)}</small></div></div>`
-                            + (g.guest ? '' : rw('Profile picture', 'Square photos look best', '<div style="display:flex;gap:8px"><button class="btn" data-act="avpick">Upload</button><button class="btn ghost" data-act="avrm">Remove</button></div><input type="file" id="avf" accept="image/*" hidden>') + rw('Display name', 'Used in your StartPage greeting', `<span style="display:flex;gap:6px"><input class="fld" id="pn" value="${esc(g.name)}" style="width:140px;margin:0"><button class="btn" data-act="saveprof">Save</button></span>`)
-                                + rw('Stay signed in', 'Skip the account picker on this device', `<button class="btn ghost" data-act="stay">${localStorage.getItem('q_sess') ? 'On' : 'Off'}</button>`))
-                            + rw('Switch account', 'Pick another account, add one, or use guest', '<button class="btn" data-act="switchacct">Switch</button>')
-                            + rw('Sign out', 'Ends this session', '<button class="btn ghost" data-act="signout">Sign out</button>')
-                            + (g.guest ? '' : rw('Remove from this device', 'Forgets this account here', '<button class="btn ghost" data-act="forget">Remove</button>'))
-                    }
-                    if (s === 1) return rw('Theme', 'Dark, light, or follow your device', sel('theme', [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']]))
-                        + rw('Accent color', 'Buttons, highlights and glow', `<div class="swc">${accentList().map(c => `<button style="background:${c}" class="${(S.accent || ACCENTS[0]) === c ? 'on' : ''}" data-act="accent" data-v="${c}" aria-label="${c}"></button>`).join('')}</div>`)
-                        + rw('Text size', 'Drag to resize the interface', rng('fs', 13, 19, 1))
-                        + rw('Compact layout', 'Smaller tab strip and toolbar', sw('compact', S.compact))
-                        + rw('Bar position', 'Top, bottom or a sidebar. Sidebars switch to top on small screens.', `<div class="seg">${['top', 'bottom', 'left', 'right'].map(d => `<button class="chip ${S.dock === d ? 'on' : ''}" data-act="dock" data-v="${d}">${d[0].toUpperCase() + d.slice(1)}</button>`).join('')}</div>`)
-                        + rw('Background image', 'Sharp on StartPage, blurred while searching', '<div style="display:flex;gap:8px"><button class="btn" data-act="bgpick">Choose</button><button class="btn ghost" data-act="bgrm">Remove</button></div><input type="file" id="bgf" accept="image/*" hidden>')
-                        + rw('Greeting', 'Time-based hello on StartPage', sw('greet', on('greet')))
-                        + rw('Quote of the day', 'Shown under the search box', sw('quote', on('quote')));
-                    if (s === 2) return rw('Quick presets', 'Low-power turns everything below off', '<div class="seg"><button class="btn" data-act="lowpower">Low-power</button><button class="btn ghost" data-act="fullpower">Full effects</button></div>')
-                        + rw('Animations', 'Transitions, pop-ins, loading effects', sw('anim', on('anim')))
-                        + rw('Parallax', 'Background moves with your mouse', sw('px', on('px')))
-                        + rw('Floating glow orbs', 'Animated light behind the page', sw('fx', on('fx')))
-                        + rw('Glow & shadows', 'Neon glow around controls', sw('glow', on('glow')))
-                        + rw('Blur background in search', 'Disabling is much lighter on weak GPUs', sw('blurbg', on('blurbg')));
-                    if (s === 3) return rw('Ad blocker', 'Hides ads on websites and skips YouTube ads. Desktop app only.', sw('adblock', on('adblock')))
-                        + rw('SafeSearch', 'Hides explicit images and results', sw('safe', S.safe))
-                        + rw('Location-based results', 'Uses approximate IP location. Required for Map.', sw('loc', S.loc))
-                        + rw('Don’t save search history', 'New searches won’t be recorded', sw('nohist', !!S.nohist))
-                        + rw('Site data', 'Clears cookies and cache for all sites', '<button class="btn ghost" data-act="cleardata">Clear</button>');
-                    if (s === 4) return rw('Search history', `${H.length} saved on this device`, '<button class="btn ghost" data-act="clr">Clear all</button>')
-                        + rw('Bookmarks', `${B.length} saved`, '<button class="btn ghost" data-act="clrbm">Clear all</button>')
-                        + H.slice(0, 30).map(x => `<div class="row"><button data-q="${esc(x.q)}" style="text-align:left;flex:1">${esc(x.q)}</button><small>${new Date(x.t).toLocaleString()}</small></div>`).join('');
-                    if (s === 5) return [['New tab', 'Ctrl+T'], ['Close tab', 'Ctrl+W'], ['Focus address bar', 'Ctrl+L or /'], ['Bookmark page', 'Ctrl+D'], ['StartPage', 'Alt+Home'], ['DevTools', 'F12'], ['Close menus', 'Esc']].map(r => rw(r[0], '', `<kbd class="chip">${r[1]}</kbd>`)).join('');
-                    if (s === 6) return rw('Export backup', 'Settings, bookmarks and history as a file', '<button class="btn" data-act="export">Export</button>')
-                        + rw('Import backup', 'Restore from a Quantum backup file', '<button class="btn ghost" data-act="import">Import</button><input type="file" id="imp" accept="application/json" hidden>')
-                        + rw('Reset settings', 'Back to defaults. Bookmarks are kept.', '<button class="btn ghost" data-act="reset">Reset</button>');
-                    if (s === 7) return rw('DevTools console', 'Watch index requests live. Shortcut: F12', sw('dev', S.dev));
-                    return rw('Quantum', 'Powered by ' + esc(POWERED_BY), '<img src="QUANTUMFavicon.png" width="36" alt="">')
-                }
-                function settingsPage(t) { t.title = 'Settings'; t.sec = t.sec || 0; t.el.innerHTML = `<div class="wrap"><h2 style="margin-bottom:14px">Settings</h2><div class="set"><nav class="snav">${SECS.map((x, i) => `<button class="chip ${i === t.sec ? 'on' : ''}" data-act="sec" data-i="${i}">${x}</button>`).join('')}</nav><div class="panel" id="sp">${settingsBody(t.sec)}</div></div></div>`; bindBg(t) }
-                function bindBg(t) {
-                    const f = t.el.querySelector('#bgf'); if (f) f.onchange = () => f.files[0] && setBg(f.files[0]);
-                    const av = t.el.querySelector('#avf'); if (av) av.onchange = () => av.files[0] && setAvatar(av.files[0], t);
-                    const i = t.el.querySelector('#imp');
-                    if (i) i.onchange = async () => { try { const j = JSON.parse(await i.files[0].text()); if (j.settings) { Object.assign(S, j.settings); sv('q_set2', S) } if (Array.isArray(j.bookmarks)) { B = j.bookmarks; sv('q_bm', B) } if (Array.isArray(j.history)) { H = j.history; sv('q_hist', H) } if (j.addons) { Object.keys(AO).forEach(k => delete AO[k]); Object.assign(AO, j.addons); sv('q_addons', AO); syncTools() } applyTheme(); applyDock(); toast('Imported'); refreshPanel(t) } catch { toast('Invalid backup file') } }
-                }
-                function refreshPanel(t) { const p = t.el.querySelector('#sp'); if (p) { p.innerHTML = settingsBody(t.sec); bindBg(t) } }
-                function pop(b) { if (!b) return; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop') }
-                function showSec(t, i, btn) { if (i === t.sec) return; t.sec = i; t.el.querySelectorAll('.snav .chip').forEach((c, n) => c.classList.toggle('on', n === i)); pop(btn); const p = t.el.querySelector('#sp'); p.classList.add('swo'); setTimeout(() => { refreshPanel(t); p.classList.remove('swo', 'swi'); void p.offsetWidth; p.classList.add('swi') }, 120) }
-                function clearSiteData() { const W = window.quantumWindow; if (W && W.clearData) W.clearData().then(() => toast('Site data cleared')); else toast('Clearing site data works in the desktop app') }
+        const SECS = ['Profile', 'Appearance', 'Performance', 'Search & privacy', 'Library', 'Shortcuts', 'Data', 'Developer', 'About'];
+        const rw = (t, s, c) => `<div class="row"><div>${t}<small>${s}</small></div>${c}</div>`;
+        const sel = (k, o) => `<select class="fld sl" data-set="${k}">${o.map(x => `<option value="${x[0]}" ${String(S[k]) === x[0] ? 'selected' : ''}>${x[1]}</option>`).join('')}</select>`;
+        const rng = (k, mn, mx, st) => `<input type="range" class="rg" data-set="${k}" min="${mn}" max="${mx}" step="${st}" value="${S[k] || 15}">`;
+        function settingsBody(s) {
+            if (s === 0) {
+                const g = ACC || { guest: true, name: 'Guest' };
+                return `<div class="row">${avHtml(g)}<div style="flex:1"><b>${esc(g.name)}</b><small>${g.guest ? 'Browsing as guest. Nothing is tied to an account.' : esc(g.email)}</small></div></div>`
+                    + (g.guest ? '' : rw('Profile picture', 'Square photos look best', '<div style="display:flex;gap:8px"><button class="btn" data-act="avpick">Upload</button><button class="btn ghost" data-act="avrm">Remove</button></div><input type="file" id="avf" accept="image/*" hidden>') + rw('Display name', 'Used in your StartPage greeting', `<span style="display:flex;gap:6px"><input class="fld" id="pn" value="${esc(g.name)}" style="width:140px;margin:0"><button class="btn" data-act="saveprof">Save</button></span>`)
+                        + rw('Stay signed in', 'Skip the account picker on this device', `<button class="btn ghost" data-act="stay">${localStorage.getItem('q_sess') ? 'On' : 'Off'}</button>`))
+                    + rw('Switch account', 'Pick another account, add one, or use guest', '<button class="btn" data-act="switchacct">Switch</button>')
+                    + rw('Sign out', 'Ends this session', '<button class="btn ghost" data-act="signout">Sign out</button>')
+                    + (g.guest ? '' : rw('Remove from this device', 'Forgets this account here', '<button class="btn ghost" data-act="forget">Remove</button>'))
+            }
+            if (s === 1) return rw('Theme', 'Dark, light, or follow your device', sel('theme', [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']]))
+                + rw('Accent color', 'Buttons, highlights and glow', `<div class="swc">${accentList().map(c => `<button style="background:${c}" class="${(S.accent || ACCENTS[0]) === c ? 'on' : ''}" data-act="accent" data-v="${c}" aria-label="${c}"></button>`).join('')}</div>`)
+                + rw('Text size', 'Drag to resize the interface', rng('fs', 13, 19, 1))
+                + rw('Compact layout', 'Smaller tab strip and toolbar', sw('compact', S.compact))
+                + rw('Bar position', 'Top, bottom or a sidebar. Sidebars switch to top on small screens.', `<div class="seg">${['top', 'bottom', 'left', 'right'].map(d => `<button class="chip ${S.dock === d ? 'on' : ''}" data-act="dock" data-v="${d}">${d[0].toUpperCase() + d.slice(1)}</button>`).join('')}</div>`)
+                + rw('Background image', 'Sharp on StartPage, blurred while searching', '<div style="display:flex;gap:8px"><button class="btn" data-act="bgpick">Choose</button><button class="btn ghost" data-act="bgrm">Remove</button></div><input type="file" id="bgf" accept="image/*" hidden>')
+                + rw('Greeting', 'Time-based hello on StartPage', sw('greet', on('greet')))
+                + rw('Quote of the day', 'Shown under the search box', sw('quote', on('quote')));
+            if (s === 2) return rw('Quick presets', 'Low-power turns everything below off', '<div class="seg"><button class="btn" data-act="lowpower">Low-power</button><button class="btn ghost" data-act="fullpower">Full effects</button></div>')
+                + rw('Animations', 'Transitions, pop-ins, loading effects', sw('anim', on('anim')))
+                + rw('Parallax', 'Background moves with your mouse', sw('px', on('px')))
+                + rw('Floating glow orbs', 'Animated light behind the page', sw('fx', on('fx')))
+                + rw('Glow & shadows', 'Neon glow around controls', sw('glow', on('glow')))
+                + rw('Blur background in search', 'Disabling is much lighter on weak GPUs', sw('blurbg', on('blurbg')));
+            if (s === 3) return rw('Ad blocker', 'Hides ads on websites and skips YouTube ads. Desktop app only.', sw('adblock', on('adblock')))
+                + rw('SafeSearch', 'Hides explicit images and results', sw('safe', S.safe))
+                + rw('Location-based results', 'Uses approximate IP location. Required for Map.', sw('loc', S.loc))
+                + rw('Don’t save search history', 'New searches won’t be recorded', sw('nohist', !!S.nohist))
+                + rw('Site data', 'Clears cookies and cache for all sites', '<button class="btn ghost" data-act="cleardata">Clear</button>');
+            if (s === 4) return rw('Search history', `${H.length} saved on this device`, '<button class="btn ghost" data-act="clr">Clear all</button>')
+                + rw('Bookmarks', `${B.length} saved`, '<button class="btn ghost" data-act="clrbm">Clear all</button>')
+                + H.slice(0, 30).map(x => `<div class="row"><button data-q="${esc(x.q)}" style="text-align:left;flex:1">${esc(x.q)}</button><small>${new Date(x.t).toLocaleString()}</small></div>`).join('');
+            if (s === 5) return [['New tab', 'Ctrl+T'], ['Close tab', 'Ctrl+W'], ['Focus address bar', 'Ctrl+L or /'], ['Bookmark page', 'Ctrl+D'], ['StartPage', 'Alt+Home'], ['DevTools', 'F12'], ['Close menus', 'Esc']].map(r => rw(r[0], '', `<kbd class="chip">${r[1]}</kbd>`)).join('');
+            if (s === 6) return rw('Export backup', 'Settings, bookmarks and history as a file', '<button class="btn" data-act="export">Export</button>')
+                + rw('Import backup', 'Restore from a Quantum backup file', '<button class="btn ghost" data-act="import">Import</button><input type="file" id="imp" accept="application/json" hidden>')
+                + rw('Reset settings', 'Back to defaults. Bookmarks are kept.', '<button class="btn ghost" data-act="reset">Reset</button>');
+            if (s === 7) return rw('DevTools console', 'Watch index requests live. Shortcut: F12', sw('dev', S.dev));
+            return rw('Quantum', 'Powered by ' + esc(POWERED_BY), '<img src="QUANTUMFavicon.png" width="36" alt="">')
+        }
+        function settingsPage(t) { t.title = 'Settings'; t.sec = t.sec || 0; t.el.innerHTML = `<div class="wrap"><h2 style="margin-bottom:14px">Settings</h2><div class="set"><nav class="snav">${SECS.map((x, i) => `<button class="chip ${i === t.sec ? 'on' : ''}" data-act="sec" data-i="${i}">${x}</button>`).join('')}</nav><div class="panel" id="sp">${settingsBody(t.sec)}</div></div></div>`; bindBg(t) }
+        function bindBg(t) {
+            const f = t.el.querySelector('#bgf'); if (f) f.onchange = () => f.files[0] && setBg(f.files[0]);
+            const av = t.el.querySelector('#avf'); if (av) av.onchange = () => av.files[0] && setAvatar(av.files[0], t);
+            const i = t.el.querySelector('#imp');
+            if (i) i.onchange = async () => { try { const j = JSON.parse(await i.files[0].text()); if (j.settings) { Object.assign(S, j.settings); sv('q_set2', S) } if (Array.isArray(j.bookmarks)) { B = j.bookmarks; sv('q_bm', B) } if (Array.isArray(j.history)) { H = j.history; sv('q_hist', H) } if (j.addons) { Object.keys(AO).forEach(k => delete AO[k]); Object.assign(AO, j.addons); sv('q_addons', AO); syncTools() } applyTheme(); applyDock(); toast('Imported'); refreshPanel(t) } catch { toast('Invalid backup file') } }
+        }
+        function refreshPanel(t) { const p = t.el.querySelector('#sp'); if (p) { p.innerHTML = settingsBody(t.sec); bindBg(t) } }
+        function pop(b) { if (!b) return; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop') }
+        function showSec(t, i, btn) { if (i === t.sec) return; t.sec = i; t.el.querySelectorAll('.snav .chip').forEach((c, n) => c.classList.toggle('on', n === i)); pop(btn); const p = t.el.querySelector('#sp'); p.classList.add('swo'); setTimeout(() => { refreshPanel(t); p.classList.remove('swo', 'swi'); void p.offsetWidth; p.classList.add('swi') }, 120) }
+        function clearSiteData() { const W = window.quantumWindow; if (W && W.clearData) W.clearData().then(() => toast('Site data cleared')); else toast('Clearing site data works in the desktop app') }
 
-                function avHtml(a) { return a.guest ? '<span class="av" style="background:var(--mu)">👤</span>' : `<span class="av" style="background:${a.color}">${a.avatar ? `<img src="${esc(a.avatar)}" alt="">` : ini(a.name)}</span>` }
-                function updMe() { const b = $('me'); if (b) b.innerHTML = ACC ? avHtml(ACC) : '' }
-                function openProfile() { const t = cur(); t.sec = 0; if (t.url.startsWith('quantum://settings')) render(t); else go(t, 'quantum://settings') }
-                function setAvatar(f, t) {
-                    const r = new FileReader();
-                    r.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), s = Math.min(im.width, im.height); c.width = c.height = 192; c.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 192, 192); ACC.avatar = c.toDataURL('image/jpeg', .85); saveAccts(); updMe(); refreshPanel(t); toast('Profile picture updated') }; im.onerror = () => toast('Could not read that image'); im.src = r.result };
-                    r.readAsDataURL(f)
-                }
-                function clearSess() { try { localStorage.removeItem('q_sess'); sessionStorage.removeItem('q_sess') } catch { } ACC = null; updMe() }
-                function setSession(a, remember) { clearSess(); ACC = a; try { (remember && !a.guest ? localStorage : sessionStorage).setItem('q_sess', a.guest ? '__guest' : a.email) } catch { } updMe() }
-                const saveAccts = () => sv('q_accts', accts);
-                const saveApply = () => { sv('q_set2', S); applyTheme() };
-                const ACTS = {
-                    sec: (d, t, el) => showSec(t, +d.i, el),
-                    dock: (d, t) => { setDock(d.v); refreshPanel(t); pop(t.el.querySelector('[data-act=dock][data-v="' + d.v + '"]')) },
-                    bgpick: (d, t) => t.el.querySelector('#bgf').click(),
-                    bgrm: () => { applyBg(''); localStorage.removeItem('q_bg') },
-                    clr: (d, t) => { H = []; sv('q_hist', H); refreshPanel(t) },
-                    cleardata: () => clearSiteData(),
-                    locon: (d, t) => { S.loc = true; sv('q_set2', S); render(t) },
-                    ext: d => window.open(d.u, '_blank', 'noopener'),
-                    accent: (d, t) => { S.accent = d.v; saveApply(); refreshPanel(t) },
-                    lowpower: (d, t) => { Object.assign(S, { anim: false, px: false, fx: false, glow: false, blurbg: false }); saveApply(); refreshPanel(t); toast('Low-power mode on') },
-                    fullpower: (d, t) => { Object.assign(S, { anim: true, px: true, fx: true, glow: true, blurbg: true }); saveApply(); refreshPanel(t); toast('Full effects on') },
-                    switchacct: () => showGate('pick'),
-                    signout: () => { clearSess(); showGate('pick') },
-                    forget: () => { const m = ACC && ACC.email; accts = accts.filter(x => x.email !== m); saveAccts(); clearSess(); showGate('pick') },
-                    stay: (d, t) => { if (ACC && !ACC.guest) { const was = !!localStorage.getItem('q_sess'); setSession(ACC, !was); refreshPanel(t); toast(was ? 'You’ll be asked next time' : 'You’ll stay signed in') } },
-                    saveprof: (d, t) => { const n = t.el.querySelector('#pn').value.trim(); if (n && ACC) { ACC.name = n; const x = accts.find(y => y.email === ACC.email); if (x) { x.name = n; saveAccts() } toast('Saved') } },
-                    export: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ settings: S, bookmarks: B, history: H, addons: AO }, null, 2)], { type: 'application/json' })); a.download = 'quantum-backup.json'; a.click() },
-                    import: (d, t) => t.el.querySelector('#imp').click(),
-                    reset: (d, t) => { if (confirm('Reset all settings to default?')) { S = { dock: 'top', safe: false, loc: false, dev: false, theme: 'dark' }; sv('q_set2', S); applyTheme(); applyDock(); toggleDev(false); refreshPanel(t) } },
-                    clrbm: (d, t) => { B = []; sv('q_bm', B); updStar(); refreshPanel(t) },
-                    aoinst: (d, t) => { AO[d.id] = true; aoSave(d.id, t); toast('Installed ' + ao(d.id).name) },
-                    aorm: (d, t) => { delete AO[d.id]; aoSave(d.id, t); toast('Removed ' + ao(d.id).name) },
-                    aocat: (d, t) => { t.aocat = d.v; storePage(t) },
-                    avpick: (d, t) => t.el.querySelector('#avf').click(),
-                    avrm: (d, t) => { if (ACC && !ACC.guest) { delete ACC.avatar; saveAccts(); updMe(); refreshPanel(t); toast('Profile picture removed') } }
-                };
-                view.addEventListener('click', e => {
-                    const el = e.target.closest('[data-nav],[data-q],[data-act]'); if (!el) return; const t = cur(), d = el.dataset;
-                    if (d.act) { const f = ACTS[d.act]; if (f) f(d, t, el); return }
-                    if (d.q !== undefined) go(t, qurl(d.q, d.mode || 'all')); else go(t, d.nav)
-                });
-                view.addEventListener('auxclick', e => { if (e.button !== 1) return; const el = e.target.closest('[data-nav]'); if (el) { e.preventDefault(); newTab(el.dataset.nav) } });
-                view.addEventListener('input', e => { if (e.target.id === 'aoq') { const t = cur(); t.aoq = e.target.value; aoGrid(t); return } if (e.target.type === 'range' && e.target.dataset.set) { S[e.target.dataset.set] = +e.target.value; applyTheme() } });
-                view.addEventListener('change', e => {
-                    const el = e.target, k = el.dataset.set; if (k) { S[k] = el.type === 'checkbox' ? el.checked : el.value; saveApply(); if (k === 'theme' || k === 'accent') applyTheme(); if (k === 'dock') applyDock(); if (k === 'dev') toggleDev(S.dev); if (k === 'safe') { const t = cur(); if (t.url.startsWith('quantum://search')) render(t) } }
-                    if (el.dataset.ao) { aoToggle(el.dataset.ao, el.checked) }
-                });
+        function avHtml(a) { return a.guest ? '<span class="av" style="background:var(--mu)">👤</span>' : `<span class="av" style="background:${a.color}">${a.avatar ? `<img src="${esc(a.avatar)}" alt="">` : ini(a.name)}</span>` }
+        function updMe() { const b = $('me'); if (b) b.innerHTML = ACC ? avHtml(ACC) : '' }
+        function openProfile() { const t = cur(); t.sec = 0; if (t.url.startsWith('quantum://settings')) render(t); else go(t, 'quantum://settings') }
+        function setAvatar(f, t) {
+            const r = new FileReader();
+            r.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), s = Math.min(im.width, im.height); c.width = c.height = 192; c.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 192, 192); ACC.avatar = c.toDataURL('image/jpeg', .85); saveAccts(); updMe(); refreshPanel(t); toast('Profile picture updated') }; im.onerror = () => toast('Could not read that image'); im.src = r.result };
+            r.readAsDataURL(f)
+        }
+        function clearSess() { try { localStorage.removeItem('q_sess'); sessionStorage.removeItem('q_sess') } catch { } ACC = null; updMe() }
+        function setSession(a, remember) { clearSess(); ACC = a; try { (remember && !a.guest ? localStorage : sessionStorage).setItem('q_sess', a.guest ? '__guest' : a.email) } catch { } updMe() }
+        const saveAccts = () => sv('q_accts', accts);
+        const saveApply = () => { sv('q_set2', S); applyTheme() };
+        const ACTS = {
+            sec: (d, t, el) => showSec(t, +d.i, el),
+            dock: (d, t) => { setDock(d.v); refreshPanel(t); pop(t.el.querySelector('[data-act=dock][data-v="' + d.v + '"]')) },
+            bgpick: (d, t) => t.el.querySelector('#bgf').click(),
+            bgrm: () => { applyBg(''); localStorage.removeItem('q_bg') },
+            clr: (d, t) => { H = []; sv('q_hist', H); refreshPanel(t) },
+            cleardata: () => clearSiteData(),
+            locon: (d, t) => { S.loc = true; sv('q_set2', S); render(t) },
+            ext: d => window.open(d.u, '_blank', 'noopener'),
+            accent: (d, t) => { S.accent = d.v; saveApply(); refreshPanel(t) },
+            lowpower: (d, t) => { Object.assign(S, { anim: false, px: false, fx: false, glow: false, blurbg: false }); saveApply(); refreshPanel(t); toast('Low-power mode on') },
+            fullpower: (d, t) => { Object.assign(S, { anim: true, px: true, fx: true, glow: true, blurbg: true }); saveApply(); refreshPanel(t); toast('Full effects on') },
+            switchacct: () => showGate('pick'),
+            signout: () => { clearSess(); showGate('pick') },
+            forget: () => { const m = ACC && ACC.email; accts = accts.filter(x => x.email !== m); saveAccts(); clearSess(); showGate('pick') },
+            stay: (d, t) => { if (ACC && !ACC.guest) { const was = !!localStorage.getItem('q_sess'); setSession(ACC, !was); refreshPanel(t); toast(was ? 'You’ll be asked next time' : 'You’ll stay signed in') } },
+            saveprof: (d, t) => { const n = t.el.querySelector('#pn').value.trim(); if (n && ACC) { ACC.name = n; const x = accts.find(y => y.email === ACC.email); if (x) { x.name = n; saveAccts() } toast('Saved') } },
+            export: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ settings: S, bookmarks: B, history: H, addons: AO }, null, 2)], { type: 'application/json' })); a.download = 'quantum-backup.json'; a.click() },
+            import: (d, t) => t.el.querySelector('#imp').click(),
+            reset: (d, t) => { if (confirm('Reset all settings to default?')) { S = { dock: 'top', safe: false, loc: false, dev: false, theme: 'dark' }; sv('q_set2', S); applyTheme(); applyDock(); toggleDev(false); refreshPanel(t) } },
+            clrbm: (d, t) => { B = []; sv('q_bm', B); updStar(); refreshPanel(t) },
+            aoinst: (d, t) => { AO[d.id] = true; aoSave(d.id, t); toast('Installed ' + ao(d.id).name) },
+            aorm: (d, t) => { delete AO[d.id]; aoSave(d.id, t); toast('Removed ' + ao(d.id).name) },
+            aocat: (d, t) => { t.aocat = d.v; storePage(t) },
+            avpick: (d, t) => t.el.querySelector('#avf').click(),
+            avrm: (d, t) => { if (ACC && !ACC.guest) { delete ACC.avatar; saveAccts(); updMe(); refreshPanel(t); toast('Profile picture removed') } }
+        };
+        view.addEventListener('click', e => {
+            const el = e.target.closest('[data-nav],[data-q],[data-act]'); if (!el) return; const t = cur(), d = el.dataset;
+            if (d.act) { const f = ACTS[d.act]; if (f) f(d, t, el); return }
+            if (d.q !== undefined) go(t, qurl(d.q, d.mode || 'all')); else go(t, d.nav)
+        });
+        view.addEventListener('auxclick', e => { if (e.button !== 1) return; const el = e.target.closest('[data-nav]'); if (el) { e.preventDefault(); newTab(el.dataset.nav) } });
+        view.addEventListener('input', e => { if (e.target.id === 'aoq') { const t = cur(); t.aoq = e.target.value; aoGrid(t); return } if (e.target.type === 'range' && e.target.dataset.set) { S[e.target.dataset.set] = +e.target.value; applyTheme() } });
+        view.addEventListener('change', e => {
+            const el = e.target, k = el.dataset.set; if (el.dataset.ao) return aoToggle(el.dataset.ao, el.checked); if (!k) return;
+            S[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value; saveApply();
+            if (k === 'dev') toggleDev(S.dev);
+            if (k === 'adblock') tabs.forEach(x => { const w = pwv(x); if (w) try { w.reload() } catch { } });
+            if (k === 'loc') S.loc ? getLoc() : (LOC = null);
+            const t = cur(); if (k === 'safe' && t.url.startsWith('quantum://search')) render(t)
+        });
 
-                function applyTheme() {
-                    document.documentElement.className = S.theme === 'system' ? (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : '') : (S.theme === 'light' ? '' : 'dark');
-                    if (S.accent) document.documentElement.style.setProperty('--acc', S.accent);
-                    if (S.fs) document.body.style.fontSize = S.fs + 'px';
-                    document.body.classList.toggle('noanim', !on('anim')); document.body.classList.toggle('nofx', !on('fx')); document.body.classList.toggle('noblur', !on('blurbg')); document.body.classList.toggle('noglow', !on('glow')); document.body.classList.toggle('compact', !!S.compact);
-                    const bg = localStorage.getItem('q_bg'); if (bg) $('bgi').style.backgroundImage = `url("${bg}")`; else $('bgi').style.backgroundImage = '';
-                }
-                function applyDock() { document.body.dataset.dock = S.dock || 'top'; document.body.classList.add('dk'); setTimeout(() => document.body.classList.remove('dk'), 320) }
-                function applyBg(data) { if (data) { localStorage.setItem('q_bg', data); $('bgi').style.backgroundImage = `url("${data}")` } else { $('bgi').style.backgroundImage = '' } }
-                function setBg(f) { const r = new FileReader(); r.onload = () => { applyBg(r.result); toast('Background updated') }; r.readAsDataURL(f) }
+        function applyTheme() {
+            const b = document.body, d = S.theme === 'system' ? matchMedia('(prefers-color-scheme:dark)').matches : S.theme !== 'light';
+            b.classList.toggle('dark', d); b.classList.toggle('noanim', !on('anim')); b.classList.toggle('nofx', !on('fx')); b.classList.toggle('noblur', !on('blurbg')); b.classList.toggle('noglow', !on('glow')); b.classList.toggle('compact', !!S.compact); b.classList.toggle('noquote', !on('quote'));
+            b.style.fontSize = (S.fs || 15) + 'px';
+            const a = S.accent;
+            if (a) { const n = parseInt(a.slice(1), 16); b.style.setProperty('--acc', a); b.style.setProperty('--acc2', a); b.style.setProperty('--glow', `rgba(${n >> 16},${n >> 8 & 255},${n & 255},.35)`) }
+            else['--acc', '--acc2', '--glow'].forEach(k => b.style.removeProperty(k));
+            PX.ok = on('px') && on('anim') && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+            if (!PX.ok) pxAim(0, 0)
+        }
+        function applyBg(value) { bgi.style.backgroundImage = value ? `url(${value})` : '' }
+        function applyDock() { document.body.dataset.dock = innerWidth < 720 && /left|right/.test(S.dock) ? 'top' : S.dock }
+        function setDock(dock) { S.dock = dock; sv('q_set2', S); applyDock() }
+        function setBg(f) {
+            const r = new FileReader();
+            r.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), k = Math.min(1, 1920 / im.width); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const u = c.toDataURL('image/jpeg', .82); applyBg(u); try { localStorage.setItem('q_bg', u) } catch { toast('Image too large to save') } }; im.src = r.result };
+            r.readAsDataURL(f)
+        }
 
-                function showGate(mode) {
-                    gateEl.hidden = false; gateEl.classList.remove('out');
-                    gateEl.innerHTML = `<div class="gc"><img src="QUANTUMFavicon.png" width="64"><h1>Welcome to Quantum</h1><p>Sign in to sync, or continue as guest.</p>
-                    ${accts.map((a, i) => `<div class="gt" data-acct="${i}"><span class="av" style="background:${a.color}">${a.avatar ? `<img src="${esc(a.avatar)}" alt="">` : ini(a.name)}</span><div><b>${esc(a.name)}</b><small>${esc(a.email)}</small></div><i data-acct-del="${i}" title="Remove">✕</i></div>`).join('')}
-                    <button class="btn" style="width:100%;margin:10px 0 6px" onclick="gateGuest()">Continue as guest</button></div>`;
-                    gateEl.querySelectorAll('[data-acct]').forEach(el => el.onclick = e => { if (e.target.dataset.acctDel) return; const i = +el.dataset.acct; const a = accts[i]; setSession(a, localStorage.getItem('q_stay') !== 'false'); gateEl.classList.add('out'); setTimeout(() => gateEl.hidden = true, 300); toast('Welcome back, ' + a.name) });
-                    gateEl.querySelectorAll('[data-acct-del]').forEach(el => el.onclick = e => { e.stopPropagation(); accts.splice(+el.dataset.acctDel, 1); saveAccts(); showGate(mode) });
-                    if (!accts.length) setTimeout(() => gateEl.querySelector('.btn').focus(), 100)
-                }
-                window.gateGuest = () => { setSession({ guest: true, name: 'Guest' }, false); gateEl.classList.add('out'); setTimeout(() => gateEl.hidden = true, 300) };
+        function showGate(mode, pre, msg) {
+            mode = mode || 'pick'; gateEl.hidden = false; gateEl.classList.remove('out');
+            const tile = (a, i) => `<div class="gt" data-g="pick" data-i="${i}">${avHtml(a)}<div><b>${esc(a.name)}</b><small>${esc(a.email)}</small></div><i data-g="rm" data-i="${i}" title="Remove from this device">✕</i></div>`;
+            const head = { pick: 'Choose an account', in: 'Sign in', up: 'Create your account' }[mode];
+            gateEl.innerHTML = `<div class="gc"><img src="QUANTUMFavicon.png" width="56" alt=""><h1>${head}</h1><p>to continue to Quantum</p>` + (mode === 'pick'
+                ? accts.map(tile).join('') + '<div class="gt" data-g="guest"><span class="av" style="background:var(--mu)">👤</span><div><b>Use as guest</b><small>Nothing is remembered after you close it</small></div></div><div class="gt" data-g="add"><span class="av" style="background:var(--surf2);color:var(--acc)">+</span><div><b>Add account</b></div></div>'
+                : `<div class="gm" id="gm" ${msg ? '' : 'hidden'}>${esc(msg || '')}</div><input class="fld" id="ge" type="email" placeholder="Email" value="${esc(pre || '')}" autocomplete="username"><input class="fld" id="gp" type="password" placeholder="Password" autocomplete="${mode === 'up' ? 'new-password' : 'current-password'}"><label class="gk"><input type="checkbox" id="gs" checked> Stay signed in on this device</label><button class="btn" id="gb" data-g="${mode === 'up' ? 'signup' : 'login'}" style="width:100%">${mode === 'up' ? 'Create account' : 'Sign in'}</button><div class="gl"><a data-g="${mode === 'up' ? 'add' : 'up'}">${mode === 'up' ? 'Have an account? Sign in' : 'Create account'}</a><a data-g="back">Back</a></div>`) + '</div>';
+            const f = $(pre ? 'gp' : 'ge'); if (f) f.focus()
+        }
+        async function authReq(kind, email, pw) {
+            const c = window.QUANTUM_SUPABASE; if (!c || !c.url || !c.key) return { err: 'Supabase configuration is missing.' };
+            const ep = kind === 'signup' ? '/auth/v1/signup' : kind === 'refresh' ? '/auth/v1/token?grant_type=refresh_token' : '/auth/v1/token?grant_type=password';
+            try {
+                const r = await fetch(c.url.replace(/\/$/, '') + ep, { method: 'POST', headers: { apikey: c.key, 'Content-Type': 'application/json' }, body: JSON.stringify(kind === 'refresh' ? { refresh_token: pw } : { email, password: pw }) });
+                const tx = await r.text(); let d = {}; try { d = tx ? JSON.parse(tx) : {} } catch { d = { message: tx } }
+                if (!r.ok) { const m = String(d.msg || d.error_description || d.message || d.error || 'Authentication failed.'), l = m.toLowerCase(); return { err: l.includes('invalid login') ? 'Incorrect email or password.' : l.includes('not confirmed') ? 'Confirm your email address before signing in.' : l.includes('already') ? 'This email already has an account. Use Sign in.' : m } }
+                return { d }
+            } catch (e) { return { err: 'Network error: ' + e.message } }
+        }
+        function enter(a, remember) {
+            setSession(a, remember); gateEl.classList.add('out'); setTimeout(() => gateEl.hidden = true, 300);
+            toast(a.guest ? 'Browsing as guest' : 'Welcome, ' + a.name);
+            const t = cur(); if (t && (t.url === 'quantum://home' || t.url.startsWith('quantum://settings'))) render(t)
+        }
+        async function gateAct(el) {
+            const a = el.dataset.g, i = +el.dataset.i;
+            if (a === 'pick') {
+                const ac = accts[i]; if (!ac) return; el.style.opacity = .6;
+                if (ac.refresh) { const r = await authReq('refresh', '', ac.refresh); if (r.d && r.d.access_token) { ac.token = r.d.access_token; ac.refresh = r.d.refresh_token || ac.refresh; saveAccts(); return enter(ac, true) } }
+                return showGate('in', ac.email, 'Session expired. Enter your password.')
+            }
+            if (a === 'rm') { accts.splice(i, 1); saveAccts(); return showGate('pick') }
+            if (a === 'guest') return enter({ guest: true, name: 'Guest' }, false);
+            if (a === 'add') return showGate('in');
+            if (a === 'up') return showGate('up');
+            if (a === 'back') return showGate('pick');
+            if (a === 'login' || a === 'signup') {
+                const email = $('ge').value.trim(), pw = $('gp').value, m = $('gm'), err = s => { m.hidden = false; m.textContent = s };
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('Enter a valid email address.');
+                if (pw.length < 6) return err('The password must be at least 6 characters.');
+                const b = $('gb'), label = b.textContent; b.disabled = true; b.textContent = 'Please wait…';
+                const r = await authReq(a, email, pw); b.disabled = false; b.textContent = label;
+                if (r.err) return err(r.err);
+                if (!r.d.access_token) return showGate('in', email, 'Account created. Confirm your email, then sign in.');
+                let ac = accts.find(x => x.email === email); if (!ac) { ac = { email, name: email.split('@')[0], color: avc(email) }; accts.push(ac) }
+                ac.token = r.d.access_token; ac.refresh = r.d.refresh_token || ''; saveAccts(); enter(ac, $('gs').checked)
+            }
+        }
+        gateEl.addEventListener('click', e => { const el = e.target.closest('[data-g]'); if (el) { e.stopPropagation(); gateAct(el) } });
+        gateEl.addEventListener('keydown', e => { if (e.key === 'Enter' && $('gb')) $('gb').click() });
+        function initGate() {
+            let id = null; try { id = localStorage.getItem('q_sess') || sessionStorage.getItem('q_sess') } catch { }
+            if (id === '__guest') ACC = { guest: true, name: 'Guest' };
+            else if (accts.find(x => x.email === id)) ACC = accts.find(x => x.email === id);
+            else showGate('pick'); updMe()
+        }
 
-                function boot() {
-                    applyTheme(); applyDock(); syncTools(); updMe();
-                    const start = Date.now(); let frames = 0;
-                    const f = () => {
-                        frames++;
-                        if (frames < 3) return requestAnimationFrame(f);
-                        $('bootFill').style.transform = 'none';
-                        setTimeout(() => { $('boot').style.opacity = 0; setTimeout(() => $('boot').remove(), 300); newTab(); }, 200)
-                    };
-                    requestAnimationFrame(f);
-                }
-                setTimeout(boot, 100);
+        const bootStarted = performance.now();
+        let bootClock;
+        function bootStatus(text, progress) {
+            const status = $('bootStatus'), elapsed = $('bootElapsed'), fill = $('bootFill');
+            if (status) status.textContent = text;
+            if (elapsed) elapsed.textContent = `${((performance.now() - bootStarted) / 1000).toFixed(1)}s`;
+            if (fill) { fill.classList.remove('indeterminate'); if (progress === null) fill.classList.add('indeterminate'); else fill.style.width = `${Math.max(0, Math.min(100, progress))}%` }
+        }
+        function hideBoot() {
+            clearInterval(bootClock);
+            const boot = $('boot'); if (!boot) return;
+            boot.style.opacity = '0'; boot.style.pointerEvents = 'none';
+            setTimeout(() => boot.remove(), 350)
+        }
+        function startQuantum() {
+            bootClock = setInterval(() => { const e = $('bootElapsed'); if (e) e.textContent = `${((performance.now() - bootStarted) / 1000).toFixed(1)}s` }, 100);
+            try {
+                bootStatus('Loading preferences…', 20);
+                $('pwt').textContent = POWERED_BY;
+                applyTheme(); applyDock();
+                bootStatus('Loading background…', 35);
+                try { applyBg(localStorage.getItem('q_bg') || '') } catch { qlog('w', 'Background could not be loaded') }
+                initGate();
+                bootStatus('Restoring pinned tabs…', 55);
+                ld('q_pins', []).forEach(item => { if (item?.url) newTab(item.url) });
+                bootStatus('Creating start page…', 75);
+                if (!tabs.length) newTab();
+                toggleDev(S.dev);
+                syncTools(); qlog('i', 'Quantum started');
+                bootStatus('Ready', 100);
+                setTimeout(hideBoot, 350)
+            } catch (error) {
+                console.error('Quantum initialization failed:', error);
+                bootStatus(`Startup failed: ${error.message}`, 100)
+            }
+        }
+        startQuantum();
     </script>
 </body>
 </html>
