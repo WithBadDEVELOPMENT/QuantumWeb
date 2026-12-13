@@ -92,6 +92,18 @@
                 left: 100%
             }
         }
+
+        .update-link {
+            display: none;
+            font-size: 11px;
+            color: #c084fc;
+            text-decoration: none;
+            -webkit-app-region: no-drag
+        }
+
+            .update-link:hover {
+                text-decoration: underline
+            }
     </style>
 </head>
 <body>
@@ -99,6 +111,7 @@
     <div class="title">QUANTUM</div>
     <div class="status" id="status">Starting...</div>
     <div class="bar indet" id="bar"><div class="fill" id="fill"></div></div>
+    <a class="update-link" id="release-link" href="#" target="_blank" rel="noopener noreferrer">Open GitHub Release</a>
     <script>
         function setStatus(text, pct) {
             document.getElementById('status').textContent = text;
@@ -113,6 +126,30 @@
                 fill.style.width = Math.min(100, p) + '%';
             }
         }
+
+        async function runUpdateCheck() {
+            setStatus('Checking for updates...', -1);
+            try {
+                const res = await fetch('/api/update/check');
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Update check failed');
+
+                if (data.updateAvailable) {
+                    setStatus(`Update available: v${data.currentVersion} -> v${data.latestVersion}`, 100);
+                    const link = document.getElementById('release-link');
+                    if (link && data.releaseUrl) {
+                        link.href = data.releaseUrl;
+                        link.style.display = 'inline-block';
+                    }
+                } else {
+                    setStatus(`Up to date (v${data.currentVersion})`, 100);
+                }
+            } catch (err) {
+                setStatus(`Update check failed: ${err.message}`, -1);
+            }
+        }
+
+        runUpdateCheck();
     </script>
 </body>
 </html>

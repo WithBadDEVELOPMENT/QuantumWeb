@@ -1,32 +1,37 @@
 {
   "name": "quantum-browser",
   "productName": "QUANTUMweb",
-  "version": "2.0.0",
-  "description": "Quantum, a web-based browser with its own search index",
+  "version": "2.0.1",
+  "description": "QUANTUMweb, a browser. Quick and efficient. Unlike other browsers, it's built for speed and simplicity. While looking like a proxy, it delivers an unparalleled browsing experience.",
   "main": "server.js",
-  "icon": "QUANTUMFavicon.ico",
-  "files": [
-    "server.js",
-    "index.html",
-    "QUANTUMFavicon.png",
-    "QUANTUMFavicon.ico",
-    "QUANTUMTextIcon.png",
-    "QUANTUMwebFavicon.png"
-  ],
+  "pkg": {
+    "assets": [
+      "www/**/*"
+    ]
+  },
   "homepage": "https://github.com/WithBadDEVELOPMENT/QuantumWeb#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/WithBadDEVELOPMENT/QuantumWeb.git"
   },
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "sidecar": "node build-sidecar.js",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri"
   },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.0.0",
+    "@tauri-apps/plugin-shell": "^2.0.0",
+    "@tauri-apps/plugin-updater": "^2.0.0",
     "cheerio": "^1.0.0-rc.12",
     "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.6",
+    "@yao-pkg/pkg": "^5.16.0"
   }
 }
